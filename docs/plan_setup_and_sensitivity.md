@@ -285,3 +285,4 @@
   - 사용자 결정 대기: (가) 연속 업링크 동안 복구 멈춤 규칙 후 재실행, (나) DDDSU로 한정하고 한계로 적기.
 - **N32 NRx TensorRT 엔진 시간**(exp/n32_engines.sh, results/n32_engines.txt, 평가에 쓴 미세조정 가중치): 4 RX 2/3/4명 4.51/6.67/8.66 ms, 8 RX 1/2/3/4명 3.26/4.56/6.72/8.75 ms, 실시간 실행 엔진 4.56 ms. 시간은 사용자 수로 정해짐. 4명이면 복구 경로가 11 ms 마감에 빠듯함(추정).
 - **N33 MCS 5–16 사다리**(exp/n33_qpsk_engines.sh, exp/harq_mcs.sh QPSK_ENGINE): QPSK는 NVlabs var_mcs 수신기의 QPSK 출력(src/export_nrx.py --head 0). MCS 4는 Sionna가 부호율 1/3 미만을 지원하지 않아 제외. 시험(n33_smoke_f35)에서 MCS 5·9 NRx 32/32 복호. 전체 실행 n6_uma_v3h_q_f35 진행 중(노드 60859701).
+- **N34 DDSUU 해결 시도**(exp/n34_slice.sh, results/n34/summary.txt): 복구를 GPU 일부 SM에 묶기(NRX_SLICE), 복구 레인의 MPS 우선순위 낮추기(NRX_PRIORITY=low). 셀 4개(GPU당 1개)는 L1 99.0–99.8% 제시간, 복구 35–36%로 회복. 셀 8개부터는 여전히 L1 24–74%. 셀 그룹 L1(--conv-runtime group)은 2명 셀 기록 형식을 지원하지 않아 쓸 수 없음(읽기 전용 런타임).

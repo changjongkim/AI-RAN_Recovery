@@ -1,0 +1,17 @@
+N34 (2026-11-05): DDSUU real-time runs, four GPUs, 6 s, seed 1; the recoveries limited so that the L1 keeps up.
+columns: setting, cells, L1 results on time (%), recovered on time (% of failed TBs)
+L1 keeps 28 SMs                      4   99.54   35.2
+L1 keeps 28 SMs                      8   37.38    3.4
+L1 keeps 28 SMs                     12   20.40    1.5
+L1 keeps 54 SMs                      4   99.62   19.8
+L1 keeps 54 SMs                      8   74.20    2.5
+L1 keeps 54 SMs                     12   20.00    0.5
+recovery at low MPS priority         4   99.04   36.1
+recovery at low MPS priority         8   24.05    2.1
+recovery at low MPS priority        12   12.05    1.0
+low priority, L1 keeps 28 SMs        4   99.76   36.1
+low priority, L1 keeps 28 SMs        8   37.48    3.3
+low priority, L1 keeps 28 SMs       12   20.99    1.4
+reference (results/n31/summary.txt): whole GPU, normal priority: 4 cells 65.63 / 9.9, 8 cells 22.55 / 2.0;
+L1 only: 99.94 at 4, 99.83 at 8, 99.91 at 12 cells; DDDSU with Reverb: 99.97 / 49.5 at 4 cells.
+cell-group L1 (--conv-runtime group): not usable, conv_group_worker records lack the per-user fields of nv_mu2.

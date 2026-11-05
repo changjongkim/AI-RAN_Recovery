@@ -47,6 +47,22 @@ matrix_sh=scripts_for_node/backstop_slot/run_matrix.sh; pattern_opt=""
 if [ -n "${PATTERN:-}" ]; then
   tagpol=${tagpol}t$PATTERN; matrix_sh=$REC/src/runtime/pattern/run_matrix.sh; pattern_opt=" --period-ms 0.5"
 fi
+#        NRX_SLICE (2026-11-05, N34): SMs of each GPU that the recoveries leave to the L1; the recovery lanes run in a
+#        CUDA green context on the other SMs (make_config --ai-slice-sms N --nrx-off-slice 1, no AI), adds sl<N>.
+#        NRX_PRIORITY=low (N34): the recovery lanes run at a lower MPS client priority than the L1 (pattern runs only,
+#        src/runtime/pattern/sitecustomize.py), adds plo.
+if [ "${NRX_PRIORITY:-}" = low ]; then
+  [ -n "${PATTERN:-}" ] || { echo "NRX_PRIORITY needs PATTERN"; exit 2; }
+  tagpol=${tagpol}plo; export REC_NRX_LOW_PRIORITY=1
+fi
+#        CONV_GROUP (N34): cells per conventional process, one cuPHY cell-group call per slot (make_config
+#        --conv-runtime group --group-size N), adds cg<N>.
+if [ -n "${CONV_GROUP:-}" ]; then
+  tagpol=${tagpol}cg$CONV_GROUP; pattern_opt="$pattern_opt --conv-runtime group --group-size $CONV_GROUP"
+fi
+if [ -n "${NRX_SLICE:-}" ]; then
+  tagpol=${tagpol}sl$NRX_SLICE; pattern_opt="$pattern_opt --ai-slice-sms $NRX_SLICE --nrx-off-slice 1"
+fi
 [ -s $REC/data/$data/nv_mu2_meta.json ] || { echo "no dataset (exp/n16_data.sh)"; exit 1; }
 matrix=""; for c in $cells; do matrix="$matrix c$c:$nrx:none"; done
 cd /pscratch/sd/s/sgkim/kcj/airan_cloudlab || exit 1

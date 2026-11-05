@@ -20,4 +20,5 @@ shifter --module=gpu --image="$AERIAL_IMAGE" \
     --env=LD_LIBRARY_PATH="$GPU_LD_PATH" \
     --env=PYTHONPATH=$HERE:/backstop_slot:/opt/nvidia/cuBB/pyaerial/src:/softwall:/softwall_task1 \
     --env=CUDA_MODULE_LOADING=LAZY --env=CUDA_VISIBLE_DEVICES=0,1,2,3 \
+    ${REC_NRX_LOW_PRIORITY:+--env=REC_NRX_LOW_PRIORITY=1} \
     python3 /backstop_slot/launch_slot.py --config "$config" --output "$output"

@@ -1,0 +1,19 @@
+##### DDSUU all slice none priority low seed 1 07:57:21
+=== rec16allb68g4p12000d110_f35arrivalpred60arrivalmargin015tDDSUUplos1_c4_rescue_none 07:57:23
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9903886554621849,"late_tbs":366,"decoded_on_time":0.8548844537815126,"rescue_deadline_ms":11.0,"decoded_final":0.907326680672269,"retransmissions":3529,"nrx_rescues_on_time":1997,"nrx_runs":7116,"false_crc_pass":0,"ready_ms_p99":4.0,"nrx_late":0,"ai_total":null}
+
+=== rec16allb68g4p12000d110_f35arrivalpred60arrivalmargin015tDDSUUplos1_c8_rescue_none 07:57:48
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.2404936974789916,"late_tbs":57844,"decoded_on_time":0.20933560924369748,"rescue_deadline_ms":11.0,"decoded_final":0.22628676470588235,"retransmissions":58926,"nrx_rescues_on_time":1291,"nrx_runs":4084,"false_crc_pass":0,"ready_ms_p99":383.4852042800001,"nrx_late":10,"ai_total":null}
+
+=== rec16allb68g4p12000d110_f35arrivalpred60arrivalmargin015tDDSUUplos1_c12_rescue_none 07:58:18
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.1204656862745098,"late_tbs":100478,"decoded_on_time":0.10429796918767507,"rescue_deadline_ms":11.0,"decoded_final":0.11298144257703081,"retransmissions":101333,"nrx_rescues_on_time":992,"nrx_runs":3310,"false_crc_pass":0,"ready_ms_p99":554.175348,"nrx_late":22,"ai_total":null}
+##### DDSUU all slice 28 priority low seed 1 07:58:51
+=== rec16allb68g4p12000d110_f35arrivalpred60arrivalmargin015tDDSUUplosl28s1_c4_rescue_none 07:58:53
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9976365546218487,"late_tbs":90,"decoded_on_time":0.8614233193277311,"rescue_deadline_ms":11.0,"decoded_final":0.9113970588235294,"retransmissions":3374,"nrx_rescues_on_time":1903,"nrx_runs":6724,"false_crc_pass":0,"ready_ms_p99":4.0,"nrx_late":6,"ai_total":null}
+
+=== rec16allb68g4p12000d110_f35arrivalpred60arrivalmargin015tDDSUUplosl28s1_c8_rescue_none 07:59:18
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.3748424369747899,"late_tbs":47612,"decoded_on_time":0.3250393907563025,"rescue_deadline_ms":11.0,"decoded_final":0.34717699579831934,"retransmissions":49719,"nrx_rescues_on_time":1686,"nrx_runs":5462,"false_crc_pass":0,"ready_ms_p99":141.88598404,"nrx_late":148,"ai_total":null}
+
+=== rec16allb68g4p12000d110_f35arrivalpred60arrivalmargin015tDDSUUplosl28s1_c12_rescue_none 07:59:48
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.20985644257703082,"late_tbs":90266,"decoded_on_time":0.1819765406162465,"rescue_deadline_ms":11.0,"decoded_final":0.1937937675070028,"retransmissions":92101,"nrx_rescues_on_time":1350,"nrx_runs":4856,"false_crc_pass":0,"ready_ms_p99":426.31819,"nrx_late":506,"ai_total":null}
+##### done 08:00:22 rc=0
