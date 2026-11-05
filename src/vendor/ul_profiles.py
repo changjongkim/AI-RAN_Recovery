@@ -9,9 +9,11 @@ Rank adaptation makes this split realistic: low-SINR UEs transmit one layer.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, asdict, replace
 
-NUM_PRBS = 273
+# N21 (airan_recovery): a pair allocated fewer PRBs than the full band; every slot size and engine check follows.
+NUM_PRBS = int(os.environ.get("REC_NUM_PRBS", "273"))
 NUM_SUBCARRIERS = 12 * NUM_PRBS
 NUM_SYMBOLS_SLOT = 14
 NUM_RX_ANT = 4
@@ -127,7 +129,9 @@ NV_MU2 = UlProfile(
 
 # The same two-user cell at other 16QAM code rates (MCS 10-16 of table 1): the neural receiver
 # outputs 16QAM LLRs whatever the code rate, so one engine serves all of them (link adaptation).
-NV_MU2_BY_MCS = tuple(replace(NV_MU2, name=f"nv_mu2_m{m}", mcs_index=m) for m in range(10, 17))
+# MCS 4-9 of table 1 are QPSK (N33, 2026-11-05): their neural receivers are the NVlabs var_mcs receivers exported with
+# the QPSK readout (src/export_nrx.py --head 0), selected per MCS by exp/harq_mcs.sh (QPSK_ENGINE, QPSK_SMALL_ENGINE).
+NV_MU2_BY_MCS = tuple(replace(NV_MU2, name=f"nv_mu2_m{m}", mcs_index=m) for m in range(4, 17))
 
 PROFILES = {profile.name: profile
             for profile in (WEAK, STRONG, WEAK_E, WEAK_WIDE, WEAK_MCS4, NV_MU2) + NV_MU2_BY_MCS}

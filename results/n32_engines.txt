@@ -1,0 +1,8 @@
+reference_r4_u2 mean_ms 4.55814 median_ms 4.55811 p99_ms 4.56689
+r4_u2 mean_ms 4.51244 median_ms 4.5127 p99_ms 4.52148
+r4_u3 mean_ms 6.6707 median_ms 6.6709 p99_ms 6.68115
+r4_u4 mean_ms 8.6635 median_ms 8.66357 p99_ms 8.67773
+r8_u1 mean_ms 3.26136 median_ms 3.26123 p99_ms 3.26758
+r8_u2 mean_ms 4.56448 median_ms 4.56445 p99_ms 4.57324
+r8_u3 mean_ms 6.71528 median_ms 6.71509 p99_ms 6.72754
+r8_u4 mean_ms 8.74783 median_ms 8.74756 p99_ms 8.76562

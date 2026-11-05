@@ -27,6 +27,10 @@ parser.add_argument("--prbs", type=int, default=273)
 parser.add_argument("--num-tx", type=int, required=True)
 parser.add_argument("--channel", default="UMi", help="UMi: the DoubleTDL models know two users only")
 parser.add_argument("--output-dir", type=Path, required=True)
+parser.add_argument("--weights", default="", help="weights file instead of ../weights/<label>_weights (N32)")
+parser.add_argument("--head", type=int, default=0,
+                    help="receivers trained for several MCS (mcs_index of the config): the MCS whose LLRs the engine "
+                         "outputs, as an index of mcs_index (N33: 0 = QPSK of nrx_large_var_mcs)")
 args = parser.parse_args()
 assert 1 <= args.num_tx <= 4
 
@@ -59,19 +63,52 @@ name = f"mu_{label}_{args.prbs}_{args.channel}_{n}_export.cfg"
 
 params = Parameters(name, training=False, system="nrx", num_tx_eval=n)
 generator = DataGeneratorAerial(params)
-receiver = NeuralReceiverONNX(
-    num_it=params.num_nrx_iter, d_s=params.d_s, num_units_init=params.num_units_init,
-    num_units_agg=params.num_units_agg, num_units_state=params.num_units_state,
-    num_units_readout=params.num_units_readout,
-    num_bits_per_symbol=params.transmitters[0]._num_bits_per_symbol,
-    layer_type_dense=params.layer_type_dense, layer_type_conv=params.layer_type_conv,
-    layer_type_readout=params.layer_type_readout, nrx_dtype=params.nrx_dtype,
-    num_tx=params.max_num_tx, num_rx_ant=params.num_rx_antennas)
+bits = [int(t._num_bits_per_symbol) for t in params.transmitters]   # one entry per MCS of mcs_index
+assert 0 <= args.head < len(bits)
+if len(bits) == 1:
+    receiver = NeuralReceiverONNX(
+        num_it=params.num_nrx_iter, d_s=params.d_s, num_units_init=params.num_units_init,
+        num_units_agg=params.num_units_agg, num_units_state=params.num_units_state,
+        num_units_readout=params.num_units_readout,
+        num_bits_per_symbol=params.transmitters[0]._num_bits_per_symbol,
+        layer_type_dense=params.layer_type_dense, layer_type_conv=params.layer_type_conv,
+        layer_type_readout=params.layer_type_readout, nrx_dtype=params.nrx_dtype,
+        num_tx=params.max_num_tx, num_rx_ant=params.num_rx_antennas)
+else:
+    from utils.neural_rx import CGNN, NRPreprocessing   # noqa: E402
+
+    class HeadReceiverONNX(tf.keras.Model):
+        """NeuralReceiverONNX for a receiver trained for several MCS (the NVlabs var_mcs receivers, one state
+        initialization and one readout per MCS): the MCS mask selects the initialization of MCS `head` and the output
+        is the readout of that MCS.  The layers are those of the trained receiver, so its weights load in order."""
+
+        def __init__(self, head):
+            super().__init__()
+            self._num_tx, self._head, self._num_mcs = params.max_num_tx, head, len(bits)
+            self._cgnn = CGNN(bits, params.num_rx_antennas, params.num_nrx_iter, params.d_s,
+                              params.num_units_init, params.num_units_agg, params.num_units_state,
+                              params.num_units_readout, layer_type_dense=params.layer_type_dense,
+                              layer_type_conv=params.layer_type_conv, layer_type_readout=params.layer_type_readout,
+                              dtype=params.nrx_dtype)
+            self._preprocessing = NRPreprocessing(self._num_tx)
+
+        def call(self, inputs):                 # NeuralReceiverONNX.call with the mask and the readout of `head`
+            y_real, y_imag, h_hat_real, h_hat_imag, dmrs_port_mask, dmrs_ofdm_pos, dmrs_subcarrier_pos = inputs
+            y = tf.concat((y_real, y_imag), axis=-1)
+            h_hat_p = tf.concat((h_hat_real, h_hat_imag), axis=-1)
+            h_hat, pe = self._preprocessing((y, h_hat_p, dmrs_ofdm_pos, dmrs_subcarrier_pos))
+            mcs_ue_mask = tf.reshape(tf.one_hot(self._head, self._num_mcs, dtype=tf.float32), (1, 1, -1))
+            llr, h_hat = self._cgnn([y, pe, h_hat, dmrs_port_mask, mcs_ue_mask])
+            llr = tf.cast(llr[-1][self._head], tf.float32)
+            h_hat = tf.cast(h_hat[-1], tf.float32)
+            return -1.0 * tf.transpose(llr, (0, 4, 1, 2, 3)), h_hat
+
+    receiver = HeadReceiverONNX(args.head)
 inputs, _, _, _ = generator(1, 10.0)
 receiver(inputs)
 try:
-    load_weights(receiver, f"../weights/{label}_weights")
-    weights = f"{label}_weights"     # the file of the label: the published weights or a fine-tuned one (N27)
+    load_weights(receiver, args.weights or f"../weights/{label}_weights")
+    weights = args.weights or f"{label}_weights"     # the file of the label: the published weights or a fine-tuned one (N27)
 except ValueError as err:
     raise SystemExit(f"weights of {label} do not load: {str(err).splitlines()[0][:200]}")
 receiver._cgnn.num_it = params.num_nrx_iter_eval
@@ -93,7 +130,7 @@ stem = f"{label}_{args.prbs}prb_{n}ue"
 onnx.save(model, str(args.output_dir / f"{stem}.onnx"))
 meta = {"label": label, "prbs": args.prbs, "num_tx": n, "channel": args.channel, "dmrs_ports": ports,
         "num_rx_ant": int(ant), "symbols": int(symbols), "num_it_eval": int(params.num_nrx_iter_eval),
-        "weights": weights,
+        "weights": weights, "mcs_index": list(params.mcs_index), "head": args.head, "num_bits_per_symbol": bits[args.head],
         "dmrs_ofdm_pos": np.asarray(inputs[5]).tolist(), "dmrs_subcarrier_pos": np.asarray(inputs[6]).tolist(),
         "input_shapes": {k: list(np.asarray(x).shape) for k, x in zip(
             ("rx_slot_real", "rx_slot_imag", "h_hat_real", "h_hat_imag", "active_dmrs_ports",

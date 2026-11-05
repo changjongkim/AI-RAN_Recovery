@@ -1,0 +1,32 @@
+N31 (2026-11-05): real-time runs with TDD patterns through src/runtime/pattern (four GPUs, 6 s per run, seed 1).
+columns: cells, L1 results on time (%), late L1 results, failed TBs, recovered on time (% of failed TBs), ready p99 (ms)
+DDDSU all    4    99.97        6      2613   49.5      4.00
+DDDSU all    8    99.92       32      5065   43.3      4.00
+DDDSU all   12    99.94       36      7472   29.9      4.00
+DDDSU all   16    99.96       28      9994   22.5      4.00
+DDDSU all   20    99.93       68     12398   17.2      4.00
+DDDSU all   24    99.96       48     14913   12.9      4.00
+DDSUU all    4    65.63    13088     16532    9.9     48.25
+DDSUU all    8    22.55    58984     61227    2.0    247.78
+DDSUU all   12    11.11   101546    103154    0.9    576.37
+DDSUU all   16     0.14   152104    152140    0.0    265.77
+DDSUU all   20     0.00   190400    190400    0.0    773.34
+DDSUU all   24     0.00   228480    228480    0.0   1032.60
+DDSUU off    4    99.94       22      5213    0.0      1.40
+DDSUU off    8    99.83      128     10154    0.0      1.68
+DDSUU off   12    99.91      102     14951    0.0      1.98
+DDSUU off   16     6.16   142930    144149    0.0    215.99
+DDSUU off   20     0.66   189142    189305    0.0    710.80
+DDSUU off   24     0.16   228122    228165    0.0   1039.03
+DSUUU all    4     0.00    57120     57120    0.0    910.72
+DSUUU all    8     0.00   114240    114240    0.0   1491.47
+DSUUU all   12     0.00   171360    171360    0.0   2708.60
+DSUUU all   16     0.00   228480    228480    0.0   3397.37
+DSUUU all   20     0.00   285600    285600    0.0   4041.83
+DSUUU all   24     0.00   342720    342720    0.0   4330.16
+DSUUU off    4     0.00    57120     57120    0.0    704.76
+DSUUU off    8     0.00   114240    114240    0.0   1463.39
+DSUUU off   12     0.00   171360    171360    0.0   2628.88
+DSUUU off   16     0.00   228480    228480    0.0   3320.45
+DSUUU off   20     0.00   285600    285600    0.0   3967.46
+DSUUU off   24     0.00   342720    342720    0.0   4315.75

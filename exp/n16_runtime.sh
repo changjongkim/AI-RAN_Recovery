@@ -40,12 +40,19 @@ deadline=${DEADLINE:-11.5}; data=${N16_DATA:-n16_uma}
 [ "$data" = n16_uma ] || tagpol=${tagpol}${data#n16_uma}
 [ -z "${NRX_FLAGS:-}" ] || tagpol=${tagpol}$(echo "$NRX_FLAGS" | tr -cd 'a-z0-9')
 lanes=${LANES:-1}; [ "$lanes" = 1 ] || tagpol=${tagpol}l$lanes
+#        PATTERN (2026-11-05, Section 5.9): a TDD pattern such as DDSUU or DSUUU; the run uses 0.5 ms periods and
+#        releases only the uplink slots of the pattern (src/runtime/pattern), adds t<PATTERN> to the tag.  PERIODS then
+#        counts 0.5 ms slots (12000 = 6 s).
+matrix_sh=scripts_for_node/backstop_slot/run_matrix.sh; pattern_opt=""
+if [ -n "${PATTERN:-}" ]; then
+  tagpol=${tagpol}t$PATTERN; matrix_sh=$REC/src/runtime/pattern/run_matrix.sh; pattern_opt=" --period-ms 0.5"
+fi
 [ -s $REC/data/$data/nv_mu2_meta.json ] || { echo "no dataset (exp/n16_data.sh)"; exit 1; }
 matrix=""; for c in $cells; do matrix="$matrix c$c:$nrx:none"; done
 cd /pscratch/sd/s/sgkim/kcj/airan_cloudlab || exit 1
 out=$(SLOT_TAG=rec16${tagpol}s$seed SLOT_PERIODS=${PERIODS:-2400} SLOT_AI_RATE=4 \
-  SLOT_EXTRA="--gpus $gpus --weak-fraction 1.0 --weak-profile nv_mu2 --dataset $REC/data/$data --engine /softwall_runtime/engines/nv/nrx_large_273prb_2ue.trt --conv-ldpc-iterations 20 --nrx-ldpc-iterations 20 --lanes-per-gpu $lanes --nrx-max-cb-fail $cb --rescue-deadline-ms $deadline --nrx-bound-ms $bound --nrx-bound-corun-ms $bound --ring 512 --seed $((83000 + 1000 * seed)) --ring-offset $((50 * (seed - 1)))${NRX_FLAGS:+ --nrx-flags $NRX_FLAGS}${CONTROLLER:+ --controller $CONTROLLER}" \
-  SLOT_MATRIX="$matrix" bash scripts_for_node/backstop_slot/run_matrix.sh 2>&1)
+  SLOT_EXTRA="--gpus $gpus --weak-fraction 1.0 --weak-profile nv_mu2 --dataset $REC/data/$data --engine /softwall_runtime/engines/nv/nrx_large_273prb_2ue.trt --conv-ldpc-iterations 20 --nrx-ldpc-iterations 20 --lanes-per-gpu $lanes --nrx-max-cb-fail $cb --rescue-deadline-ms $deadline --nrx-bound-ms $bound --nrx-bound-corun-ms $bound --ring 512 --seed $((83000 + 1000 * seed)) --ring-offset $((50 * (seed - 1)))${NRX_FLAGS:+ --nrx-flags $NRX_FLAGS}${CONTROLLER:+ --controller $CONTROLLER}$pattern_opt" \
+  SLOT_PATTERN="${PATTERN:-}" SLOT_MATRIX="$matrix" bash $matrix_sh 2>&1)
 echo "$out"
 echo "$out" | grep -q "^FAILED" && exit 1
 exit 0
