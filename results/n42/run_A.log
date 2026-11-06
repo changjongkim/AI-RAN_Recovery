@@ -1,0 +1,44 @@
+chunk 25 (GPU 1) 22:01:12
+chunk 27 (GPU 3) 22:01:13
+chunk 26 (GPU 2) 22:01:13
+chunk 24 (GPU 0) 22:01:13
+chunk 28 (GPU 0) 22:21:32
+chunk 29 (GPU 1) 22:21:33
+chunk 31 (GPU 3) 22:21:35
+chunk 30 (GPU 2) 22:21:36
+chunk 34 (GPU 2) 22:42:10
+chunk 35 (GPU 3) 22:42:10
+chunk 33 (GPU 1) 22:42:10
+chunk 32 (GPU 0) 22:42:27
+chunk 36 (GPU 0) 23:02:35
+chunk 38 (GPU 2) 23:02:37
+chunk 39 (GPU 3) 23:02:37
+chunk 37 (GPU 1) 23:02:53
+chunk 42 (GPU 2) 23:23:34
+chunk 40 (GPU 0) 23:23:35
+chunk 43 (GPU 3) 23:23:35
+chunk 41 (GPU 1) 23:23:36
+chunk 45 (GPU 1) 23:44:46
+chunk 46 (GPU 2) 23:44:47
+chunk 44 (GPU 0) 23:44:49
+chunk 47 (GPU 3) 23:45:02
+[2026-11-06T07:58:45.051] error: *** STEP 60886384.6 ON nid200488 CANCELLED AT 2026-11-06T07:58:45 DUE TO TIME LIMIT ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: nid200488: task 0: Terminated
+srun: Terminating StepId=60886384.6
+ for job step to finish.
+srun: error: nid200488: task 0: Terminated
+srun: Terminating StepId=60886384.7
+chunk 50 (GPU 2) 00:20:31
+chunk 49 (GPU 1) 00:20:32
+chunk 51 (GPU 3) 00:20:38
+chunk 48 (GPU 0) 00:20:41
+chunk 54 (GPU 2) 00:41:32
+chunk 52 (GPU 0) 00:41:33
+chunk 55 (GPU 3) 00:41:33
+chunk 53 (GPU 1) 00:41:33
+chunk 58 (GPU 2) 01:02:04
+chunk 57 (GPU 1) 01:02:06
+chunk 56 (GPU 0) 01:02:06
+chunk 59 (GPU 3) 01:02:13
+HARQ_MCS_DONE n6_uma_v3h_q_f35 rc=0
