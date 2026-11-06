@@ -31,6 +31,10 @@ parser.add_argument("--weights", default="", help="weights file instead of ../we
 parser.add_argument("--head", type=int, default=0,
                     help="receivers trained for several MCS (mcs_index of the config): the MCS whose LLRs the engine "
                          "outputs, as an index of mcs_index (N33: 0 = QPSK of nrx_large_var_mcs)")
+parser.add_argument("--iterations", type=int, default=0,
+                    help="iterations of the network in the engine, fewer than the num_nrx_iter_eval of the config; the "
+                         "engine outputs the readout after that iteration, which training also fits (N36); the file gets "
+                         "_it<N>")
 args = parser.parse_args()
 assert 1 <= args.num_tx <= 4
 
@@ -58,10 +62,11 @@ text = re.sub(r"(?m)^n_ids\s*=.*", f"n_ids = {[1] * n}", text)
 text = re.sub(r"(?m)^dmrs_nid\s*=.*", f"dmrs_nid = {[[1, 1]] * n}", text)
 text = re.sub(r"(?m)^max_num_tx\s*=.*", f"max_num_tx = {n}", text)
 text = re.sub(r"(?m)^min_num_tx\s*=.*", "min_num_tx = 1", text)
-name = f"mu_{label}_{args.prbs}_{args.channel}_{n}_export.cfg"
+name = f"mu_{label}_{args.prbs}_{args.channel}_{n}_export_p{os.getpid()}.cfg"   # one file per process (parallel exports)
 (Path("../config") / name).write_text(text)
 
 params = Parameters(name, training=False, system="nrx", num_tx_eval=n)
+(Path("../config") / name).unlink()
 generator = DataGeneratorAerial(params)
 bits = [int(t._num_bits_per_symbol) for t in params.transmitters]   # one entry per MCS of mcs_index
 assert 0 <= args.head < len(bits)
@@ -112,6 +117,9 @@ try:
 except ValueError as err:
     raise SystemExit(f"weights of {label} do not load: {str(err).splitlines()[0][:200]}")
 receiver._cgnn.num_it = params.num_nrx_iter_eval
+if args.iterations:
+    assert 1 <= args.iterations <= params.num_nrx_iter_eval, "iterations beyond those of the config"
+    receiver._cgnn.num_it = args.iterations
 llr, h_hat = receiver(inputs)
 
 symbols, ant, num_tx = params.symbol_allocation[1], params.num_rx_antennas, params.max_num_tx
@@ -126,10 +134,10 @@ signature = [
 ]
 model, _ = tf2onnx.convert.from_keras(receiver, signature)
 args.output_dir.mkdir(parents=True, exist_ok=True)
-stem = f"{label}_{args.prbs}prb_{n}ue"
+stem = f"{label}_{args.prbs}prb_{n}ue" + (f"_it{args.iterations}" if args.iterations else "")
 onnx.save(model, str(args.output_dir / f"{stem}.onnx"))
 meta = {"label": label, "prbs": args.prbs, "num_tx": n, "channel": args.channel, "dmrs_ports": ports,
-        "num_rx_ant": int(ant), "symbols": int(symbols), "num_it_eval": int(params.num_nrx_iter_eval),
+        "num_rx_ant": int(ant), "symbols": int(symbols), "num_it_eval": int(receiver._cgnn.num_it),
         "weights": weights, "mcs_index": list(params.mcs_index), "head": args.head, "num_bits_per_symbol": bits[args.head],
         "dmrs_ofdm_pos": np.asarray(inputs[5]).tolist(), "dmrs_subcarrier_pos": np.asarray(inputs[6]).tolist(),
         "input_shapes": {k: list(np.asarray(x).shape) for k, x in zip(

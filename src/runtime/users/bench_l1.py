@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GPU time of the conventional L1 of one cell (mu_radio.MuConvPath, cuPHY PUSCH, 20 LDPC iterations) with 2-4 users,
+"""GPU time of the conventional L1 of one cell (mu_radio.MuConvPath, cuPHY PUSCH with the LDPC limit of its table) with 2-4 users,
 called back to back on one GPU with nothing else running (N35: why the L1 of three users is late in the real-time runs).
 Each call runs one slot of the runtime dataset and waits for its CRC; prints per-call percentiles and the number of
 calls over 2.5 ms.   usage (slot container, src/runtime/users and /backstop_slot on PYTHONPATH):

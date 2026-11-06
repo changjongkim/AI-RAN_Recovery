@@ -1,0 +1,8 @@
+nv_mu3: 256 slots, 768 TBs, conventional fails 236
+  nrx_large_mu4_273prb_3ue.trt             it 8  rescued   92 of 236 (39.0%)  NRx decodes 623 of 768  path alone median 7.72 p99 7.77 ms
+  nrx_large_mu4_273prb_3ue_it7.trt         it 7  rescued   92 of 236 (39.0%)  NRx decodes 622 of 768  path alone median 6.97 p99 7.05 ms
+  nrx_large_mu4_273prb_3ue_it6.trt         it 6  rescued   88 of 236 (37.3%)  NRx decodes 618 of 768  path alone median 6.25 p99 6.33 ms
+  nrx_large_mu4_273prb_3ue_it5.trt         it 5  rescued   67 of 236 (28.4%)  NRx decodes 591 of 768  path alone median 5.52 p99 5.65 ms
+  nrx_large_mu4_273prb_3ue_it4.trt         it 4  rescued   52 of 236 (22.0%)  NRx decodes 565 of 768  path alone median 4.78 p99 4.83 ms
+02:55:46.581313 cuphy.hpp:122    CON[528891] [CUPHY.MEMFOOT] cuphyMemoryFootprint - GPU allocation: 983.542 MiB for cuPHY PUSCH channel object (0x55adfa107810).
+02:55:46.582842 pusch_rx.cpp:1227 CON[528891] [CUPHY.PUSCH_RX] PuschRx: Running with eqCoeffAlgo 1

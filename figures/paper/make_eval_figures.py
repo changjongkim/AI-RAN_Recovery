@@ -29,6 +29,8 @@ the number above a baseline bar is its multiple of Reverb.  Every value is read 
   eval_rx_runs           recovery runs per 100 TBs of Reverb with the conventional L1 and with the real-time NRx as the L1
   eval_rx_bound          failed TBs of the LMMSE receiver that K-best detection, the large NRx and K-best detection with the
                          true channel decode, four (n5) and eight (n4b_eval_s30_uma) receive antennas, macro cell
+  eval_iter_path, eval_iter_decoded, eval_iter_server   the large NRx for three and four users with 4-8 iterations:
+                         recovery path, decoded failures, and recovered on time with four users on four GPUs (N35, N36)
   eval_effect_legend, eval_delay_legend, eval_gpu_legend, eval_rx_legend, eval_rx_bound_legend   legend strips (two rows of Figure 13)
 """
 import json
@@ -642,11 +644,11 @@ def sensitivity():
 
 def network():
     """Section 5.9, network settings (paper_numbers.sensitivity, docs/plan_setup_and_sensitivity.md): throughput under
-    outer-loop link adaptation for each target block error rate (E5, results/n6_uma_v3h_f35_olla.json, mean and range
+    outer-loop link adaptation for each target block error rate (E5, results/n6_uma_v3h_q_f35_olla.json, MCS 5-16, mean and range
     over SNR 14-24 dB), the retransmission reduction of both rules at each Eb/No point of the macro traces against its
     first-transmission failure (E6, results/e2e3e6_timing_sweeps.json), and the late L1 results at each L1 deadline,
     the largest share over 4-24 cells of four GPUs (E4, results/e4_l1_deadline_recount.json)."""
-    la = json.load(open(os.path.join(RES, f"n6_uma_v3h{base.SUFFIX}_olla.json")))
+    la = json.load(open(os.path.join(RES, f"n6_uma_v3h_q{base.SUFFIX}_olla.json")))
     res, snr = la["results"], sorted(la["points"])
     targets = ["0.01", "0.03", "0.05", "0.1", "0.2"]
     fig, ax = plt.subplots(figsize=PANEL4)
@@ -660,8 +662,8 @@ def network():
     ax.axhline(1, color=CONV, linewidth=1.6, linestyle=(0, (4, 3)), zorder=2)
     ax.set_xticks(xs)
     ax.set_xticklabels([f"{100 * float(t):g}" for t in targets])
-    ax.set_ylim(0.9, 2.0)
-    ax.set_yticks([1.0, 1.5, 2.0])
+    ax.set_ylim(0.9, 2.7)
+    ax.set_yticks([1.0, 1.5, 2.0, 2.5])
     ax.set_xlabel("Target (%)")
     ax.set_ylabel("Throughput (×)", fontsize=13)
     style(ax, grid="both")
@@ -704,6 +706,56 @@ def network():
     base.legend("eval_net_legend2", [("Two Recoveries per GPU", SCHED["Two Recoveries per GPU"]), ("Conventional", CONV)], width=6.4)
 
 
+USER_COLORS = {"Three Users": "#e8955a", "Four Users": REVERB}
+CELL_SHADES = {"4 Cells": "#2f4b6e", "8 Cells": "#5f86b5", "12 Cells": "#a9c1de"}
+
+
+def iterations():
+    """N35/N36 (results/n36/summary.json): the large NRx fine-tuned for four users with 4-8 iterations, three and four
+    users per slot.  The recovery path in the runtime with one cell on one GPU (99th percentile) against the time from
+    the L1 result to the recovery deadline (dashed, paper_numbers.Timing), the failed TBs of the conventional receiver
+    that the NRx decodes on the 256 slots of each user count, and the failed TBs recovered on time with four users on
+    four GPUs at 4, 8 and 12 cells (the rejection of each run assumes the path of its iterations)."""
+    import paper_numbers as pn
+    s = json.load(open(os.path.join(RES, "n36", "summary.json")))
+    its = [4, 5, 6, 7, 8]
+    fig, ax = plt.subplots(figsize=PANEL4)
+    for label, n in (("Three Users", 3), ("Four Users", 4)):
+        ax.plot(its, [s[f"u{n}_it{i}"]["path_p99_ms"] for i in its], color=USER_COLORS[label], linewidth=2.4,
+                marker="o", markersize=5, zorder=3)
+    ax.axhline(pn.Timing.deadline - pn.Timing.l1, color=CONV, linewidth=1.6, linestyle=(0, (4, 3)), zorder=2)
+    ax.set_xticks(its)
+    ax.set_ylim(4, 12)
+    ax.set_yticks([4, 8, 12])
+    ax.set_xlabel("Iterations")
+    ax.set_ylabel("Path (ms)", fontsize=13)
+    style(ax, grid="both")
+    save(fig, "eval_iter_path")
+    fig, ax = plt.subplots(figsize=PANEL4)
+    for label, n in (("Three Users", 3), ("Four Users", 4)):
+        ax.plot(its, [s[f"u{n}_it{i}"]["rescued_pct"] for i in its], color=USER_COLORS[label], linewidth=2.4,
+                marker="o", markersize=5)
+    ax.set_xticks(its)
+    ax.set_ylim(0, 50)
+    ax.set_yticks([0, 25, 50])
+    ax.set_xlabel("Iterations")
+    ax.set_ylabel("Decoded (%)", fontsize=13)
+    style(ax, grid="both")
+    save(fig, "eval_iter_decoded")
+    fig, ax = plt.subplots(figsize=PANEL4)
+    for label, c in (("4 Cells", "4"), ("8 Cells", "8"), ("12 Cells", "12")):
+        ax.plot(its, [s[f"u4_it{i}"]["load"][c]["recovered_pct"] for i in its], color=CELL_SHADES[label], linewidth=2.4,
+                marker="o", markersize=5)
+    ax.set_xticks(its)
+    ax.set_ylim(0, 6)
+    ax.set_yticks([0, 3, 6])
+    ax.set_xlabel("Iterations")
+    ax.set_ylabel("Recovered (%)", fontsize=13)
+    style(ax, grid="both")
+    save(fig, "eval_iter_server")
+    base.legend("eval_iter_legend", list(USER_COLORS.items()) + list(CELL_SHADES.items()), width=10.0)
+
+
 if __name__ == "__main__":
     os.chdir(base.ROOT)      # paper_numbers.py reads results/ and src/sim relative to the repository root
     effect()
@@ -715,3 +767,4 @@ if __name__ == "__main__":
     sensitivity()
     receivers()
     network()
+    iterations()

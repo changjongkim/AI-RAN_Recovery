@@ -40,6 +40,7 @@ Setup macros (text, Evaluation Setup): \\SetupLOneMs, \\SetupRecoveryRunMs, \\Se
 """
 import glob
 import json
+import math
 import os
 import sys
 
@@ -696,6 +697,61 @@ def users():
     return v
 
 
+def users_realtime():
+    """Recovery of cells with 3-4 users in the real-time runs (N35, src/analysis/n35_summary.py -> results/n35/summary.json)
+    and the large NRx with fewer iterations (N36, src/analysis/n36_summary.py -> results/n36/summary.json): the recovery
+    path of 2/3/4 users with one cell on one GPU (99th percentile rounded up to 0.1 ms, as Timing.run), the failed TBs the
+    NRx decodes on the 256 slots of each user count with 4-8 iterations, and the runs on four GPUs with 4/8/12 cells.
+    The iterations of four users are those that recover the most failed TBs on time over the three densities (the
+    measurement Receiver Selector takes once, Section 4.2)."""
+    v, checks = {}, {}
+    n35, n36 = json.load(open("results/n35/summary.json")), json.load(open("results/n36/summary.json"))
+    up = lambda x: math.ceil(x * 10 - 1e-9) / 10
+    v["EvalUsersPathThreeMs"] = (up(n35["path"]["3"]["p99_ms"]), 1)
+    v["EvalUsersPathFourMs"] = (up(n35["path"]["4"]["p99_ms"]), 1)
+    v["EvalUsersPathFourMedianMs"] = (n35["path"]["4"]["median_ms"], 1)
+    checks["users_two_path_is_table_path"] = bool(abs(up(n35["path"]["2"]["p99_ms"]) - Timing.run) < 1e-9)
+    checks["users_four_eight_iterations_end_after_deadline"] = bool(Timing.l1 + n35["path"]["4"]["median_ms"] > Timing.deadline)
+    eight4 = n35["load"]["4 users Reverb"]
+    only4 = n35["load"]["4 users L1 only"]
+    checks["users_four_eight_iterations_recover_nothing_on_four_gpus"] = bool(all(r["recovered_pct"] == 0 for r in eight4.values()))
+    checks["users_four_seven_and_eight_iterations_every_recovery_rejected"] = bool(
+        all(r["runs"] == 0 for r in eight4.values()) and all(r["runs"] == 0 for r in n36["u4_it7"]["load"].values()))
+    four = {r["iterations"]: r for k, r in n36.items() if r["users"] == 4 and r["iterations"] < 8 and len(r["load"]) == 3}
+    best = max(four, key=lambda it: sum(four[it]["load"][c]["recovered_pct"] for c in ("4", "8", "12")))
+    b = four[best]
+    v["EvalItersFour"] = (best, 0)
+    v["EvalItersFourPathMs"] = (up(b["path_p99_ms"]), 1)
+    v["EvalItersFourEngineMs"], v["EvalItersEightFourEngineMs"] = (b["engine_ms"], 1), (n36["u4_it8"]["engine_ms"], 1)
+    v["EvalItersFourRescue"], v["EvalItersEightFourRescue"] = (b["rescued_pct"], 1), (n36["u4_it8"]["rescued_pct"], 1)
+    rec = [b["load"][c]["recovered_pct"] for c in ("4", "8", "12")]
+    v["EvalItersFourRecFour"], v["EvalItersFourRecEight"], v["EvalItersFourRecTwelve"] = ((x, 1) for x in rec)
+    l1_rev = [b["load"][c]["l1_on_time_pct"] for c in ("4", "8", "12")]
+    l1_only = [only4[c]["l1_on_time_pct"] for c in ("4", "8", "12")]
+    v["EvalItersFourLOneMin"], v["EvalUsersFourLOneOnlyMin"] = (min(l1_rev), 2), (min(l1_only), 2)
+    checks["users_four_fewer_iterations_recover_on_time"] = bool(rec[0] > 0)
+    checks["users_four_fewer_iterations_l1_at_least_99p8_pct"] = bool(min(l1_rev) >= 99.8 and min(l1_only) >= 99.8)
+    checks["users_four_fewer_iterations_end_before_deadline"] = bool(Timing.l1 + b["path_median_ms"] < Timing.deadline)
+    step = lambda n: (n36[f"u{n}_it8"]["engine_ms"] - n36[f"u{n}_it4"]["engine_ms"]) / 4
+    v["EvalItersStepThreeMs"], v["EvalItersStepFourMs"] = (step(3), 2), (step(4), 2)
+    margin = BOUND_MS - Timing.run               # the bound of the two-user runs over their path (6.8 - 5.9 ms)
+    v["SetupBoundMarginMs"] = (margin, 1)
+    checks["users_bounds_are_path_plus_the_two_user_margin"] = bool(all(
+        abs(r["bound_ms"] - up(r["path_p99_ms"] + margin)) < 1e-6 for r in n36.values() if r["load"] and r["iterations"] < 8))
+    avail = Timing.deadline - Timing.l1          # a recovery that starts at the L1 result
+    v["EvalItersAvailMs"] = (avail, 1)
+    fit4 = [it for it in range(4, 9) if n36[f"u4_it{it}"]["path_p99_ms"] <= avail]
+    v["EvalItersFourFitMax"] = (max(fit4), 0)
+    checks["users_iterations_that_fit_are_the_fewest"] = bool(fit4 == list(range(4, max(fit4) + 1)))
+    checks["users_three_eight_iterations_fit"] = bool(n36["u3_it8"]["path_p99_ms"] <= avail)
+    v["EvalItersFourSevenRescue"], v["EvalItersFourSixRescue"] = (n36["u4_it7"]["rescued_pct"], 1), (n36["u4_it6"]["rescued_pct"], 1)
+    s7, s8 = n36["u3_it7"], n36["u3_it8"]
+    v["EvalItersThreeSevenRescue"], v["EvalItersThreeEightRescue"] = (s7["rescued_pct"], 1), (s8["rescued_pct"], 1)
+    v["EvalItersThreeSevenSavedMs"] = (s8["path_alone_p99_ms"] - s7["path_alone_p99_ms"], 1)
+    checks["users_three_seven_iterations_decode_as_eight"] = bool(abs(s7["rescued_pct"] - s8["rescued_pct"]) < 0.5)
+    return v, checks
+
+
 def kbest_time():
     """GPU time of K-best detection (src/bench_kbest.py, exp/bench_kbest.sh, results/kbest_gpu_time.json): one slot at
     273 PRBs on one A100 in the framework of the receivers of Figure 12, median over 50 calls, for 4 RX with 2-4 users
@@ -723,8 +779,10 @@ def sensitivity():
     E2, E3, E6 src/analysis/timing_sweeps.py (results/e2e3e6_timing_sweeps.json): TDD patterns, grant leads 1.5-6 ms,
         and the reductions per Eb/No point of the macro traces;
     E4 src/analysis/l1_deadline_recount.py (results/e4_l1_deadline_recount.json): late L1 results at thresholds 2.5-5.0 ms;
-    E5 exp/harq_mcs.sh + src/sim/olla.py (results/n6_uma_v3h_f35_olla.json): outer-loop link adaptation with targets
-        1-20% at SNR 14-24 dB, MCS 10-16."""
+    E5 exp/harq_mcs.sh + src/sim/olla.py (results/n6_uma_v3h_q_f35_olla.json, N33): outer-loop link adaptation with
+        targets 1-20% at SNR 14-24 dB, MCS 5-16 (MCS 5-9 with the QPSK heads of the published var_mcs NRx; MCS 4 is
+        below the lowest code rate of Sionna for BG1).  Before 2026-11-05 the ladder was MCS 10-16
+        (n6_uma_v3h_f35_olla.json), where the conventional receiver failed 2.3-3.6% at its lowest MCS for the 1% target."""
     v, checks = {}, {}
     rp = json.load(open("results/e1_fronthaul_replay.json"))
     rows = {float(k): r for k, r in rp["rows"].items()}
@@ -803,7 +861,7 @@ def sensitivity():
     v["SensLOneTwoHalfReverb"], v["SensLOneTwoHalfNone"] = (late("reverb", "2.5"), 2), (late("none", "2.5"), 2)
     v["SensLOneTwoHalfTwo"] = (late("two", "2.5"), 1)
     v["SensLOneCellsMax"] = (max(int(c) for c in e4["reverb"]), 0)
-    la = json.load(open(f"results/n6_uma_v3h{SUFFIX}_olla.json"))
+    la = json.load(open(f"results/n6_uma_v3h_q{SUFFIX}_olla.json"))
     res, ladder = la["results"], la["ladder"]
     snr = sorted(la["points"])
     gain = lambda t, s="ours": [res[f"snr{x:g}_target{t}"][s]["goodput_bits_per_tx"] / res[f"snr{x:g}_target{t}"]["ai_and_ran"]["goodput_bits_per_tx"]
@@ -819,7 +877,16 @@ def sensitivity():
     v["SensLaOneLow"], v["SensLaOneHigh"] = (min(gain("0.01")), 2), (max(gain("0.01")), 2)
     one_fail = field("0.01", "ai_and_ran", "first_fail_pct")
     v["SensLaOneConvFailLow"], v["SensLaOneConvFailHigh"] = (min(one_fail), 1), (max(one_fail), 1)
-    checks["e5_conventional_at_lowest_mcs_for_one_percent"] = bool(max(field("0.01", "ai_and_ran", "mean_mcs")) == ladder[0])
+    m1c, m1r = field("0.01", "ai_and_ran", "mean_mcs"), field("0.01", "ours", "mean_mcs")
+    v["SensLaOneMcsConvLow"], v["SensLaOneMcsConvHigh"] = (min(m1c), 1), (max(m1c), 1)
+    v["SensLaOneMcsReverbLow"], v["SensLaOneMcsReverbHigh"] = (min(m1r), 1), (max(m1r), 1)
+    # at 1% the conventional receiver stays within one MCS of the lowest and still fails more than 1%: it uses a higher
+    # MCS than the target allows, so the gain at 1% is a lower bound
+    checks["e5_conventional_near_lowest_mcs_above_target_at_one_percent"] = bool(
+        max(m1c) < ladder[0] + 1 and min(one_fail) > 1.0)
+    v["SensLaThreeLow"], v["SensLaThreeHigh"] = (min(gain("0.03")), 2), (max(gain("0.03")), 2)
+    low = gain("0.01") + gain("0.03")
+    v["SensLaLowLow"], v["SensLaLowHigh"] = (min(low), 2), (max(low), 2)
     three_fail = field("0.03", "ai_and_ran", "first_fail_pct")
     v["SensLaThreeConvFailLow"], v["SensLaThreeConvFailHigh"] = (min(three_fail), 1), (max(three_fail), 1)
     v["SensLaHighMcsReverb"] = (min(field("0.1", "ours", "mean_mcs") + field("0.2", "ours", "mean_mcs")), 1)
@@ -828,13 +895,15 @@ def sensitivity():
     v["SensLaThreeMcsConvLow"], v["SensLaThreeMcsConvHigh"] = (min(m3c), 1), (max(m3c), 1)
     v["SensLaThreeMcsReverbLow"], v["SensLaThreeMcsReverbHigh"] = (min(m3r), 1), (max(m3r), 1)
     checks["e5_reverb_higher_mcs_at_three_percent_every_snr"] = bool(all(r > c for r, c in zip(m3r, m3c)))
-    # at every SNR, the largest difference in mean MCS and the largest throughput gain are at a target of 3% or 5%
+    # at every SNR, the largest difference in mean MCS and the largest throughput gain are at a target of 1% or 3%
     tg = ("0.01", "0.03", "0.05", "0.1", "0.2")
     dm = {t: [r - c for r, c in zip(field(t, "ours", "mean_mcs"), field(t, "ai_and_ran", "mean_mcs"))] for t in tg}
     gn = {t: gain(t) for t in tg}
-    checks["e5_largest_mcs_difference_and_gain_at_three_or_five_percent"] = bool(all(
-        max(tg, key=lambda t: dm[t][i]) in ("0.03", "0.05") and max(tg, key=lambda t: gn[t][i]) in ("0.03", "0.05")
+    checks["e5_largest_mcs_difference_and_gain_at_one_or_three_percent"] = bool(all(
+        max(tg, key=lambda t: dm[t][i]) in ("0.01", "0.03") and max(tg, key=lambda t: gn[t][i]) in ("0.01", "0.03")
         for i in range(len(snr))))
+    checks["e5_gain_falls_from_three_to_twenty_percent"] = bool(all(
+        gn["0.03"][i] > gn["0.05"][i] > gn["0.1"][i] > gn["0.2"][i] for i in range(len(snr))))
     rx = lambda t, s: field(t, s, "resends_per_100")
     v["SensLaThreeRetxConvLow"], v["SensLaThreeRetxConvHigh"] = (min(rx("0.03", "ai_and_ran")), 1), (max(rx("0.03", "ai_and_ran")), 1)
     v["SensLaThreeRetxReverbLow"], v["SensLaThreeRetxReverbHigh"] = (min(rx("0.03", "ours")), 1), (max(rx("0.03", "ours")), 1)
@@ -871,9 +940,11 @@ def main():
     sens, sens_checks = sensitivity()
     checks.update(sens_checks)
     kbt, kbt_checks = kbest_time()
+    urt, urt_checks = users_realtime()
+    checks.update(urt_checks)
     checks.update(kbt_checks)
     values = {**motivation(lat), **evaluation(lat), **evaluation_more(), **validation(), **disc, **receivers(disc),
-        **users(), **sens, **kbt,
+        **users(), **sens, **kbt, **urt,
         "RetxCutFullWait": (conv_retx / ours_retx, 1),
         "RetxCutNoDelay": (lat["harq_only"]["retx_per_100"] / lat["select_cb5"]["retx_per_100"], 1),
         "LostCutFullWait": (allstats["ai_and_ran"]["residual_after_all_pct"] / allstats["ours"]["residual_after_all_pct"], 1),

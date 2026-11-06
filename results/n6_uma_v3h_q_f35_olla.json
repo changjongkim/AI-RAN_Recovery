@@ -1,0 +1,1203 @@
+{
+  "root": "/pscratch/sd/s/sgkim/kcj/airan_recovery/results/n6_uma_v3h_q_f35",
+  "ladder": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "points": [
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0
+  ],
+  "structures": [
+    "ai_and_ran",
+    "ai_for_ran",
+    "ours",
+    "ours_conv_harq"
+  ],
+  "results": {
+    "snr14_target0.01": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 29265.74185136897,
+        "mean_mcs": 5.148166666666667,
+        "first_fail_pct": 1.1611111111111112,
+        "resends_per_100": 2.2666666666666666,
+        "residual_pct": 0.31666666666666665,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 40402.74162679426,
+        "mean_mcs": 7.203722222222222,
+        "first_fail_pct": 1.0555555555555556,
+        "resends_per_100": 2.1777777777777776,
+        "residual_pct": 0.3111111111111111,
+        "goodput_vs_base": 1.3805473249913305,
+        "goodput_vs_ai_and_ran": 1.3805473249913305
+      },
+      "ours": {
+        "goodput_bits_per_tx": 48918.05179542981,
+        "mean_mcs": 8.992222222222223,
+        "first_fail_pct": 1.0833333333333333,
+        "resends_per_100": 2.111111111111111,
+        "residual_pct": 0.25,
+        "goodput_vs_base": 1.6715124476894667,
+        "goodput_vs_ai_and_ran": 1.6715124476894667
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 48449.37719108418,
+        "mean_mcs": 8.992222222222223,
+        "first_fail_pct": 1.0833333333333333,
+        "resends_per_100": 2.688888888888889,
+        "residual_pct": 0.6444444444444445,
+        "goodput_vs_base": 1.6554980029941682,
+        "goodput_vs_ai_and_ran": 1.6554980029941682
+      },
+      "share_of_point": 1.0
+    },
+    "snr14_target0.03": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 44139.14931934954,
+        "mean_mcs": 8.160944444444445,
+        "first_fail_pct": 2.988888888888889,
+        "resends_per_100": 4.883333333333334,
+        "residual_pct": 0.7111111111111111,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 65360.31415059249,
+        "mean_mcs": 12.164555555555555,
+        "first_fail_pct": 2.9722222222222223,
+        "resends_per_100": 4.55,
+        "residual_pct": 0.6777777777777778,
+        "goodput_vs_base": 1.480778745365174,
+        "goodput_vs_ai_and_ran": 1.480778745365174
+      },
+      "ours": {
+        "goodput_bits_per_tx": 75401.3679506278,
+        "mean_mcs": 13.391333333333334,
+        "first_fail_pct": 2.9833333333333334,
+        "resends_per_100": 4.4222222222222225,
+        "residual_pct": 0.4722222222222222,
+        "goodput_vs_base": 1.7082650914972133,
+        "goodput_vs_ai_and_ran": 1.7082650914972133
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 73879.95305705455,
+        "mean_mcs": 13.391333333333334,
+        "first_fail_pct": 2.9833333333333334,
+        "resends_per_100": 6.038888888888889,
+        "residual_pct": 0.9722222222222222,
+        "goodput_vs_base": 1.6737964867090755,
+        "goodput_vs_ai_and_ran": 1.6737964867090755
+      },
+      "share_of_point": 1.0
+    },
+    "snr14_target0.05": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 57647.730415575075,
+        "mean_mcs": 11.432,
+        "first_fail_pct": 5.011111111111111,
+        "resends_per_100": 8.15,
+        "residual_pct": 0.8833333333333333,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 78990.63067561242,
+        "mean_mcs": 14.065944444444444,
+        "first_fail_pct": 4.961111111111111,
+        "resends_per_100": 6.816666666666666,
+        "residual_pct": 0.7,
+        "goodput_vs_base": 1.3702296709025512,
+        "goodput_vs_ai_and_ran": 1.3702296709025512
+      },
+      "ours": {
+        "goodput_bits_per_tx": 89198.87794163791,
+        "mean_mcs": 15.268166666666668,
+        "first_fail_pct": 4.722222222222222,
+        "resends_per_100": 6.233333333333333,
+        "residual_pct": 0.6777777777777778,
+        "goodput_vs_base": 1.5473094482404541,
+        "goodput_vs_ai_and_ran": 1.5473094482404541
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 86827.54182227452,
+        "mean_mcs": 15.268166666666668,
+        "first_fail_pct": 4.722222222222222,
+        "resends_per_100": 8.594444444444445,
+        "residual_pct": 1.1722222222222223,
+        "goodput_vs_base": 1.5061745049865092,
+        "goodput_vs_ai_and_ran": 1.5061745049865092
+      },
+      "share_of_point": 1.0
+    },
+    "snr14_target0.1": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 73165.69504643962,
+        "mean_mcs": 14.0675,
+        "first_fail_pct": 9.994444444444444,
+        "resends_per_100": 14.844444444444445,
+        "residual_pct": 1.2,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 90656.39543263131,
+        "mean_mcs": 15.927222222222222,
+        "first_fail_pct": 7.094444444444444,
+        "resends_per_100": 9.472222222222221,
+        "residual_pct": 0.7,
+        "goodput_vs_base": 1.2390560272145301,
+        "goodput_vs_ai_and_ran": 1.2390560272145301
+      },
+      "ours": {
+        "goodput_bits_per_tx": 92942.9321717486,
+        "mean_mcs": 15.980888888888888,
+        "first_fail_pct": 5.405555555555556,
+        "resends_per_100": 7.133333333333334,
+        "residual_pct": 0.7,
+        "goodput_vs_base": 1.2703075138253794,
+        "goodput_vs_ai_and_ran": 1.2703075138253794
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 90316.15314494075,
+        "mean_mcs": 15.980888888888888,
+        "first_fail_pct": 5.405555555555556,
+        "resends_per_100": 9.7,
+        "residual_pct": 1.1944444444444444,
+        "goodput_vs_base": 1.2344057291824455,
+        "goodput_vs_ai_and_ran": 1.2344057291824455
+      },
+      "share_of_point": 1.0
+    },
+    "snr14_target0.2": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 82572.76147087537,
+        "mean_mcs": 15.948555555555556,
+        "first_fail_pct": 13.827777777777778,
+        "resends_per_100": 19.505555555555556,
+        "residual_pct": 1.3888888888888888,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 91007.16011563626,
+        "mean_mcs": 15.999833333333333,
+        "first_fail_pct": 7.138888888888889,
+        "resends_per_100": 9.53888888888889,
+        "residual_pct": 0.7,
+        "goodput_vs_base": 1.1021450475255794,
+        "goodput_vs_ai_and_ran": 1.1021450475255794
+      },
+      "ours": {
+        "goodput_bits_per_tx": 93041.60862802033,
+        "mean_mcs": 15.999944444444445,
+        "first_fail_pct": 5.411111111111111,
+        "resends_per_100": 7.144444444444445,
+        "residual_pct": 0.7,
+        "goodput_vs_base": 1.1267832996094902,
+        "goodput_vs_ai_and_ran": 1.1267832996094902
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 90403.32030379747,
+        "mean_mcs": 15.999944444444445,
+        "first_fail_pct": 5.411111111111111,
+        "resends_per_100": 9.722222222222221,
+        "residual_pct": 1.1944444444444444,
+        "goodput_vs_base": 1.094832226674217,
+        "goodput_vs_ai_and_ran": 1.094832226674217
+      },
+      "share_of_point": 1.0
+    },
+    "snr16_target0.01": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 28567.665565603507,
+        "mean_mcs": 5.031611111111111,
+        "first_fail_pct": 1.3833333333333333,
+        "resends_per_100": 2.5944444444444446,
+        "residual_pct": 0.20555555555555555,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 35935.97945130616,
+        "mean_mcs": 6.330722222222223,
+        "first_fail_pct": 1.1333333333333333,
+        "resends_per_100": 1.6555555555555554,
+        "residual_pct": 0.2,
+        "goodput_vs_base": 1.2579249560585155,
+        "goodput_vs_ai_and_ran": 1.2579249560585155
+      },
+      "ours": {
+        "goodput_bits_per_tx": 47937.24875485742,
+        "mean_mcs": 8.575055555555556,
+        "first_fail_pct": 1.0611111111111111,
+        "resends_per_100": 1.5055555555555555,
+        "residual_pct": 0.2,
+        "goodput_vs_base": 1.678024711006684,
+        "goodput_vs_ai_and_ran": 1.678024711006684
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 47482.222463846905,
+        "mean_mcs": 8.575055555555556,
+        "first_fail_pct": 1.0611111111111111,
+        "resends_per_100": 2.188888888888889,
+        "residual_pct": 0.4722222222222222,
+        "goodput_vs_base": 1.6620966930184593,
+        "goodput_vs_ai_and_ran": 1.6620966930184593
+      },
+      "share_of_point": 1.0
+    },
+    "snr16_target0.03": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 47925.29705789307,
+        "mean_mcs": 9.076166666666667,
+        "first_fail_pct": 3.011111111111111,
+        "resends_per_100": 5.366666666666666,
+        "residual_pct": 0.7111111111111111,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 74730.99894224668,
+        "mean_mcs": 13.361777777777778,
+        "first_fail_pct": 2.9944444444444445,
+        "resends_per_100": 5.044444444444444,
+        "residual_pct": 0.4222222222222222,
+        "goodput_vs_base": 1.5593226026741724,
+        "goodput_vs_ai_and_ran": 1.5593226026741724
+      },
+      "ours": {
+        "goodput_bits_per_tx": 87916.20974181528,
+        "mean_mcs": 14.84238888888889,
+        "first_fail_pct": 2.988888888888889,
+        "resends_per_100": 4.361111111111111,
+        "residual_pct": 0.2,
+        "goodput_vs_base": 1.8344426667948197,
+        "goodput_vs_ai_and_ran": 1.8344426667948197
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 86256.50548873366,
+        "mean_mcs": 14.84238888888889,
+        "first_fail_pct": 2.988888888888889,
+        "resends_per_100": 5.772222222222222,
+        "residual_pct": 0.7555555555555555,
+        "goodput_vs_base": 1.7998115981323402,
+        "goodput_vs_ai_and_ran": 1.7998115981323402
+      },
+      "share_of_point": 1.0
+    },
+    "snr16_target0.05": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 65250.04511894996,
+        "mean_mcs": 12.498222222222223,
+        "first_fail_pct": 4.9944444444444445,
+        "resends_per_100": 8.355555555555556,
+        "residual_pct": 1.211111111111111,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 89608.49331536947,
+        "mean_mcs": 15.465222222222222,
+        "first_fail_pct": 4.694444444444445,
+        "resends_per_100": 7.211111111111111,
+        "residual_pct": 0.7055555555555556,
+        "goodput_vs_base": 1.3733092927677581,
+        "goodput_vs_ai_and_ran": 1.3733092927677581
+      },
+      "ours": {
+        "goodput_bits_per_tx": 94221.15033917021,
+        "mean_mcs": 15.896222222222223,
+        "first_fail_pct": 3.988888888888889,
+        "resends_per_100": 5.65,
+        "residual_pct": 0.2,
+        "goodput_vs_base": 1.4440013055532195,
+        "goodput_vs_ai_and_ran": 1.4440013055532195
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 91958.55818998915,
+        "mean_mcs": 15.896222222222223,
+        "first_fail_pct": 3.988888888888889,
+        "resends_per_100": 7.55,
+        "residual_pct": 0.8444444444444444,
+        "goodput_vs_base": 1.4093255877808197,
+        "goodput_vs_ai_and_ran": 1.4093255877808197
+      },
+      "share_of_point": 1.0
+    },
+    "snr16_target0.1": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 85162.55429434404,
+        "mean_mcs": 15.689,
+        "first_fail_pct": 9.155555555555555,
+        "resends_per_100": 14.03888888888889,
+        "residual_pct": 1.2666666666666666,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 92393.41598392333,
+        "mean_mcs": 15.998888888888889,
+        "first_fail_pct": 5.205555555555556,
+        "resends_per_100": 7.816666666666666,
+        "residual_pct": 0.7666666666666667,
+        "goodput_vs_base": 1.0849065854059232,
+        "goodput_vs_ai_and_ran": 1.0849065854059232
+      },
+      "ours": {
+        "goodput_bits_per_tx": 94723.56153159305,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 4.055555555555555,
+        "resends_per_100": 5.772222222222222,
+        "residual_pct": 0.2,
+        "goodput_vs_base": 1.112267736876511,
+        "goodput_vs_ai_and_ran": 1.112267736876511
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 92421.7504255868,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 4.055555555555555,
+        "resends_per_100": 7.694444444444445,
+        "residual_pct": 0.8555555555555555,
+        "goodput_vs_base": 1.0852392955024937,
+        "goodput_vs_ai_and_ran": 1.0852392955024937
+      },
+      "share_of_point": 1.0
+    },
+    "snr16_target0.2": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 86484.4712498788,
+        "mean_mcs": 15.996944444444445,
+        "first_fail_pct": 9.588888888888889,
+        "resends_per_100": 14.588888888888889,
+        "residual_pct": 1.2666666666666666,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 92399.74771989488,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 5.205555555555556,
+        "resends_per_100": 7.816666666666666,
+        "residual_pct": 0.7666666666666667,
+        "goodput_vs_base": 1.068396977914395,
+        "goodput_vs_ai_and_ran": 1.068396977914395
+      },
+      "ours": {
+        "goodput_bits_per_tx": 94723.56153159305,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 4.055555555555555,
+        "resends_per_100": 5.772222222222222,
+        "residual_pct": 0.2,
+        "goodput_vs_base": 1.0952667012082333,
+        "goodput_vs_ai_and_ran": 1.0952667012082333
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 92421.7504255868,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 4.055555555555555,
+        "resends_per_100": 7.694444444444445,
+        "residual_pct": 0.8555555555555555,
+        "goodput_vs_base": 1.0686513901270607,
+        "goodput_vs_ai_and_ran": 1.0686513901270607
+      },
+      "share_of_point": 1.0
+    },
+    "snr18_target0.01": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 28685.364537623922,
+        "mean_mcs": 5.070944444444445,
+        "first_fail_pct": 1.3666666666666667,
+        "resends_per_100": 2.55,
+        "residual_pct": 0.5777777777777777,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 63909.31185370633,
+        "mean_mcs": 11.766444444444444,
+        "first_fail_pct": 0.9722222222222222,
+        "resends_per_100": 2.077777777777778,
+        "residual_pct": 0.4388888888888889,
+        "goodput_vs_base": 2.2279414218314164,
+        "goodput_vs_ai_and_ran": 2.2279414218314164
+      },
+      "ours": {
+        "goodput_bits_per_tx": 72153.74504249291,
+        "mean_mcs": 12.766111111111112,
+        "first_fail_pct": 0.9333333333333333,
+        "resends_per_100": 1.9777777777777779,
+        "residual_pct": 0.4388888888888889,
+        "goodput_vs_base": 2.5153504654910543,
+        "goodput_vs_ai_and_ran": 2.5153504654910543
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 71331.61551360415,
+        "mean_mcs": 12.766111111111112,
+        "first_fail_pct": 0.9333333333333333,
+        "resends_per_100": 2.7055555555555557,
+        "residual_pct": 0.8555555555555555,
+        "goodput_vs_base": 2.4866902221181504,
+        "goodput_vs_ai_and_ran": 2.4866902221181504
+      },
+      "share_of_point": 1.0
+    },
+    "snr18_target0.03": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 57190.225442326875,
+        "mean_mcs": 11.264944444444444,
+        "first_fail_pct": 2.9833333333333334,
+        "resends_per_100": 5.816666666666666,
+        "residual_pct": 1.1111111111111112,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 95886.60457130593,
+        "mean_mcs": 15.906944444444445,
+        "first_fail_pct": 2.3666666666666667,
+        "resends_per_100": 3.5444444444444443,
+        "residual_pct": 0.5277777777777778,
+        "goodput_vs_base": 1.676625749062699,
+        "goodput_vs_ai_and_ran": 1.676625749062699
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97204.8,
+        "mean_mcs": 15.996833333333333,
+        "first_fail_pct": 1.6277777777777778,
+        "resends_per_100": 2.8055555555555554,
+        "residual_pct": 0.4388888888888889,
+        "goodput_vs_base": 1.6996750624462142,
+        "goodput_vs_ai_and_ran": 1.6996750624462142
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 95173.29122432649,
+        "mean_mcs": 15.996833333333333,
+        "first_fail_pct": 1.6277777777777778,
+        "resends_per_100": 4.138888888888889,
+        "residual_pct": 1.2555555555555555,
+        "goodput_vs_base": 1.6641531046298008,
+        "goodput_vs_ai_and_ran": 1.6641531046298008
+      },
+      "share_of_point": 1.0
+    },
+    "snr18_target0.05": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 69397.77684123965,
+        "mean_mcs": 13.026722222222222,
+        "first_fail_pct": 4.988888888888889,
+        "resends_per_100": 8.094444444444445,
+        "residual_pct": 1.3166666666666667,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 96412.72044625616,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.4,
+        "resends_per_100": 3.577777777777778,
+        "residual_pct": 0.5277777777777778,
+        "goodput_vs_base": 1.389276787163056,
+        "goodput_vs_ai_and_ran": 1.389276787163056
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97223.72504728452,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 1.6277777777777778,
+        "resends_per_100": 2.8055555555555554,
+        "residual_pct": 0.4388888888888889,
+        "goodput_vs_base": 1.4009631067822519,
+        "goodput_vs_ai_and_ran": 1.4009631067822519
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 95191.64619898639,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 1.6277777777777778,
+        "resends_per_100": 4.138888888888889,
+        "residual_pct": 1.2555555555555555,
+        "goodput_vs_base": 1.37168149372789,
+        "goodput_vs_ai_and_ran": 1.37168149372789
+      },
+      "share_of_point": 1.0
+    },
+    "snr18_target0.1": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 87106.8825333993,
+        "mean_mcs": 15.804944444444445,
+        "first_fail_pct": 8.45,
+        "resends_per_100": 12.277777777777779,
+        "residual_pct": 1.3444444444444446,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 96412.72044625616,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.4,
+        "resends_per_100": 3.577777777777778,
+        "residual_pct": 0.5277777777777778,
+        "goodput_vs_base": 1.1068324068340838,
+        "goodput_vs_ai_and_ran": 1.1068324068340838
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97223.72504728452,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 1.6277777777777778,
+        "resends_per_100": 2.8055555555555554,
+        "residual_pct": 0.4388888888888889,
+        "goodput_vs_base": 1.1161428605828723,
+        "goodput_vs_ai_and_ran": 1.1161428605828723
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 95191.64619898639,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 1.6277777777777778,
+        "resends_per_100": 4.138888888888889,
+        "residual_pct": 1.2555555555555555,
+        "goodput_vs_base": 1.0928142924009152,
+        "goodput_vs_ai_and_ran": 1.0928142924009152
+      },
+      "share_of_point": 1.0
+    },
+    "snr18_target0.2": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 87914.27759692217,
+        "mean_mcs": 15.996444444444444,
+        "first_fail_pct": 8.661111111111111,
+        "resends_per_100": 12.633333333333333,
+        "residual_pct": 1.3444444444444446,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 96412.72044625616,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.4,
+        "resends_per_100": 3.577777777777778,
+        "residual_pct": 0.5277777777777778,
+        "goodput_vs_base": 1.0966673796524664,
+        "goodput_vs_ai_and_ran": 1.0966673796524664
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97223.72504728452,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 1.6277777777777778,
+        "resends_per_100": 2.8055555555555554,
+        "residual_pct": 0.4388888888888889,
+        "goodput_vs_base": 1.1058923272172605,
+        "goodput_vs_ai_and_ran": 1.1058923272172605
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 95191.64619898639,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 1.6277777777777778,
+        "resends_per_100": 4.138888888888889,
+        "residual_pct": 1.2555555555555555,
+        "goodput_vs_base": 1.0827780060416374,
+        "goodput_vs_ai_and_ran": 1.0827780060416374
+      },
+      "share_of_point": 1.0
+    },
+    "snr20_target0.01": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 28906.099340275883,
+        "mean_mcs": 5.0472222222222225,
+        "first_fail_pct": 1.3055555555555556,
+        "resends_per_100": 1.8944444444444444,
+        "residual_pct": 0.011111111111111112,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 39203.514313919055,
+        "mean_mcs": 7.004888888888889,
+        "first_fail_pct": 1.1111111111111112,
+        "resends_per_100": 1.3,
+        "residual_pct": 0.0,
+        "goodput_vs_base": 1.356236753095753,
+        "goodput_vs_ai_and_ran": 1.356236753095753
+      },
+      "ours": {
+        "goodput_bits_per_tx": 61410.00713071143,
+        "mean_mcs": 11.390833333333333,
+        "first_fail_pct": 1.011111111111111,
+        "resends_per_100": 1.2833333333333334,
+        "residual_pct": 0.0,
+        "goodput_vs_base": 2.12446537347731,
+        "goodput_vs_ai_and_ran": 2.12446537347731
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 60462.051025947236,
+        "mean_mcs": 11.390833333333333,
+        "first_fail_pct": 1.011111111111111,
+        "resends_per_100": 2.3444444444444446,
+        "residual_pct": 0.49444444444444446,
+        "goodput_vs_base": 2.091671045415088,
+        "goodput_vs_ai_and_ran": 2.091671045415088
+      },
+      "share_of_point": 1.0
+    },
+    "snr20_target0.03": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 53706.42667229373,
+        "mean_mcs": 10.524555555555555,
+        "first_fail_pct": 3.0,
+        "resends_per_100": 5.311111111111111,
+        "residual_pct": 0.7611111111111111,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 92525.64405426975,
+        "mean_mcs": 15.475222222222222,
+        "first_fail_pct": 2.8722222222222222,
+        "resends_per_100": 4.416666666666667,
+        "residual_pct": 0.1,
+        "goodput_vs_base": 1.722803950797982,
+        "goodput_vs_ai_and_ran": 1.722803950797982
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97057.41936873856,
+        "mean_mcs": 15.970333333333333,
+        "first_fail_pct": 2.25,
+        "resends_per_100": 3.1444444444444444,
+        "residual_pct": 0.1,
+        "goodput_vs_base": 1.8071844541243496,
+        "goodput_vs_ai_and_ran": 1.8071844541243496
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 94448.37702316725,
+        "mean_mcs": 15.970333333333333,
+        "first_fail_pct": 2.25,
+        "resends_per_100": 5.033333333333333,
+        "residual_pct": 1.0055555555555555,
+        "goodput_vs_base": 1.7586047494738954,
+        "goodput_vs_ai_and_ran": 1.7586047494738954
+      },
+      "share_of_point": 1.0
+    },
+    "snr20_target0.05": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 69844.66167879471,
+        "mean_mcs": 13.094555555555555,
+        "first_fail_pct": 5.0,
+        "resends_per_100": 8.411111111111111,
+        "residual_pct": 1.0777777777777777,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 95700.20235443843,
+        "mean_mcs": 15.995166666666666,
+        "first_fail_pct": 3.066666666666667,
+        "resends_per_100": 4.766666666666667,
+        "residual_pct": 0.1,
+        "goodput_vs_base": 1.3701863543208146,
+        "goodput_vs_ai_and_ran": 1.3701863543208146
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97213.40370529944,
+        "mean_mcs": 15.998277777777778,
+        "first_fail_pct": 2.2555555555555555,
+        "resends_per_100": 3.1555555555555554,
+        "residual_pct": 0.1,
+        "goodput_vs_base": 1.3918515942187468,
+        "goodput_vs_ai_and_ran": 1.3918515942187468
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 94584.56858804866,
+        "mean_mcs": 15.998277777777778,
+        "first_fail_pct": 2.2555555555555555,
+        "resends_per_100": 5.055555555555555,
+        "residual_pct": 1.011111111111111,
+        "goodput_vs_base": 1.3542132829424978,
+        "goodput_vs_ai_and_ran": 1.3542132829424978
+      },
+      "share_of_point": 1.0
+    },
+    "snr20_target0.1": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 86793.63002364067,
+        "mean_mcs": 15.803055555555556,
+        "first_fail_pct": 8.416666666666666,
+        "resends_per_100": 12.8,
+        "residual_pct": 1.261111111111111,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 95727.24403436207,
+        "mean_mcs": 15.999777777777778,
+        "first_fail_pct": 3.066666666666667,
+        "resends_per_100": 4.766666666666667,
+        "residual_pct": 0.1,
+        "goodput_vs_base": 1.1029293740599175,
+        "goodput_vs_ai_and_ran": 1.1029293740599175
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97223.66135286515,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.2555555555555555,
+        "resends_per_100": 3.1555555555555554,
+        "residual_pct": 0.1,
+        "goodput_vs_base": 1.1201704701875423,
+        "goodput_vs_ai_and_ran": 1.1201704701875423
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 94594.64071919619,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.2555555555555555,
+        "resends_per_100": 5.055555555555555,
+        "residual_pct": 1.011111111111111,
+        "goodput_vs_base": 1.0898799911172132,
+        "goodput_vs_ai_and_ran": 1.0898799911172132
+      },
+      "share_of_point": 1.0
+    },
+    "snr20_target0.2": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 87576.6139343055,
+        "mean_mcs": 15.999166666666667,
+        "first_fail_pct": 8.65,
+        "resends_per_100": 13.15,
+        "residual_pct": 1.288888888888889,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 95728.54724785237,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 3.066666666666667,
+        "resends_per_100": 4.766666666666667,
+        "residual_pct": 0.1,
+        "goodput_vs_base": 1.0930834494202064,
+        "goodput_vs_ai_and_ran": 1.0930834494202064
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97223.66135286515,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.2555555555555555,
+        "resends_per_100": 3.1555555555555554,
+        "residual_pct": 0.1,
+        "goodput_vs_base": 1.110155519666429,
+        "goodput_vs_ai_and_ran": 1.110155519666429
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 94594.64071919619,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.2555555555555555,
+        "resends_per_100": 5.055555555555555,
+        "residual_pct": 1.011111111111111,
+        "goodput_vs_base": 1.0801358544206239,
+        "goodput_vs_ai_and_ran": 1.0801358544206239
+      },
+      "share_of_point": 1.0
+    },
+    "snr22_target0.01": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 28809.115253687793,
+        "mean_mcs": 5.105388888888889,
+        "first_fail_pct": 1.461111111111111,
+        "resends_per_100": 2.816666666666667,
+        "residual_pct": 0.5444444444444444,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 31531.11899723262,
+        "mean_mcs": 5.570055555555555,
+        "first_fail_pct": 1.0666666666666667,
+        "resends_per_100": 2.3833333333333333,
+        "residual_pct": 0.2611111111111111,
+        "goodput_vs_base": 1.0944841144747197,
+        "goodput_vs_ai_and_ran": 1.0944841144747197
+      },
+      "ours": {
+        "goodput_bits_per_tx": 44405.381349920885,
+        "mean_mcs": 7.953222222222222,
+        "first_fail_pct": 1.038888888888889,
+        "resends_per_100": 1.8166666666666667,
+        "residual_pct": 0.23333333333333334,
+        "goodput_vs_base": 1.5413656739853074,
+        "goodput_vs_ai_and_ran": 1.5413656739853074
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 44254.41072012202,
+        "mean_mcs": 7.953222222222222,
+        "first_fail_pct": 1.038888888888889,
+        "resends_per_100": 1.988888888888889,
+        "residual_pct": 0.4111111111111111,
+        "goodput_vs_base": 1.5361252968175447,
+        "goodput_vs_ai_and_ran": 1.5361252968175447
+      },
+      "share_of_point": 1.0
+    },
+    "snr22_target0.03": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 49967.22140299136,
+        "mean_mcs": 9.617555555555555,
+        "first_fail_pct": 3.0,
+        "resends_per_100": 5.488888888888889,
+        "residual_pct": 0.7,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 81278.00699078488,
+        "mean_mcs": 14.1635,
+        "first_fail_pct": 3.011111111111111,
+        "resends_per_100": 4.9,
+        "residual_pct": 0.6944444444444444,
+        "goodput_vs_base": 1.6266265105131312,
+        "goodput_vs_ai_and_ran": 1.6266265105131312
+      },
+      "ours": {
+        "goodput_bits_per_tx": 90989.71659574469,
+        "mean_mcs": 15.272555555555556,
+        "first_fail_pct": 2.8777777777777778,
+        "resends_per_100": 4.444444444444445,
+        "residual_pct": 0.5222222222222223,
+        "goodput_vs_base": 1.8209881206301668,
+        "goodput_vs_ai_and_ran": 1.8209881206301668
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 89184.69548813079,
+        "mean_mcs": 15.272555555555556,
+        "first_fail_pct": 2.8777777777777778,
+        "resends_per_100": 6.016666666666667,
+        "residual_pct": 1.0277777777777777,
+        "goodput_vs_base": 1.7848640165288763,
+        "goodput_vs_ai_and_ran": 1.7848640165288763
+      },
+      "share_of_point": 1.0
+    },
+    "snr22_target0.05": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 64892.185823069456,
+        "mean_mcs": 12.475555555555555,
+        "first_fail_pct": 5.0055555555555555,
+        "resends_per_100": 8.705555555555556,
+        "residual_pct": 1.1888888888888889,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 93481.5485490196,
+        "mean_mcs": 15.939333333333334,
+        "first_fail_pct": 3.8833333333333333,
+        "resends_per_100": 6.25,
+        "residual_pct": 0.6944444444444444,
+        "goodput_vs_base": 1.4405671093265362,
+        "goodput_vs_ai_and_ran": 1.4405671093265362
+      },
+      "ours": {
+        "goodput_bits_per_tx": 95090.79439005027,
+        "mean_mcs": 15.992,
+        "first_fail_pct": 3.138888888888889,
+        "resends_per_100": 4.972222222222222,
+        "residual_pct": 0.5222222222222223,
+        "goodput_vs_base": 1.465365870851049,
+        "goodput_vs_ai_and_ran": 1.465365870851049
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 93003.01919775245,
+        "mean_mcs": 15.992,
+        "first_fail_pct": 3.138888888888889,
+        "resends_per_100": 6.783333333333333,
+        "residual_pct": 1.0277777777777777,
+        "goodput_vs_base": 1.4331928878359568,
+        "goodput_vs_ai_and_ran": 1.4331928878359568
+      },
+      "share_of_point": 1.0
+    },
+    "snr22_target0.1": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 80359.81576650828,
+        "mean_mcs": 15.043333333333333,
+        "first_fail_pct": 9.772222222222222,
+        "resends_per_100": 14.588888888888889,
+        "residual_pct": 1.4277777777777778,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 93785.33333333333,
+        "mean_mcs": 15.999833333333333,
+        "first_fail_pct": 3.9,
+        "resends_per_100": 6.3,
+        "residual_pct": 0.6944444444444444,
+        "goodput_vs_base": 1.1670675503517074,
+        "goodput_vs_ai_and_ran": 1.1670675503517074
+      },
+      "ours": {
+        "goodput_bits_per_tx": 95136.3175443239,
+        "mean_mcs": 15.999833333333333,
+        "first_fail_pct": 3.138888888888889,
+        "resends_per_100": 4.972222222222222,
+        "residual_pct": 0.5222222222222223,
+        "goodput_vs_base": 1.1838792391056483,
+        "goodput_vs_ai_and_ran": 1.1838792391056483
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 93047.45060090526,
+        "mean_mcs": 15.999833333333333,
+        "first_fail_pct": 3.138888888888889,
+        "resends_per_100": 6.783333333333333,
+        "residual_pct": 1.0277777777777777,
+        "goodput_vs_base": 1.1578853151090078,
+        "goodput_vs_ai_and_ran": 1.1578853151090078
+      },
+      "share_of_point": 1.0
+    },
+    "snr22_target0.2": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 84912.53234115627,
+        "mean_mcs": 15.989555555555556,
+        "first_fail_pct": 11.055555555555555,
+        "resends_per_100": 16.466666666666665,
+        "residual_pct": 1.4277777777777778,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 93786.29664471622,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 3.9,
+        "resends_per_100": 6.3,
+        "residual_pct": 0.6944444444444444,
+        "goodput_vs_base": 1.104504765773649,
+        "goodput_vs_ai_and_ran": 1.104504765773649
+      },
+      "ours": {
+        "goodput_bits_per_tx": 95137.2930404869,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 3.138888888888889,
+        "resends_per_100": 4.972222222222222,
+        "residual_pct": 0.5222222222222223,
+        "goodput_vs_base": 1.12041521336627,
+        "goodput_vs_ai_and_ran": 1.12041521336627
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 93048.40955205244,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 3.138888888888889,
+        "resends_per_100": 6.783333333333333,
+        "residual_pct": 1.0277777777777777,
+        "goodput_vs_base": 1.0958147989063423,
+        "goodput_vs_ai_and_ran": 1.0958147989063423
+      },
+      "share_of_point": 1.0
+    },
+    "snr24_target0.01": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 33104.1373653415,
+        "mean_mcs": 5.8036111111111115,
+        "first_fail_pct": 1.0444444444444445,
+        "resends_per_100": 1.5944444444444446,
+        "residual_pct": 0.12777777777777777,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 61722.49670908293,
+        "mean_mcs": 11.444833333333333,
+        "first_fail_pct": 0.9888888888888889,
+        "resends_per_100": 1.288888888888889,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.8644949429705886,
+        "goodput_vs_ai_and_ran": 1.8644949429705886
+      },
+      "ours": {
+        "goodput_bits_per_tx": 70519.95528277071,
+        "mean_mcs": 12.495666666666667,
+        "first_fail_pct": 0.9888888888888889,
+        "resends_per_100": 1.3777777777777778,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 2.1302459721122906,
+        "goodput_vs_ai_and_ran": 2.1302459721122906
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 70173.85450976115,
+        "mean_mcs": 12.495666666666667,
+        "first_fail_pct": 0.9888888888888889,
+        "resends_per_100": 1.8777777777777778,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 2.119791062226256,
+        "goodput_vs_ai_and_ran": 2.119791062226256
+      },
+      "share_of_point": 1.0
+    },
+    "snr24_target0.03": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 55591.40776853373,
+        "mean_mcs": 10.91461111111111,
+        "first_fail_pct": 2.9722222222222223,
+        "resends_per_100": 4.838888888888889,
+        "residual_pct": 0.4222222222222222,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 94788.88563743948,
+        "mean_mcs": 15.637444444444444,
+        "first_fail_pct": 2.6666666666666665,
+        "resends_per_100": 3.2777777777777777,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.7050995727993168,
+        "goodput_vs_ai_and_ran": 1.7050995727993168
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97476.60533738339,
+        "mean_mcs": 15.936833333333333,
+        "first_fail_pct": 2.033333333333333,
+        "resends_per_100": 2.422222222222222,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.7534473266668709,
+        "goodput_vs_ai_and_ran": 1.7534473266668709
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 95652.77289005292,
+        "mean_mcs": 15.936833333333333,
+        "first_fail_pct": 2.033333333333333,
+        "resends_per_100": 3.938888888888889,
+        "residual_pct": 0.5666666666666667,
+        "goodput_vs_base": 1.7206395148027718,
+        "goodput_vs_ai_and_ran": 1.7206395148027718
+      },
+      "share_of_point": 1.0
+    },
+    "snr24_target0.05": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 65489.95710815978,
+        "mean_mcs": 12.412666666666667,
+        "first_fail_pct": 4.983333333333333,
+        "resends_per_100": 7.5055555555555555,
+        "residual_pct": 0.6666666666666666,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 96777.23701159295,
+        "mean_mcs": 15.989166666666666,
+        "first_fail_pct": 2.838888888888889,
+        "resends_per_100": 3.511111111111111,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.4777416459711636,
+        "goodput_vs_ai_and_ran": 1.4777416459711636
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97841.20477223427,
+        "mean_mcs": 15.998555555555555,
+        "first_fail_pct": 2.0555555555555554,
+        "resends_per_100": 2.4444444444444446,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.493987919562153,
+        "goodput_vs_ai_and_ran": 1.493987919562153
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 95995.83350253807,
+        "mean_mcs": 15.998555555555555,
+        "first_fail_pct": 2.0555555555555554,
+        "resends_per_100": 3.9722222222222223,
+        "residual_pct": 0.5722222222222222,
+        "goodput_vs_base": 1.465809991965583,
+        "goodput_vs_ai_and_ran": 1.465809991965583
+      },
+      "share_of_point": 1.0
+    },
+    "snr24_target0.1": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 84090.54808117537,
+        "mean_mcs": 15.37111111111111,
+        "first_fail_pct": 9.544444444444444,
+        "resends_per_100": 13.061111111111112,
+        "residual_pct": 0.9833333333333333,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 96836.01223635486,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.8444444444444446,
+        "resends_per_100": 3.5166666666666666,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.1515683325416772,
+        "goodput_vs_ai_and_ran": 1.1515683325416772
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97849.53449023861,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.0555555555555554,
+        "resends_per_100": 2.4444444444444446,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.1636210813584096,
+        "goodput_vs_ai_and_ran": 1.1636210813584096
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 96004.04082286936,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.0555555555555554,
+        "resends_per_100": 3.9722222222222223,
+        "residual_pct": 0.5722222222222222,
+        "goodput_vs_base": 1.1416745759605884,
+        "goodput_vs_ai_and_ran": 1.1416745759605884
+      },
+      "share_of_point": 1.0
+    },
+    "snr24_target0.2": {
+      "ai_and_ran": {
+        "goodput_bits_per_tx": 86991.30033581545,
+        "mean_mcs": 15.992111111111111,
+        "first_fail_pct": 10.355555555555556,
+        "resends_per_100": 14.15,
+        "residual_pct": 1.038888888888889,
+        "goodput_vs_base": 1.0,
+        "goodput_vs_ai_and_ran": 1.0
+      },
+      "ai_for_ran": {
+        "goodput_bits_per_tx": 96836.01223635486,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.8444444444444446,
+        "resends_per_100": 3.5166666666666666,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.1131689245078018,
+        "goodput_vs_ai_and_ran": 1.1131689245078018
+      },
+      "ours": {
+        "goodput_bits_per_tx": 97849.53449023861,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.0555555555555554,
+        "resends_per_100": 2.4444444444444446,
+        "residual_pct": 0.15,
+        "goodput_vs_base": 1.1248197706265655,
+        "goodput_vs_ai_and_ran": 1.1248197706265655
+      },
+      "ours_conv_harq": {
+        "goodput_bits_per_tx": 96004.04082286936,
+        "mean_mcs": 16.0,
+        "first_fail_pct": 2.0555555555555554,
+        "resends_per_100": 3.9722222222222223,
+        "residual_pct": 0.5722222222222222,
+        "goodput_vs_base": 1.1036050783499236,
+        "goodput_vs_ai_and_ran": 1.1036050783499236
+      },
+      "share_of_point": 1.0
+    }
+  }
+}

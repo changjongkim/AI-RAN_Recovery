@@ -71,6 +71,11 @@ if [ -n "${USERS:-}" ]; then
   [ -z "${PATTERN:-}" ] || { echo "USERS and PATTERN together are not supported"; exit 2; }
   tagpol=${tagpol}u$USERS; prof=nv_mu$USERS; dataset=$REC/data/n35_uma_u$USERS
   engine=$REC/src/engines/n32/nrx_large_mu4_273prb_${USERS}ue.trt; matrix_sh=$REC/src/runtime/users/run_matrix.sh
+  #      NRX_ITERS (N36): the same NRx with that many iterations (src/engines/n36, src/export_nrx.py --iterations), adds i<N>
+  if [ -n "${NRX_ITERS:-}" ]; then
+    engine=$REC/src/engines/n36/nrx_large_mu4_273prb_${USERS}ue_it$NRX_ITERS.trt; tagpol=${tagpol}i$NRX_ITERS
+    [ -s $engine ] || { echo "no engine $engine (exp/n36_iter_engines.sh)"; exit 1; }
+  fi
   export SLOT_USERS=$USERS REC_LS_FACTOR=$dataset/${prof}_lsfactor.npy
   [ -s $REC_LS_FACTOR ] || { echo "no $REC_LS_FACTOR (src/runtime/users/ls_factor.py)"; exit 1; }
 fi

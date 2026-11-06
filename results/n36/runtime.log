@@ -1,0 +1,66 @@
+##### path u4 it7 18:56:12
+##### load u4 it7 bound 11.2 arrival_pred 9.9 18:56:32
+=== rec16allb112g4d110_f35arrivalpred99arrivalmargin015u4i7s1_c4_rescue_none 18:56:34
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9992647058823529,"late_tbs":28,"decoded_on_time":0.4552521008403361,"rescue_deadline_ms":11.0,"decoded_final":0.4552521008403361,"retransmissions":20744,"nrx_rescues_on_time":0,"nrx_runs":0,"f
+=== rec16allb112g4d110_f35arrivalpred99arrivalmargin015u4i7s1_c8_rescue_none 18:56:59
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.9998424369747899,"late_tbs":12,"decoded_on_time":0.45508140756302523,"rescue_deadline_ms":11.0,"decoded_final":0.45508140756302523,"retransmissions":41501,"nrx_rescues_on_time":0,"nrx_runs":0,
+=== rec16allb112g4d110_f35arrivalpred99arrivalmargin015u4i7s1_c12_rescue_none 18:57:28
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.9999299719887955,"late_tbs":8,"decoded_on_time":0.45522584033613445,"rescue_deadline_ms":11.0,"decoded_final":0.45522584033613445,"retransmissions":62235,"nrx_rescues_on_time":0,"nrx_runs":0
+##### path u4 it6 18:58:02
+##### load u4 it6 bound 10.0 arrival_pred 8.7 18:58:21
+=== rec16allb100g4d110_f35arrivalpred87arrivalmargin015u4i6s1_c4_rescue_none 18:58:22
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9994747899159664,"late_tbs":20,"decoded_on_time":0.45519957983193277,"rescue_deadline_ms":11.0,"decoded_final":0.48350840336134454,"retransmissions":19668,"nrx_rescues_on_time":1078,"nrx_runs"
+=== rec16allb100g4d110_f35arrivalpred87arrivalmargin015u4i6s1_c8_rescue_none 18:58:47
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.9992647058823529,"late_tbs":56,"decoded_on_time":0.4547137605042017,"rescue_deadline_ms":11.0,"decoded_final":0.45479254201680674,"retransmissions":41523,"nrx_rescues_on_time":6,"nrx_runs":84,
+=== rec16allb100g4d110_f35arrivalpred87arrivalmargin015u4i6s1_c12_rescue_none 18:59:17
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.9992296918767507,"late_tbs":88,"decoded_on_time":0.45493697478991596,"rescue_deadline_ms":11.0,"decoded_final":0.45493697478991596,"retransmissions":62268,"nrx_rescues_on_time":0,"nrx_runs":
+##### path u4 it5 18:59:49
+##### load u4 it5 bound 8.8 arrival_pred 7.6 19:00:08
+=== rec16allb88g4d110_f35arrivalpred76arrivalmargin015u4i5s1_c4_rescue_none 19:00:09
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9987394957983193,"late_tbs":48,"decoded_on_time":0.4548581932773109,"rescue_deadline_ms":11.0,"decoded_final":0.47970063025210086,"retransmissions":19813,"nrx_rescues_on_time":946,"nrx_runs":1
+=== rec16allb88g4d110_f35arrivalpred76arrivalmargin015u4i5s1_c8_rescue_none 19:00:34
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.9984243697478992,"late_tbs":120,"decoded_on_time":0.4542935924369748,"rescue_deadline_ms":11.0,"decoded_final":0.46603203781512603,"retransmissions":40667,"nrx_rescues_on_time":894,"nrx_runs":
+=== rec16allb88g4d110_f35arrivalpred76arrivalmargin015u4i5s1_c12_rescue_none 19:01:03
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.9981442577030812,"late_tbs":212,"decoded_on_time":0.45429796918767507,"rescue_deadline_ms":11.0,"decoded_final":0.4615108543417367,"retransmissions":61517,"nrx_rescues_on_time":824,"nrx_runs
+##### path u4 it4 19:01:36
+##### load u4 it4 bound 7.9 arrival_pred 6.6 19:01:55
+=== rec16allb79g4d110_f35arrivalpred66arrivalmargin015u4i4s1_c4_rescue_none 19:01:57
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9990546218487395,"late_tbs":36,"decoded_on_time":0.4551207983193277,"rescue_deadline_ms":11.0,"decoded_final":0.47368697478991595,"retransmissions":20042,"nrx_rescues_on_time":707,"nrx_runs":1
+=== rec16allb79g4d110_f35arrivalpred66arrivalmargin015u4i4s1_c8_rescue_none 19:02:22
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.9987920168067227,"late_tbs":92,"decoded_on_time":0.45456932773109243,"rescue_deadline_ms":11.0,"decoded_final":0.46398371848739495,"retransmissions":40823,"nrx_rescues_on_time":717,"nrx_runs":
+=== rec16allb79g4d110_f35arrivalpred66arrivalmargin015u4i4s1_c12_rescue_none 19:02:52
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.9983193277310924,"late_tbs":192,"decoded_on_time":0.45454306722689075,"rescue_deadline_ms":11.0,"decoded_final":0.46008403361344535,"retransmissions":61680,"nrx_rescues_on_time":633,"nrx_run
+##### path u3 it7 19:03:25
+##### load u3 it7 bound 8.8 arrival_pred 7.5 19:03:44
+=== rec16allb88g4d110_f35arrivalpred75arrivalmargin015u3i7s1_c4_rescue_none 19:03:45
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":28560,"ul_indication_on_time":0.8319327731092437,"late_tbs":4800,"decoded_on_time":0.576610644257703,"rescue_deadline_ms":11.0,"decoded_final":0.6235294117647059,"retransmissions":10752,"nrx_rescues_on_time":1340,"nrx_runs":
+=== rec16allb88g4d110_f35arrivalpred75arrivalmargin015u3i7s1_c8_rescue_none 19:04:12
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":57120,"ul_indication_on_time":0.7085609243697479,"late_tbs":16647,"decoded_on_time":0.4904936974789916,"rescue_deadline_ms":11.0,"decoded_final":0.5102591036414565,"retransmissions":27974,"nrx_rescues_on_time":1129,"nrx_runs
+=== rec16allb88g4d110_f35arrivalpred75arrivalmargin015u3i7s1_c12_rescue_none 19:04:41
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":85680,"ul_indication_on_time":0.5233193277310925,"late_tbs":40842,"decoded_on_time":0.36283846872082165,"rescue_deadline_ms":11.0,"decoded_final":0.37324929971988796,"retransmissions":53700,"nrx_rescues_on_time":892,"nrx_ru
+##### path u3 it6 19:05:13
+##### load u3 it6 bound 7.9 arrival_pred 6.8 19:05:32
+=== rec16allb79g4d110_f35arrivalpred68arrivalmargin015u3i6s1_c4_rescue_none 19:05:34
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":28560,"ul_indication_on_time":0.7892857142857143,"late_tbs":6018,"decoded_on_time":0.5471288515406163,"rescue_deadline_ms":11.0,"decoded_final":0.5972689075630252,"retransmissions":11502,"nrx_rescues_on_time":1432,"nrx_runs"
+=== rec16allb79g4d110_f35arrivalpred68arrivalmargin015u3i6s1_c8_rescue_none 19:05:58
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":57120,"ul_indication_on_time":0.6549894957983193,"late_tbs":19707,"decoded_on_time":0.45294117647058824,"rescue_deadline_ms":11.0,"decoded_final":0.4756827731092437,"retransmissions":29949,"nrx_rescues_on_time":1299,"nrx_run
+=== rec16allb79g4d110_f35arrivalpred68arrivalmargin015u3i6s1_c12_rescue_none 19:06:28
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":85680,"ul_indication_on_time":0.5367296918767507,"late_tbs":39693,"decoded_on_time":0.3718720821661998,"rescue_deadline_ms":11.0,"decoded_final":0.384780578898226,"retransmissions":52712,"nrx_rescues_on_time":1106,"nrx_runs
+##### path u3 it5 19:07:00
+##### load u3 it5 bound 7.1 arrival_pred 5.9 19:07:19
+=== rec16allb71g4d110_f35arrivalpred59arrivalmargin015u3i5s1_c4_rescue_none 19:07:21
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":28560,"ul_indication_on_time":0.7765756302521009,"late_tbs":6381,"decoded_on_time":0.5397058823529411,"rescue_deadline_ms":11.0,"decoded_final":0.5859943977591037,"retransmissions":11824,"nrx_rescues_on_time":1322,"nrx_runs"
+=== rec16allb71g4d110_f35arrivalpred59arrivalmargin015u3i5s1_c8_rescue_none 19:07:45
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":57120,"ul_indication_on_time":0.6726365546218488,"late_tbs":18699,"decoded_on_time":0.4660889355742297,"rescue_deadline_ms":11.0,"decoded_final":0.4868172268907563,"retransmissions":29313,"nrx_rescues_on_time":1184,"nrx_runs
+=== rec16allb71g4d110_f35arrivalpred59arrivalmargin015u3i5s1_c12_rescue_none 19:08:14
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":85680,"ul_indication_on_time":0.5035364145658263,"late_tbs":42537,"decoded_on_time":0.34877450980392155,"rescue_deadline_ms":11.0,"decoded_final":0.35995564892623716,"retransmissions":54839,"nrx_rescues_on_time":958,"nrx_ru
+##### done 19:08:47 rc=0
+##### path u3 it4 19:10:20
+##### load u3 it4 bound 6.3 arrival_pred 5.1 19:10:39
+=== rec16allb63g4d110_f35arrivalpred51arrivalmargin015u3i4s1_c4_rescue_none 19:10:40
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":28560,"ul_indication_on_time":0.7635504201680672,"late_tbs":6753,"decoded_on_time":0.5311974789915966,"rescue_deadline_ms":11.0,"decoded_final":0.5735994397759103,"retransmissions":12178,"nrx_rescues_on_time":1211,"nrx_runs"
+=== rec16allb63g4d110_f35arrivalpred51arrivalmargin015u3i4s1_c8_rescue_none 19:11:05
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":57120,"ul_indication_on_time":0.6931197478991596,"late_tbs":17529,"decoded_on_time":0.47990196078431374,"rescue_deadline_ms":11.0,"decoded_final":0.49908963585434174,"retransmissions":28612,"nrx_rescues_on_time":1096,"nrx_ru
+=== rec16allb63g4d110_f35arrivalpred51arrivalmargin015u3i4s1_c12_rescue_none 19:11:35
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":85680,"ul_indication_on_time":0.5064775910364145,"late_tbs":42285,"decoded_on_time":0.35138888888888886,"rescue_deadline_ms":11.0,"decoded_final":0.36132119514472455,"retransmissions":54722,"nrx_rescues_on_time":851,"nrx_ru
+##### done 19:12:07 rc=0

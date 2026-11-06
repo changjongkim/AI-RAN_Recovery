@@ -1,0 +1,10 @@
+no onnx for nrx_large_mu4_273prb_4ue_it6:     self.channel_type = self.channel_type_eval
+AttributeError: 'Parameters' object has no attribute 'channel_type_eval'
+no onnx for nrx_large_mu4_273prb_4ue_it7:     self.channel_type = self.channel_type_eval
+AttributeError: 'Parameters' object has no attribute 'channel_type_eval'
+nrx_large_mu4_273prb_3ue_it4 mean_ms 3.60037 p99_ms 3.60864
+nrx_large_mu4_273prb_3ue_it5 mean_ms 4.35008 p99_ms 4.35889
+nrx_large_mu4_273prb_3ue_it6 mean_ms 5.1177 p99_ms 5.12744
+nrx_large_mu4_273prb_3ue_it7 mean_ms 5.86663 p99_ms 5.87695
+nrx_large_mu4_273prb_4ue_it4 mean_ms 4.6809 p99_ms 4.69312
+nrx_large_mu4_273prb_4ue_it5 mean_ms 5.67847 p99_ms 5.69141

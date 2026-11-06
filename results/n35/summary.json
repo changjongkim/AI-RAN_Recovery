@@ -1,0 +1,183 @@
+{
+ "path": {
+  "2": {
+   "tag": "rec16allb68d110_f35s*_c1",
+   "runs": 2118,
+   "median_ms": 5.726848,
+   "p99_ms": 5.89661378,
+   "max_ms": 7.42257
+  },
+  "3": {
+   "tag": "rec16allb68d110_f35u3s*_c1",
+   "runs": 1355,
+   "median_ms": 8.264322,
+   "p99_ms": 8.65451322,
+   "max_ms": 10.20481
+  },
+  "4": {
+   "tag": "rec16allb68d110_f35u4s*_c1",
+   "runs": 1648,
+   "median_ms": 10.824164,
+   "p99_ms": 11.14772485,
+   "max_ms": 12.238237
+  }
+ },
+ "load": {
+  "3 users L1 only": {
+   "4": {
+    "file": "rec16offb68g4d110_f35u3s1_c4_off_none_j60883156.json",
+    "l1_on_time_pct": 90.84033613445378,
+    "failed": 8758,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   },
+   "8": {
+    "file": "rec16offb68g4d110_f35u3s1_c8_off_none_j60883156.json",
+    "l1_on_time_pct": 77.85714285714286,
+    "failed": 17552,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   },
+   "12": {
+    "file": "rec16offb68g4d110_f35u3s1_c12_off_none_j60883156.json",
+    "l1_on_time_pct": 68.73949579831933,
+    "failed": 26320,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   }
+  },
+  "3 users Reverb": {
+   "4": {
+    "file": "rec16allb96g4d110_f35arrivalpred83arrivalmargin015u3s1_c4_rescue_none_j60883156.json",
+    "l1_on_time_pct": 90.76680672268907,
+    "failed": 8758,
+    "recovered_pct": 12.297328157113496,
+    "runs": 4842,
+    "late": 0
+   },
+   "8": {
+    "file": "rec16allb96g4d110_f35arrivalpred83arrivalmargin015u3s1_c8_rescue_none_j60883156.json",
+    "l1_on_time_pct": 76.0609243697479,
+    "failed": 17552,
+    "recovered_pct": 0.5925250683682771,
+    "runs": 579,
+    "late": 30
+   },
+   "12": {
+    "file": "rec16allb96g4d110_f35arrivalpred83arrivalmargin015u3s1_c12_rescue_none_j60883156.json",
+    "l1_on_time_pct": 67.17436974789916,
+    "failed": 26320,
+    "recovered_pct": 0.030395136778115502,
+    "runs": 60,
+    "late": 27
+   }
+  },
+  "4 users L1 only": {
+   "4": {
+    "file": "rec16offb68g4d110_f35u4s1_c4_off_none_j60883156.json",
+    "l1_on_time_pct": 99.97899159663865,
+    "failed": 20734,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   },
+   "8": {
+    "file": "rec16offb68g4d110_f35u4s1_c8_off_none_j60883156.json",
+    "l1_on_time_pct": 99.96848739495799,
+    "failed": 41498,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   },
+   "12": {
+    "file": "rec16offb68g4d110_f35u4s1_c12_off_none_j60883156.json",
+    "l1_on_time_pct": 99.96148459383754,
+    "failed": 62232,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   }
+  },
+  "4 users Reverb": {
+   "4": {
+    "file": "rec16allb121g4d110_f35arrivalpred108arrivalmargin015u4s1_c4_rescue_none_j60883156.json",
+    "l1_on_time_pct": 99.96848739495799,
+    "failed": 20734,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   },
+   "8": {
+    "file": "rec16allb121g4d110_f35arrivalpred108arrivalmargin015u4s1_c8_rescue_none_j60883156.json",
+    "l1_on_time_pct": 99.98424369747899,
+    "failed": 41498,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   },
+   "12": {
+    "file": "rec16allb121g4d110_f35arrivalpred108arrivalmargin015u4s1_c12_rescue_none_j60883156.json",
+    "l1_on_time_pct": 99.95448179271709,
+    "failed": 62232,
+    "recovered_pct": 0.0,
+    "runs": 0,
+    "late": 0
+   }
+  },
+  "3 users Reverb, bound 6.8": {
+   "4": {
+    "file": "rec16allb68g4d110_f35arrivalpred865arrivalmargin015u3s1_c4_rescue_none_j60883156.json",
+    "l1_on_time_pct": 76.47058823529412,
+    "failed": 8758,
+    "recovered_pct": 7.36469513587577,
+    "runs": 6663,
+    "late": 3702
+   },
+   "8": {
+    "file": "rec16allb68g4d110_f35arrivalpred865arrivalmargin015u3s1_c8_rescue_none_j60883156.json",
+    "l1_on_time_pct": 60.56722689075631,
+    "failed": 17552,
+    "recovered_pct": 1.1907474931631723,
+    "runs": 5481,
+    "late": 4278
+   },
+   "12": {
+    "file": "rec16allb68g4d110_f35arrivalpred865arrivalmargin015u3s1_c12_rescue_none_j60883156.json",
+    "l1_on_time_pct": 54.71288515406163,
+    "failed": 26320,
+    "recovered_pct": 0.31155015197568386,
+    "runs": 5181,
+    "late": 4827
+   }
+  },
+  "4 users Reverb, bound 6.8": {
+   "4": {
+    "file": "rec16allb68g4d110_f35arrivalpred1115arrivalmargin015u4s1_c4_rescue_none_j60883156.json",
+    "l1_on_time_pct": 99.95798319327731,
+    "failed": 20734,
+    "recovered_pct": 0.0,
+    "runs": 8676,
+    "late": 8676
+   },
+   "8": {
+    "file": "rec16allb68g4d110_f35arrivalpred1115arrivalmargin015u4s1_c8_rescue_none_j60883156.json",
+    "l1_on_time_pct": 99.62710084033614,
+    "failed": 41498,
+    "recovered_pct": 0.0,
+    "runs": 8140,
+    "late": 8140
+   },
+   "12": {
+    "file": "rec16allb68g4d110_f35arrivalpred1115arrivalmargin015u4s1_c12_rescue_none_j60883156.json",
+    "l1_on_time_pct": 99.76890756302521,
+    "failed": 62232,
+    "recovered_pct": 0.0,
+    "runs": 7724,
+    "late": 7724
+   }
+  }
+ }
+}

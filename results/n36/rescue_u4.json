@@ -1,0 +1,56 @@
+{
+ "dataset": "/pscratch/sd/s/sgkim/kcj/airan_recovery/data/n35_uma_u4",
+ "profile": "nv_mu4",
+ "users": 4,
+ "slots": 256,
+ "tbs": 1024,
+ "conv_failed": 558,
+ "esno_db": [
+  6.0,
+  8.0,
+  10.0,
+  12.0
+ ],
+ "engines": {
+  "nrx_large_mu4_273prb_4ue.trt": {
+   "iterations": 8,
+   "nrx_decoded": 622,
+   "rescued": 158,
+   "rescued_pct_of_failed": 28.315412186379927,
+   "path_ms_median": 10.032975522335619,
+   "path_ms_p99": 10.099095219629817
+  },
+  "nrx_large_mu4_273prb_4ue_it7.trt": {
+   "iterations": 7,
+   "nrx_decoded": 612,
+   "rescued": 148,
+   "rescued_pct_of_failed": 26.523297491039425,
+   "path_ms_median": 9.118490503169596,
+   "path_ms_p99": 9.3869712902233
+  },
+  "nrx_large_mu4_273prb_4ue_it6.trt": {
+   "iterations": 6,
+   "nrx_decoded": 582,
+   "rescued": 121,
+   "rescued_pct_of_failed": 21.684587813620073,
+   "path_ms_median": 8.115255506709218,
+   "path_ms_p99": 8.173620342859067
+  },
+  "nrx_large_mu4_273prb_4ue_it5.trt": {
+   "iterations": 5,
+   "nrx_decoded": 526,
+   "rescued": 79,
+   "rescued_pct_of_failed": 14.157706093189963,
+   "path_ms_median": 7.167596981162205,
+   "path_ms_p99": 7.244751238613389
+  },
+  "nrx_large_mu4_273prb_4ue_it4.trt": {
+   "iterations": 4,
+   "nrx_decoded": 461,
+   "rescued": 49,
+   "rescued_pct_of_failed": 8.78136200716846,
+   "path_ms_median": 6.198593007866293,
+   "path_ms_p99": 6.271177373128012
+  }
+ }
+}

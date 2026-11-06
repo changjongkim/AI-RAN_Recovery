@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """N35 summary: the real-time runs with 3 and 4 users per cell (exp/n35_users_runtime.sh, job 60883156) and the L1
-benchmark (src/runtime/users/bench_l1.py) into results/n35/summary.txt.   usage: python3 src/analysis/n35_summary.py"""
+benchmark (src/runtime/users/bench_l1.py) into results/n35/summary.txt, and the numbers that paper_numbers.py reads into
+results/n35/summary.json: the recovery path of each user count (one cell on one GPU) and the runs on four GPUs (L1 on
+time, failed TBs, recovered on time) by tag.   usage: python3 src/analysis/n35_summary.py"""
 import glob
 import json
 import re
@@ -31,6 +33,7 @@ def row(f):
     return a, fails
 
 
+summary = {"path": {}, "load": {}}
 out = ["N35 (2026-11-05): real-time runs with 3 and 4 users per cell (exp/n35_users_runtime.sh, src/runtime/users), UMa 3.5 GHz,",
        "MCS 14, 273 PRBs, 4 RX, Eb/No 6-12 dB, the NRx fine-tuned for four users (src/engines/n32), recovery deadline 11.0 ms, 6 s per run.",
        "The NRx gets the channel estimate it was trained with (y/p per pilot RE; src/runtime/users/ls_factor.py, error < 1e-7).", "",
@@ -38,6 +41,8 @@ out = ["N35 (2026-11-05): real-time runs with 3 and 4 users per cell (exp/n35_us
 for name, tag in (("2 users (Table 2, N16)", "rec16allb68d110_f35s*_c1"), ("3 users", "rec16allb68d110_f35u3s*_c1"),
                   ("4 users", "rec16allb68d110_f35u4s*_c1")):
     t = path(tag)
+    summary["path"][name.split()[0]] = {"tag": tag, "runs": int(t.size), "median_ms": float(np.median(t)),
+                                        "p99_ms": float(np.percentile(t, 99)), "max_ms": float(t.max())}
     out.append(f"  {name:24s} runs {t.size:5d}  median {np.median(t):5.2f} ms  p99 {np.percentile(t, 99):5.2f} ms  max {t.max():5.2f} ms")
 out += ["", "One cell on one GPU, bound 6.8 ms: L1 on time (%), failed TBs, recovered on time, recoveries late"]
 for f in sorted(glob.glob(f"{RAW}/rec16*b68d110_f35u[34]s*_c1_*_none_{JOB}.json")):
@@ -51,6 +56,10 @@ for label, pat in (("3 users L1 only", "rec16offb68g4d110_f35u3s1"), ("3 users R
                    ("3 users Reverb, bound 6.8", "rec16allb68g4*u3s1"), ("4 users Reverb, bound 6.8", "rec16allb68g4*u4s1")):
     for f in sorted(glob.glob(f"{RAW}/{pat}_c*_none_{JOB}.json"), key=cells_of):
         a, fails = row(f)
+        summary["load"].setdefault(label, {})[str(cells_of(f))] = {
+            "file": f.split("/")[-1], "l1_on_time_pct": 100 * (1 - a["late_tbs"] / a["tbs"]), "failed": fails,
+            "recovered_pct": 100 * a.get("nrx_rescues_on_time", 0) / max(1, fails), "runs": a.get("nrx_runs", 0),
+            "late": a.get("nrx_late", 0)}
         out.append(f"  {label:26s} {cells_of(f):3d}  {100 * (1 - a['late_tbs'] / a['tbs']):6.2f}  {fails:6d}  "
                    f"{100 * a.get('nrx_rescues_on_time', 0) / max(1, fails):5.1f}  {a.get('nrx_runs', 0):5d}  {a.get('nrx_late', 0):5d}")
 out += ["", "L1 alone (src/runtime/users/bench_l1.py, 2000 back-to-back calls on one GPU, per call):",
@@ -59,4 +68,5 @@ out += ["", "L1 alone (src/runtime/users/bench_l1.py, 2000 back-to-back calls on
         "  consecutive calls, on any slot). The L1 of three users on the runtime's ring slows in bursts that do not follow the",
         "  slot data; two and four users do not."]
 open("results/n35/summary.txt", "w").write("\n".join(out) + "\n")
+json.dump(summary, open("results/n35/summary.json", "w"), indent=1)
 print("\n".join(out))
