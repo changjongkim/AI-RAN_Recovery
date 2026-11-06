@@ -1,0 +1,17 @@
+N42 loop check (2026-11-06): the real-time outer loop on pools of the 4x trace; mean gain over SNR, one pool per point
+target 0.01 runtime      : mean 1.61x, one pool per point p5 1.44x, median 1.62x, p95 1.78x
+target 0.01 no_delay     : mean 1.61x, one pool per point p5 1.44x, median 1.62x, p95 1.78x
+target 0.01 random_slots : mean 1.63x, one pool per point p5 1.45x, median 1.63x, p95 1.80x
+target 0.01 replay_metric: mean 1.62x, one pool per point p5 1.45x, median 1.63x, p95 1.79x
+target 0.01 round_level  : mean 1.63x, one pool per point p5 1.45x, median 1.63x, p95 1.80x
+target 0.01 start_mid    : mean 1.77x, one pool per point p5 1.58x, median 1.77x, p95 1.97x
+target 0.01 periods_24000: mean 1.69x, one pool per point p5 1.48x, median 1.69x, p95 1.90x
+target 0.01 start_mid_24000: mean 1.79x, one pool per point p5 1.57x, median 1.80x, p95 2.01x
+target 0.03 runtime      : mean 1.85x, one pool per point p5 1.67x, median 1.84x, p95 2.04x
+target 0.03 no_delay     : mean 1.85x, one pool per point p5 1.68x, median 1.85x, p95 2.04x
+target 0.03 random_slots : mean 1.81x, one pool per point p5 1.65x, median 1.80x, p95 1.98x
+target 0.03 replay_metric: mean 1.87x, one pool per point p5 1.69x, median 1.86x, p95 2.06x
+target 0.03 round_level  : mean 1.85x, one pool per point p5 1.67x, median 1.84x, p95 2.04x
+target 0.03 start_mid    : mean 1.82x, one pool per point p5 1.65x, median 1.82x, p95 2.02x
+target 0.03 periods_24000: mean 1.86x, one pool per point p5 1.68x, median 1.85x, p95 2.06x
+target 0.03 start_mid_24000: mean 1.83x, one pool per point p5 1.66x, median 1.83x, p95 2.04x

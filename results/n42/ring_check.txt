@@ -1,0 +1,15 @@
+N42 pool check (2026-11-06): replay on all 1,536 slots per SNR vs pools of 256 slots with 4 cells, each on a ring of 128 slots from offset 97 x cell, as the real-time runs
+  target 0.01 SNR 14: all slots 1.41x | pools 1.65 1.28 1.58 1.76 1.47 1.40 (mean 1.52x), MCS 5.6 -> 8.6
+  target 0.01 SNR 16: all slots 1.58x | pools 1.32 2.04 1.43 1.14 1.83 2.18 (mean 1.66x), MCS 5.4 -> 9.1
+  target 0.01 SNR 18: all slots 2.28x | pools 1.94 1.97 2.25 1.92 1.42 1.41 (mean 1.82x), MCS 5.7 -> 10.4
+  target 0.01 SNR 20: all slots 2.41x | pools 1.67 2.45 1.82 1.68 1.99 1.86 (mean 1.91x), MCS 6.8 -> 12.3
+  target 0.01 SNR 22: all slots 1.97x | pools 1.83 1.97 2.07 1.70 2.06 1.31 (mean 1.82x), MCS 5.7 -> 10.2
+  target 0.01 SNR 24: all slots 2.13x | pools 2.41 2.10 2.33 1.71 1.88 1.38 (mean 1.97x), MCS 5.6 -> 10.9
+target 0.01: mean over SNR, all slots 1.96x; one pool per SNR point p5 1.58x, median 1.79x, p95 1.98x; conventional failures at MCS 5 per ring 3.1
+  target 0.03 SNR 14: all slots 1.85x | pools 1.65 1.58 1.64 1.85 2.38 1.63 (mean 1.79x), MCS 8.7 -> 14.1
+  target 0.03 SNR 16: all slots 1.83x | pools 1.83 1.63 1.77 1.43 2.23 1.99 (mean 1.81x), MCS 9.7 -> 15.3
+  target 0.03 SNR 18: all slots 1.81x | pools 1.54 2.02 2.37 2.03 1.54 1.75 (mean 1.88x), MCS 9.4 -> 15.4
+  target 0.03 SNR 20: all slots 1.71x | pools 1.86 1.72 1.44 1.54 2.35 1.64 (mean 1.76x), MCS 10.5 -> 15.6
+  target 0.03 SNR 22: all slots 1.81x | pools 1.68 2.21 1.83 1.82 1.62 1.67 (mean 1.81x), MCS 9.7 -> 15.4
+  target 0.03 SNR 24: all slots 2.01x | pools 1.68 2.10 2.19 1.75 2.00 1.89 (mean 1.93x), MCS 9.2 -> 15.4
+target 0.03: mean over SNR, all slots 1.84x; one pool per SNR point p5 1.67x, median 1.82x, p95 2.01x; conventional failures at MCS 5 per ring 3.1

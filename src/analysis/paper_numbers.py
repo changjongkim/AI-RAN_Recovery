@@ -702,7 +702,10 @@ def la_low_realtime():
     targets of 1% and 3% in the real-time runs (four GPUs, 4 and 16 cells, SNR 14-24 dB, 12 s runs, mean over seeds 1-3
     per SNR, then over the SNR points), against the replay of the same targets (E5, mean over SNR), and 60 s runs at 1%
     (seed 11): the outer loop of Reverb climbs by 0.25 x 0.01 / 0.99 of an MCS per received TB, but the 60 s runs reach
-    about the gain of the 12 s runs, so the run length does not explain the lower gain at 1% than in the replay."""
+    about the gain of the 12 s runs, so the run length does not explain the lower gain at 1% than in the replay.  The
+    real-time runs start the loop at MCS 8 and cycle rings of 128 slots of a pool of 256 slots per SNR point; the replay
+    with the loop of the runtime (src/analysis/n42_loop_check.py, 5th-95th percentile over pools of the trace) includes
+    the real-time gain at both targets."""
     v, checks = {}, {}
     d = json.load(open("results/n40_la_summary.json"))
     sm, rows, lg = d["summary"], d["rows"], d.get("summary_long", {})
@@ -727,6 +730,22 @@ def la_low_realtime():
         v["EvalLaLowRtOneShortMcs"] = (sm["g4_t1_c4"]["mcs_reverb"], 1)
         checks["la_low_rt_one_percent_long_runs_six_points"] = bool(len(long1) == 6)
         checks["la_low_rt_one_percent_rises_with_run_length"] = bool(v["EvalLaLowRtOneLong"][0] > sm["g4_t1_c4"]["gain_mean"])
+    lc = json.load(open("results/n42/loop_check.json"))      # the outer loop of the real-time runs on the trace (N42)
+    for t, name in (("0.01", "One"), ("0.03", "Three")):
+        r = lc[t]["runtime"]
+        v[f"EvalLaLowLoop{name}Low"], v[f"EvalLaLowLoop{name}High"] = (r["p5"], 2), (r["p95"], 2)
+        checks[f"la_low_rt_{name.lower()}_percent_within_loop_replay"] = bool(
+            r["p5"] <= sm[f"g4_t{t[-1]}_c4"]["gain_mean"] <= r["p95"])
+    ru = lc["rules"]
+    v["EvalLaLowStartMcs"], v["EvalLaLowUpStep"] = (ru["start_mcs"], 0), (ru["up_at_one_percent"], 4)
+    v["EvalLaLowRingSlots"], v["EvalLaLowPoolSlots"] = (ru["ring_slots"], 0), (ru["pool_slots"], 0)
+    one, three = lc["0.01"], lc["0.03"]
+    checks["la_low_loop_start_lowers_one_percent"] = bool(one["start_mid"]["median"] - one["runtime"]["median"] > 0.1)
+    checks["la_low_loop_start_not_three_percent"] = bool(abs(three["start_mid"]["median"] - three["runtime"]["median"]) < 0.05)
+    checks["la_low_loop_pool_lowers_one_percent"] = bool(rep("0.01") - one["start_mid_24000"]["median"] > 0.1)
+    checks["la_low_loop_delay_order_metric_small"] = bool(all(
+        abs(lc[t][k]["median"] - lc[t]["runtime"]["median"]) < 0.05
+        for t in ("0.01", "0.03") for k in ("no_delay", "random_slots", "replay_metric", "round_level")))
     return v, checks
 
 
