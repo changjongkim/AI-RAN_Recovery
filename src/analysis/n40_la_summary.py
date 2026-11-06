@@ -83,7 +83,12 @@ def main():
         o = runs[("off", g, t, snr, seed, cells)]
         rows[f"g{g}_t{t}_c{cells}_snr{snr}_s{seed}"] = {"gpus": g, "target_pct": t, "cells": cells, "snr": snr, "seed": seed,
                                                         "gain": r["goodput_bits"] / o["goodput_bits"], "reverb": r, "off": o}
-    summary = {}
+    summary, summary_long = {}, {}
+    long_rows = {k: v for k, v in rows.items() if v["seed"] >= 10}     # 60 s runs (exp/n40_long.sh, seed 11)
+    rows_all, rows = rows, {k: v for k, v in rows.items() if v["seed"] < 10}
+    for k, v in long_rows.items():
+        summary_long[k] = {"gain": v["gain"], "mcs_off": v["off"]["mean_mcs"], "mcs_reverb": v["reverb"]["mean_mcs"],
+                           "snr": v["snr"], "cells": v["cells"], "target_pct": v["target_pct"]}
     for g in sorted({v["gpus"] for v in rows.values()}):
         for t in sorted({v["target_pct"] for v in rows.values()}):
             for c in sorted({v["cells"] for v in rows.values() if v["gpus"] == g and v["target_pct"] == t}):
@@ -97,7 +102,7 @@ def main():
                     "mcs_off": float(np.mean([v["off"]["mean_mcs"] for v in sel])),
                     "mcs_reverb": float(np.mean([v["reverb"]["mean_mcs"] for v in sel]))}
     out = sys.argv[1] if len(sys.argv) > 1 else "results/n40_la_summary.json"
-    json.dump({"rows": rows, "summary": summary}, open(out, "w"), indent=1, sort_keys=True)
+    json.dump({"rows": rows_all, "summary": summary, "summary_long": summary_long}, open(out, "w"), indent=1, sort_keys=True)
     for k, v in summary.items():
         print(f"{k:8s} SNR {v['snrs']} gain {v['gain_mean']:.3f}x  by SNR "
               + " ".join(f"{s}:{g:.2f}" for s, g in v["gain_by_snr"].items())

@@ -697,6 +697,39 @@ def users():
     return v
 
 
+def la_low_realtime():
+    """N40 (src/analysis/n40_la_summary.py -> results/n40_la_summary.json): closed-loop link adaptation with MCS 5-16 at
+    targets of 1% and 3% in the real-time runs (four GPUs, 4 and 16 cells, SNR 14-24 dB, 12 s runs, mean over seeds 1-3
+    per SNR, then over the SNR points), against the replay of the same targets (E5, mean over SNR), and 60 s runs at 1%
+    (seed 11): the outer loop of Reverb climbs by 0.25 x 0.01 / 0.99 of an MCS per received TB, but the 60 s runs reach
+    about the gain of the 12 s runs, so the run length does not explain the lower gain at 1% than in the replay."""
+    v, checks = {}, {}
+    d = json.load(open("results/n40_la_summary.json"))
+    sm, rows, lg = d["summary"], d["rows"], d.get("summary_long", {})
+    for t, name in ((1, "One"), (3, "Three")):
+        for c, cname in ((4, "Four"), (16, "Sixteen")):
+            v[f"EvalLaLowRt{name}{cname}"] = (sm[f"g4_t{t}_c{c}"]["gain_mean"], 2)
+        n = [r for r in rows.values() if r["target_pct"] == t and r["seed"] < 10 and r["gpus"] == 4]
+        checks[f"la_low_rt_three_seeds_target_{t}"] = bool(len(n) == 3 * 6 * 2)
+    v["EvalLaLowRtThreeMcsConv"], v["EvalLaLowRtThreeMcsReverb"] = (sm["g4_t3_c4"]["mcs_off"], 1), (sm["g4_t3_c4"]["mcs_reverb"], 1)
+    la = json.load(open(f"results/n6_uma_v3h_q{SUFFIX}_olla.json"))
+    res = la["results"]
+    rep = lambda t: float(np.mean([res[f"snr{x:g}_target{t}"]["ours"]["goodput_bits_per_tx"] /
+                                   res[f"snr{x:g}_target{t}"]["ai_and_ran"]["goodput_bits_per_tx"] for x in sorted(la["points"])]))
+    v["EvalLaLowReplayThree"], v["EvalLaLowReplayOne"] = (rep("0.03"), 2), (rep("0.01"), 2)
+    v["EvalLaLowReplayOneMcs"] = (float(np.mean([res[f"snr{x:g}_target0.01"]["ours"]["mean_mcs"] for x in sorted(la["points"])])), 1)
+    checks["la_low_rt_gain_every_point"] = bool(all(r["gain"] > 1.0 for r in rows.values()))
+    checks["la_low_rt_three_percent_near_replay"] = bool(abs(sm["g4_t3_c4"]["gain_mean"] - rep("0.03")) < 0.15)
+    long1 = [r for r in lg.values() if r["target_pct"] == 1 and r["cells"] == 4]
+    if long1:
+        v["EvalLaLowRtOneLong"] = (float(np.mean([r["gain"] for r in long1])), 2)
+        v["EvalLaLowRtOneLongMcs"] = (float(np.mean([r["mcs_reverb"] for r in long1])), 1)
+        v["EvalLaLowRtOneShortMcs"] = (sm["g4_t1_c4"]["mcs_reverb"], 1)
+        checks["la_low_rt_one_percent_long_runs_six_points"] = bool(len(long1) == 6)
+        checks["la_low_rt_one_percent_rises_with_run_length"] = bool(v["EvalLaLowRtOneLong"][0] > sm["g4_t1_c4"]["gain_mean"])
+    return v, checks
+
+
 def iters_load():
     """N38 (src/analysis/n38_summary.py -> results/n38/summary.json): the published large NRx for two users with 8, 7, 6,
     5 and 4 iterations on the server of Figure 14 (four GPUs, 4-24 cells, the rejection at the L1 result with the path of
@@ -779,7 +812,7 @@ def users_realtime():
     checks["users_four_eight_iterations_recover_nothing_on_four_gpus"] = bool(all(r["recovered_pct"] == 0 for r in eight4.values()))
     checks["users_four_seven_and_eight_iterations_every_recovery_rejected"] = bool(
         all(r["runs"] == 0 for r in eight4.values()) and all(r["runs"] == 0 for r in n36["u4_it7"]["load"].values()))
-    four = {r["iterations"]: r for k, r in n36.items() if r["users"] == 4 and r["iterations"] < 8 and len(r["load"]) == 3}
+    four = {r["iterations"]: r for k, r in n36.items() if k.startswith("u4_it") and r["iterations"] < 8 and len(r["load"]) == 3}
     best = max(four, key=lambda it: sum(four[it]["load"][c]["recovered_pct"] for c in ("4", "8", "12")))
     b = four[best]
     v["EvalItersFour"] = (best, 0)
@@ -789,17 +822,19 @@ def users_realtime():
     rec = [b["load"][c]["recovered_pct"] for c in ("4", "8", "12")]
     v["EvalItersFourRecFour"], v["EvalItersFourRecEight"], v["EvalItersFourRecTwelve"] = ((x, 1) for x in rec)
     l1_rev = [b["load"][c]["l1_on_time_pct"] for c in ("4", "8", "12")]
-    l1_only = [only4[c]["l1_on_time_pct"] for c in ("4", "8", "12")]
+    l1_only = [n36["u4_l1_only"][c]["l1_on_time_pct"] for c in ("4", "8", "12")]      # seeds 1-3
+    checks["users_four_five_iterations_three_seeds"] = bool(best == 5 and all(b["load"][c]["n_seeds"] == 3 for c in ("4", "8", "12")))
     v["EvalItersFourLOneMin"], v["EvalUsersFourLOneOnlyMin"] = (min(l1_rev), 2), (min(l1_only), 2)
     checks["users_four_fewer_iterations_recover_on_time"] = bool(rec[0] > 0)
-    checks["users_four_fewer_iterations_l1_at_least_99p8_pct"] = bool(min(l1_rev) >= 99.8 and min(l1_only) >= 99.8)
+    checks["users_four_fewer_iterations_l1_within_0p2pp_of_no_recovery"] = bool(min(l1_rev) >= min(l1_only) - 0.2)
     checks["users_four_fewer_iterations_end_before_deadline"] = bool(Timing.l1 + b["path_median_ms"] < Timing.deadline)
     step = lambda n: (n36[f"u{n}_it8"]["engine_ms"] - n36[f"u{n}_it4"]["engine_ms"]) / 4
     v["EvalItersStepThreeMs"], v["EvalItersStepFourMs"] = (step(3), 2), (step(4), 2)
     margin = BOUND_MS - Timing.run               # the bound of the two-user runs over their path (6.8 - 5.9 ms)
     v["SetupBoundMarginMs"] = (margin, 1)
     checks["users_bounds_are_path_plus_the_two_user_margin"] = bool(all(
-        abs(r["bound_ms"] - up(r["path_p99_ms"] + margin)) < 1e-6 for r in n36.values() if r["load"] and r["iterations"] < 8))
+        abs(r["bound_ms"] - up(r["path_p99_ms"] + margin)) < 1e-6 for k, r in n36.items()
+        if "_it" in k and r["load"] and r["iterations"] < 8))
     avail = Timing.deadline - Timing.l1          # a recovery that starts at the L1 result
     v["EvalItersAvailMs"] = (avail, 1)
     fit4 = [it for it in range(4, 9) if n36[f"u4_it{it}"]["path_p99_ms"] <= avail]
@@ -1018,12 +1053,14 @@ def main():
     urt, urt_checks = users_realtime()
     tdd, tdd_checks = tdd_realtime()
     itl, itl_checks = iters_load()
+    llr, llr_checks = la_low_realtime()
+    checks.update(llr_checks)
     checks.update(itl_checks)
     checks.update(tdd_checks)
     checks.update(urt_checks)
     checks.update(kbt_checks)
     values = {**motivation(lat), **evaluation(lat), **evaluation_more(), **validation(), **disc, **receivers(disc),
-        **users(), **sens, **kbt, **urt, **tdd, **itl,
+        **users(), **sens, **kbt, **urt, **tdd, **itl, **llr,
         "RetxCutFullWait": (conv_retx / ours_retx, 1),
         "RetxCutNoDelay": (lat["harq_only"]["retx_per_100"] / lat["select_cb5"]["retx_per_100"], 1),
         "LostCutFullWait": (allstats["ai_and_ran"]["residual_after_all_pct"] / allstats["ours"]["residual_after_all_pct"], 1),

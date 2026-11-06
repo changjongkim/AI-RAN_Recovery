@@ -1,0 +1,57 @@
+##### target 0.01 off 20:34:06
+=== rec40offg4t1n14s1_c4_off_none 20:34:08
+=== rec40offg4t1n14s1_c16_off_none 20:34:35
+=== rec40offg4t1n16s1_c4_off_none 20:35:18
+=== rec40offg4t1n16s1_c16_off_none 20:35:45
+=== rec40offg4t1n18s1_c4_off_none 20:36:27
+=== rec40offg4t1n18s1_c16_off_none 20:36:54
+=== rec40offg4t1n20s1_c4_off_none 20:37:36
+=== rec40offg4t1n20s1_c16_off_none 20:38:03
+=== rec40offg4t1n22s1_c4_off_none 20:38:45
+=== rec40offg4t1n22s1_c16_off_none 20:39:13
+=== rec40offg4t1n24s1_c4_off_none 20:39:56
+=== rec40offg4t1n24s1_c16_off_none 20:40:23
+##### target 0.01 all 20:41:04
+=== rec40allarrivalpred60arrivalmargin015g4t1n14s1_c4_rescue_none 20:41:05
+=== rec40allarrivalpred60arrivalmargin015g4t1n14s1_c16_rescue_none 20:41:38
+=== rec40allarrivalpred60arrivalmargin015g4t1n16s1_c4_rescue_none 20:42:26
+=== rec40allarrivalpred60arrivalmargin015g4t1n16s1_c16_rescue_none 20:43:00
+=== rec40allarrivalpred60arrivalmargin015g4t1n18s1_c4_rescue_none 20:43:48
+=== rec40allarrivalpred60arrivalmargin015g4t1n18s1_c16_rescue_none 20:44:21
+=== rec40allarrivalpred60arrivalmargin015g4t1n20s1_c4_rescue_none 20:45:10
+=== rec40allarrivalpred60arrivalmargin015g4t1n20s1_c16_rescue_none 20:45:42
+=== rec40allarrivalpred60arrivalmargin015g4t1n22s1_c4_rescue_none 20:46:30
+=== rec40allarrivalpred60arrivalmargin015g4t1n22s1_c16_rescue_none 20:47:03
+=== rec40allarrivalpred60arrivalmargin015g4t1n24s1_c4_rescue_none 20:47:51
+=== rec40allarrivalpred60arrivalmargin015g4t1n24s1_c16_rescue_none 20:48:24
+##### target 0.03 off 20:49:10
+=== rec40offg4t3n14s1_c4_off_none 20:49:12
+=== rec40offg4t3n14s1_c16_off_none 20:49:41
+=== rec40offg4t3n16s1_c4_off_none 20:50:23
+=== rec40offg4t3n16s1_c16_off_none 20:50:52
+=== rec40offg4t3n18s1_c4_off_none 20:51:35
+=== rec40offg4t3n18s1_c16_off_none 20:52:04
+=== rec40offg4t3n20s1_c4_off_none 20:52:46
+=== rec40offg4t3n20s1_c16_off_none 20:53:15
+=== rec40offg4t3n22s1_c4_off_none 20:53:56
+=== rec40offg4t3n22s1_c16_off_none 20:54:25
+=== rec40offg4t3n24s1_c4_off_none 20:55:09
+=== rec40offg4t3n24s1_c16_off_none 20:55:39
+##### target 0.03 all 20:56:19
+=== rec40allarrivalpred60arrivalmargin015g4t3n14s1_c4_rescue_none 20:56:20
+=== rec40allarrivalpred60arrivalmargin015g4t3n14s1_c16_rescue_none 20:56:54
+=== rec40allarrivalpred60arrivalmargin015g4t3n16s1_c4_rescue_none 20:57:42
+=== rec40allarrivalpred60arrivalmargin015g4t3n16s1_c16_rescue_none 20:58:16
+=== rec40allarrivalpred60arrivalmargin015g4t3n18s1_c4_rescue_none 20:59:04
+=== rec40allarrivalpred60arrivalmargin015g4t3n18s1_c16_rescue_none 20:59:37
+=== rec40allarrivalpred60arrivalmargin015g4t3n20s1_c4_rescue_none 21:00:25
+=== rec40allarrivalpred60arrivalmargin015g4t3n20s1_c16_rescue_none 21:00:58
+=== rec40allarrivalpred60arrivalmargin015g4t3n22s1_c4_rescue_none 21:01:46
+=== rec40allarrivalpred60arrivalmargin015g4t3n22s1_c16_rescue_none 21:02:19
+=== rec40allarrivalpred60arrivalmargin015g4t3n24s1_c4_rescue_none 21:03:07
+=== rec40allarrivalpred60arrivalmargin015g4t3n24s1_c16_rescue_none 21:03:39
+g4_t1_c4 SNR [14, 16, 18, 20, 22, 24] gain 1.479x  by SNR 14:1.36 16:1.63 18:1.92 20:1.23 22:1.03 24:1.71  recovered 65.5% of failed, MCS 5.4 -> 8.0
+g4_t1_c16 SNR [14, 16, 18, 20, 22, 24] gain 1.395x  by SNR 14:1.30 16:1.43 18:1.70 20:1.27 22:1.10 24:1.57  recovered 63.2% of failed, MCS 5.4 -> 7.6
+g4_t3_c4 SNR [14, 16, 18, 20, 22, 24] gain 1.818x  by SNR 14:1.80 16:1.67 18:2.17 20:2.04 22:1.71 24:1.52  recovered 66.8% of failed, MCS 8.9 -> 14.6
+g4_t3_c16 SNR [14, 16, 18, 20, 22, 24] gain 1.593x  by SNR 14:1.47 16:1.46 18:1.64 20:1.91 22:1.57 24:1.50  recovered 53.8% of failed, MCS 8.7 -> 13.1
+##### done 21:04:37

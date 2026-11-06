@@ -57,13 +57,19 @@ for n in (3, 4):
                            f"{e['path_ms_p99']:5.2f} | (no real-time run)")
                 continue
             bound = math.ceil((np.percentile(t, 99) + 0.9) * 10 - 1e-9) / 10
-            for f in glob.glob(f"{RAW}/rec16allb{str(bound).replace('.', '')}g4d110_f35*u{n}i{it}s1_c*_rescue_none_j*.json"):
+            seeds = {}
+            for f in glob.glob(f"{RAW}/rec16allb{str(bound).replace('.', '')}g4d110_f35*u{n}i{it}s[123]_c*_rescue_none_j*.json"):
                 a = json.load(open(f))["all"]
                 fails = round(a["tbs"] * (1 - a["conv_crc_pass"]))
-                loads[re.search(r"_c(\d+)_", f).group(1)] = {
+                c, sd = re.search(r"_c(\d+)_", f).group(1), re.search(r"i\ds(\d)_c", f).group(1)
+                seeds.setdefault(c, {})[sd] = {
                     "l1_on_time_pct": 100 * (1 - a["late_tbs"] / a["tbs"]), "failed": fails,
                     "recovered_pct": 100 * a.get("nrx_rescues_on_time", 0) / max(1, fails),
                     "runs": a.get("nrx_runs", 0), "late": a.get("nrx_late", 0), "file": f.split("/")[-1]}
+            for c, ss in seeds.items():      # mean over the seeds of the count (seed 1; seeds 2-3 for five iterations)
+                loads[c] = {"seeds": ss, "n_seeds": len(ss), "l1_on_time_pct": min(r["l1_on_time_pct"] for r in ss.values()),
+                            "recovered_pct": float(np.mean([r["recovered_pct"] for r in ss.values()])),
+                            "runs": int(sum(r["runs"] for r in ss.values())), "late": int(sum(r["late"] for r in ss.values()))}
         row = {"users": n, "iterations": it, "engine_ms": engines.get((n, it)), "rescued_pct": e["rescued_pct_of_failed"],
                "conv_failed": rescue["conv_failed"], "path_alone_p99_ms": e["path_ms_p99"],
                "path_median_ms": float(np.median(t)), "path_p99_ms": float(np.percentile(t, 99)), "path_runs": int(t.size),
@@ -72,6 +78,11 @@ for n in (3, 4):
         ld = "  ".join(f"{loads[c]['recovered_pct']:5.1f} ({loads[c]['l1_on_time_pct']:6.2f})" for c in ("4", "8", "12") if c in loads)
         txt.append(f"  {n} {it} | {row['engine_ms'] or 0:5.2f} | {row['rescued_pct']:5.1f} | {row['path_alone_p99_ms']:5.2f} | "
                    f"{row['path_median_ms']:5.2f}/{row['path_p99_ms']:5.2f} | {bound:4.1f} | {ld}")
+only = {}                                     # the L1 alone with four users, seeds 1-3 (N35 seed 1, exp/n36_seeds.sh)
+for f in glob.glob(f"{RAW}/rec16offb68g4d110_f35u4s[123]_c*_off_none_j*.json"):
+    a = json.load(open(f))["all"]
+    only.setdefault(re.search(r"_c(\d+)_", f).group(1), {})[re.search(r"u4s(\d)_c", f).group(1)] = 100 * (1 - a["late_tbs"] / a["tbs"])
+out["u4_l1_only"] = {c: {"seeds": ss, "l1_on_time_pct": min(ss.values())} for c, ss in only.items()}
 json.dump(out, open("results/n36/summary.json", "w"), indent=1)
 open("results/n36/summary.txt", "w").write("\n".join(txt) + "\n")
 print("\n".join(txt))
