@@ -697,6 +697,44 @@ def users():
     return v
 
 
+def tdd_realtime():
+    """TDD pattern DDSUU in the real-time runs (N31, N34, N37; src/analysis/n37_summary.py -> results/n37/summary.json):
+    four GPUs, the uplink slots of the pattern released at their 0.5 ms slots (src/runtime/pattern).  L1 only; Reverb at
+    the same GPU priority as the L1 (the runs of Figure 14); Reverb with the fallback of Section 4.3: the recoveries at a
+    lower MPS priority on the SMs the L1 leaves (28 SMs kept for the L1) with one cell per GPU, and no recovery with more
+    cells per GPU (the L1-only runs).  Four cells have seeds 1-3, the other densities seed 1.  DDDSU through the same
+    release is checked against the runs of Figure 14 with the same seed."""
+    v, checks = {}, {}
+    t = json.load(open("results/n37/summary.json"))
+    four = lambda k, f: [r[f] for r in t[k]["4"].values()]
+    only = t["l1_only"]
+    v["EvalTddOnlyCellsMax"] = (max(int(c) for c, r in only.items() if r["1"]["l1_on_time_pct"] >= 99.8), 0)
+    v["EvalTddOnlyLOneMin"] = (min(r["1"]["l1_on_time_pct"] for c, r in only.items() if int(c) <= 12), 2)
+    checks["tdd_l1_only_on_time_to_12_cells_and_not_beyond"] = bool(
+        v["EvalTddOnlyCellsMax"][0] == 12 and all(r["1"]["l1_on_time_pct"] < 10 for c, r in only.items() if int(c) > 12))
+    same, fb = four("same_priority", "l1_on_time_pct"), four("low_priority_slice", "l1_on_time_pct")
+    v["EvalTddSameLOneLow"], v["EvalTddSameLOneHigh"] = (min(same), 1), (max(same), 1)
+    v["EvalTddFallbackLOneLow"], v["EvalTddFallbackLOneHigh"] = (min(fb), 2), (max(fb), 2)
+    v["EvalTddOnlyFourLOneLow"] = (min(four("l1_only", "l1_on_time_pct")), 2)
+    rec_fb, rec_same = four("low_priority_slice", "recovered_pct"), four("same_priority", "recovered_pct")
+    v["EvalTddFallbackRecLow"], v["EvalTddFallbackRecHigh"] = (min(rec_fb), 1), (max(rec_fb), 1)
+    v["EvalTddFallbackEightLOne"] = (t["low_priority_slice"]["8"]["1"]["l1_on_time_pct"], 1)
+    checks["tdd_fallback_l1_within_0p2pp_of_no_recovery"] = bool(min(fb) >= min(four("l1_only", "l1_on_time_pct")) - 0.2)
+    checks["tdd_fallback_recovers_more_than_same_priority_every_seed"] = bool(all(
+        t["low_priority_slice"]["4"][sd]["recovered_pct"] > t["same_priority"]["4"][sd]["recovered_pct"] for sd in ("1", "2", "3")))
+    checks["tdd_two_cells_per_gpu_no_room_even_with_fallback_settings"] = bool(
+        t["low_priority_slice"]["8"]["1"]["l1_on_time_pct"] < 50 and t["low_priority"]["8"]["1"]["l1_on_time_pct"] < 50)
+    fig14 = {}
+    for line in open("results/n16_summary.txt"):
+        f = line.split()
+        if len(f) > 10 and f[0] == f"allb68g4{N16}{ARRIVAL}" and f[1] == "1":
+            fig14[f[2]] = float(f[9])
+    diff = [abs(t["dddsu_mask"][c]["1"]["recovered_pct"] - fig14[c]) for c in t["dddsu_mask"] if c in fig14]
+    v["EvalTddMaskDiffPp"] = (max(diff), 1)
+    checks["tdd_dddsu_release_reproduces_figure_14"] = bool(len(diff) == 6 and max(diff) <= 1.5)
+    return v, checks
+
+
 def users_realtime():
     """Recovery of cells with 3-4 users in the real-time runs (N35, src/analysis/n35_summary.py -> results/n35/summary.json)
     and the large NRx with fewer iterations (N36, src/analysis/n36_summary.py -> results/n36/summary.json): the recovery
@@ -941,10 +979,12 @@ def main():
     checks.update(sens_checks)
     kbt, kbt_checks = kbest_time()
     urt, urt_checks = users_realtime()
+    tdd, tdd_checks = tdd_realtime()
+    checks.update(tdd_checks)
     checks.update(urt_checks)
     checks.update(kbt_checks)
     values = {**motivation(lat), **evaluation(lat), **evaluation_more(), **validation(), **disc, **receivers(disc),
-        **users(), **sens, **kbt, **urt,
+        **users(), **sens, **kbt, **urt, **tdd,
         "RetxCutFullWait": (conv_retx / ours_retx, 1),
         "RetxCutNoDelay": (lat["harq_only"]["retx_per_100"] / lat["select_cb5"]["retx_per_100"], 1),
         "LostCutFullWait": (allstats["ai_and_ran"]["residual_after_all_pct"] / allstats["ours"]["residual_after_all_pct"], 1),

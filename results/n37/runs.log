@@ -1,0 +1,17 @@
+##### seed 2 low priority 19:40:36
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9866071428571429,"late_tbs":510,"decoded_on_time":0.8535189075630252,"rescue_deadline_ms":11.0,"decoded_final":0.9065913865546219,"retransmissions":3557,"nrx_rescues_on_time":2021,"nrx_runs":7072,"false_crc_pass":0,"ready_ms_p99":4.481357,"nrx_late":16,"ai_total":null}
+##### seed 2 same priority 19:41:10
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.6427521008403362,"late_tbs":13604,"decoded_on_time":0.5548056722689075,"rescue_deadline_ms":11.0,"decoded_final":0.5982930672268908,"retransmissions":15297,"nrx_rescues_on_time":1656,"nrx_runs":5540,"false_crc_pass":0,"ready_ms_p99":60.551712,"nrx_late":2,"ai_total":null}
+##### seed 2 L1 only 19:41:35
+{"cells":4,"nrx_policy":"off","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9991596638655462,"late_tbs":32,"decoded_on_time":0.8645220588235294,"rescue_deadline_ms":11.0,"decoded_final":0.8645220588235294,"retransmissions":5159,"nrx_rescues_on_time":0,"nrx_runs":0,"false_crc_pass":0,"ready_ms_p99":1.399899,"nrx_late":0,"ai_total":null}
+##### seed 3 low priority 19:41:55
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9926470588235294,"late_tbs":280,"decoded_on_time":0.8572741596638656,"rescue_deadline_ms":11.0,"decoded_final":0.911843487394958,"retransmissions":3357,"nrx_rescues_on_time":2078,"nrx_runs":7120,"false_crc_pass":0,"ready_ms_p99":4.0,"nrx_late":4,"ai_total":null}
+##### seed 3 same priority 19:42:22
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.6584558823529412,"late_tbs":13006,"decoded_on_time":0.5686449579831933,"rescue_deadline_ms":11.0,"decoded_final":0.6136817226890756,"retransmissions":14711,"nrx_rescues_on_time":1715,"nrx_runs":5596,"false_crc_pass":0,"ready_ms_p99":46.132914,"nrx_late":2,"ai_total":null}
+##### seed 3 L1 only 19:42:48
+{"cells":4,"nrx_policy":"off","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9997373949579832,"late_tbs":10,"decoded_on_time":0.8636817226890756,"rescue_deadline_ms":11.0,"decoded_final":0.8636817226890756,"retransmissions":5191,"nrx_rescues_on_time":0,"nrx_runs":0,"false_crc_pass":0,"ready_ms_p99":1.3877,"nrx_late":0,"ai_total":null}
+##### done 19:43:08 rc=0
+##### seed 2 low priority, L1 keeps 28 SMs 19:43:19
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9985294117647059,"late_tbs":56,"decoded_on_time":0.8640231092436975,"rescue_deadline_ms":11.0,"decoded_final":0.9144695378151261,"retransmissions":3257,"nrx_rescues_on_time":1921,"nrx_runs":6744,"false_crc_pass":0,"ready_ms_p99":4.0,"nrx_late":4,"ai_total":null}
+##### seed 3 low priority, L1 keeps 28 SMs 19:43:44
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.998109243697479,"late_tbs":72,"decoded_on_time":0.8620798319327732,"rescue_deadline_ms":11.0,"decoded_final":0.913734243697479,"retransmissions":3285,"nrx_rescues_on_time":1967,"nrx_runs":6724,"false_crc_pass":0,"ready_ms_p99":4.0,"nrx_late":8,"ai_total":null}

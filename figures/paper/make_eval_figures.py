@@ -31,6 +31,7 @@ the number above a baseline bar is its multiple of Reverb.  Every value is read 
                          true channel decode, four (n5) and eight (n4b_eval_s30_uma) receive antennas, macro cell
   eval_iter_path, eval_iter_decoded, eval_iter_server   the large NRx for three and four users with 4-8 iterations:
                          recovery path, decoded failures, and recovered on time with four users on four GPUs (N35, N36)
+  eval_iter_tdd          late L1 results with DDSUU on four GPUs: Reverb with the fallback, without it, no recovery (N37)
   eval_effect_legend, eval_delay_legend, eval_gpu_legend, eval_rx_legend, eval_rx_bound_legend   legend strips (two rows of Figure 13)
 """
 import json
@@ -706,8 +707,9 @@ def network():
     base.legend("eval_net_legend2", [("Two Recoveries per GPU", SCHED["Two Recoveries per GPU"]), ("Conventional", CONV)], width=6.4)
 
 
-USER_COLORS = {"Three Users": "#e8955a", "Four Users": REVERB}
+USER_COLORS = {"Three Users": "#86bfae", "Four Users": "#2e7d6b"}
 CELL_SHADES = {"4 Cells": "#2f4b6e", "8 Cells": "#5f86b5", "12 Cells": "#a9c1de"}
+TDD_COLORS = {"Reverb": REVERB, "Reverb Without Fallback": "#9a6fb0", "No Recovery": CONV}
 
 
 def iterations():
@@ -754,6 +756,26 @@ def iterations():
     style(ax, grid="both")
     save(fig, "eval_iter_server")
     base.legend("eval_iter_legend", list(USER_COLORS.items()) + list(CELL_SHADES.items()), width=10.0)
+    # DDSUU (N31/N34/N37, results/n37/summary.json): late L1 results on four GPUs by cells, mean over the seeds of each
+    # density; Reverb with the fallback of Section 4.3 (lower priority on the SMs the L1 leaves with one cell per GPU, no
+    # recovery with more), Reverb at the same priority as the L1, and no recovery
+    t = json.load(open(os.path.join(RES, "n37", "summary.json")))
+    cells = ["4", "8", "12"]
+    late = lambda k, c: 100.0 - float(np.mean([r["l1_on_time_pct"] for r in t[k][c].values()]))
+    series = {"Reverb": [late("low_priority_slice" if c == "4" else "l1_only", c) for c in cells],
+              "Reverb Without Fallback": [late("same_priority", c) for c in cells],
+              "No Recovery": [late("l1_only", c) for c in cells]}
+    fig, ax = plt.subplots(figsize=PANEL4)
+    grouped(ax, cells, series, TDD_COLORS, width=0.26)
+    ax.set_yscale("log")
+    ax.set_ylim(0.01, 100)
+    ax.set_yticks([0.01, 0.1, 1, 10, 100])
+    ax.set_yticklabels(["0.01", "0.1", "1", "10", "100"])
+    ax.set_xlabel("Cells per Server")
+    ax.set_ylabel("Late L1 (%)", fontsize=13)
+    style(ax)
+    save(fig, "eval_iter_tdd")
+    base.legend("eval_iter_legend2", list(TDD_COLORS.items()), width=8.6)
 
 
 if __name__ == "__main__":

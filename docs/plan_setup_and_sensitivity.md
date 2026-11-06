@@ -184,7 +184,7 @@
 
 사용자 지시(2026-11-05): "감이 안 오니 계획에 넣어 두고 나중에 한 번에 생각하자." 아래 네 항목은 결과만 모아 두었고, 원고에는 아직 넣지 않았다.
 
-### E-1. 업링크 슬롯이 연달아 오는 TDD 패턴의 실시간 실행 (N31, N34)
+### E-1. 업링크 슬롯이 연달아 오는 TDD 패턴의 실시간 실행 (N31, N34, N37; 2026-11-05 20:00 원고 5.7·4.3에 '유연성/HARQ로 넘김'으로 반영)
 
 - 한 일: 0.5 ms 슬롯마다 실행하되 패턴의 U 슬롯만 처리(src/runtime/pattern, exp/n16_runtime.sh PATTERN). GPU 4개, 셀 4–24개, 6초, 시드 1.
 - 결과(results/n31/summary.txt, results/n34/summary.txt):
@@ -359,3 +359,9 @@
 
 - **N36 반복 횟수 줄인 NRx**(exp/n36_iter_*.sh, src/export_nrx.py --iterations, results/n36/summary.txt). 학습이 모든 반복 출력에 손실을 걸어서(apply_multiloss) 재학습 없이 중간 반복을 씀. 엔진 1회당 3명 0.77 ms, 4명 1.00 ms. 실패 TB 중 살린 비율(256 슬롯): 3명 8/7/6/5/4회 39.0/39.0/37.3/28.4/22.0%, 4명 28.3/26.5/21.7/14.2/8.8%. 실시간(GPU 4개, 셀 4/8/12, 상한 = p99 + 0.9 ms): 4명 8·7회는 모든 복구 거절(0%), 6회 5.2/0.0/0.0%, 5회 4.6/2.2/1.3%(가장 많음), 4회 3.4/1.7/1.0%, L1 제시간 99.81% 이상. 3명은 6회가 16.4/7.4/4.2%로 8회(12.3/0.6/0.0%)보다 많지만 L1 문제(N35)로 원고에서 뺌.
 - **원고 반영**(AI_RAN_Paper, 로컬 커밋): 새 소절 5.7 "Users per Slot and Receiver Size"(그림 eval_iter_*), 설계 4.2에 "Iterations for the Recovery Deadline" 문단(Receiver Selector가 사용자 수로 반복 횟수를 정함, 복구 마감이 수신기 크기를 정함), Recovery Scheduler의 r 설명, 서론 기여 3), Discussion 계획 문장. 5.9와 서론의 링크 적응 수치를 MCS 5–16 사다리로(목표 1%·3%에서 1.54–2.52배, 1%는 하한), Setup에 QPSK 수신기 출처. 초록의 "selects the receiver by the interference of each cell"은 승인 필요라 그대로 둠. paper_numbers 점검 34개 통과.
+
+2026-11-05 20:00
+
+- 사용자 결정(2026-11-05): E-1은 약점이 아니라 유연성으로 반영. "복구는 덤이고, GPU 여유가 없으면 HARQ로 넘긴다"는 큰 그림.
+- **N37 DDSUU 셀 4개 시드 2·3**(exp/n37_tdd_fallback.sh, src/analysis/n37_summary.py, results/n37/summary.txt). 셀 4개(GPU당 1개), 시드 1–3: L1만 99.92–99.97%, Reverb 그대로 64.3–65.8%(복구 31–33%), 낮은 우선순위 98.7–99.3%(38–40%), 낮은 우선순위 + L1에 SM 28개 99.76–99.85%(36.6–37.9%). 셀 8개는 마지막 설정도 37.5%라 GPU당 셀 2개부터는 복구 안 함(= L1만 실행). DDDSU를 같은 방식(0.5 ms 슬롯 방출)으로 돌린 값은 그림 14와 같은 시드에서 1.5%p 안.
+- **원고 반영**: 5.7 제목 "Recovery Size and Fallback", 문단 3개(Iterations for Four Users / Server with Four Users / Back-to-Back Uplink Slots), 그림 (d) DDSUU 늦은 L1. 설계 4.3 마지막 문단 "Fallback to HARQ"(L1 우선, 연속 업링크에서는 낮은 우선순위·남는 SM, 운영자가 패턴·GPU당 셀 수별로 한 번 측정). 서론 기여 2)에 "falls back to HARQ when the L1 leaves no GPU time". paper_numbers.tdd_realtime, 점검 39개 통과.
