@@ -63,11 +63,22 @@ fi
 if [ -n "${NRX_SLICE:-}" ]; then
   tagpol=${tagpol}sl$NRX_SLICE; pattern_opt="$pattern_opt --ai-slice-sms $NRX_SLICE --nrx-off-slice 1"
 fi
-[ -s $REC/data/$data/nv_mu2_meta.json ] || { echo "no dataset (exp/n16_data.sh)"; exit 1; }
+#        USERS (2026-11-05, N35): users per cell, 3 or 4: the profile nv_mu$USERS (src/runtime/users), the slots of
+#        exp/n35_users_data.sh (data/n35_uma_u$USERS) and the NRx fine-tuned for four users as a TensorRT engine for
+#        $USERS users (src/engines/n32), with the channel estimate the NRx was trained with (REC_LS_FACTOR); adds u$USERS.
+prof=nv_mu2; dataset=$REC/data/$data; engine=/softwall_runtime/engines/nv/nrx_large_273prb_2ue.trt
+if [ -n "${USERS:-}" ]; then
+  [ -z "${PATTERN:-}" ] || { echo "USERS and PATTERN together are not supported"; exit 2; }
+  tagpol=${tagpol}u$USERS; prof=nv_mu$USERS; dataset=$REC/data/n35_uma_u$USERS
+  engine=$REC/src/engines/n32/nrx_large_mu4_273prb_${USERS}ue.trt; matrix_sh=$REC/src/runtime/users/run_matrix.sh
+  export SLOT_USERS=$USERS REC_LS_FACTOR=$dataset/${prof}_lsfactor.npy
+  [ -s $REC_LS_FACTOR ] || { echo "no $REC_LS_FACTOR (src/runtime/users/ls_factor.py)"; exit 1; }
+fi
+[ -s $dataset/${prof}_meta.json ] || { echo "no dataset $dataset"; exit 1; }
 matrix=""; for c in $cells; do matrix="$matrix c$c:$nrx:none"; done
 cd /pscratch/sd/s/sgkim/kcj/airan_cloudlab || exit 1
 out=$(SLOT_TAG=rec16${tagpol}s$seed SLOT_PERIODS=${PERIODS:-2400} SLOT_AI_RATE=4 \
-  SLOT_EXTRA="--gpus $gpus --weak-fraction 1.0 --weak-profile nv_mu2 --dataset $REC/data/$data --engine /softwall_runtime/engines/nv/nrx_large_273prb_2ue.trt --conv-ldpc-iterations 20 --nrx-ldpc-iterations 20 --lanes-per-gpu $lanes --nrx-max-cb-fail $cb --rescue-deadline-ms $deadline --nrx-bound-ms $bound --nrx-bound-corun-ms $bound --ring 512 --seed $((83000 + 1000 * seed)) --ring-offset $((50 * (seed - 1)))${NRX_FLAGS:+ --nrx-flags $NRX_FLAGS}${CONTROLLER:+ --controller $CONTROLLER}$pattern_opt" \
+  SLOT_EXTRA="--gpus $gpus --weak-fraction 1.0 --weak-profile $prof --dataset $dataset --engine $engine --conv-ldpc-iterations 20 --nrx-ldpc-iterations 20 --lanes-per-gpu $lanes --nrx-max-cb-fail $cb --rescue-deadline-ms $deadline --nrx-bound-ms $bound --nrx-bound-corun-ms $bound --ring 512 --seed $((83000 + 1000 * seed)) --ring-offset $((50 * (seed - 1)))${NRX_FLAGS:+ --nrx-flags $NRX_FLAGS}${CONTROLLER:+ --controller $CONTROLLER}$pattern_opt" \
   SLOT_PATTERN="${PATTERN:-}" SLOT_MATRIX="$matrix" bash $matrix_sh 2>&1)
 echo "$out"
 echo "$out" | grep -q "^FAILED" && exit 1

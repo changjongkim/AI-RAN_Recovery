@@ -1,0 +1,45 @@
+N35 (2026-11-05): real-time runs with 3 and 4 users per cell (exp/n35_users_runtime.sh, src/runtime/users), UMa 3.5 GHz,
+MCS 14, 273 PRBs, 4 RX, Eb/No 6-12 dB, the NRx fine-tuned for four users (src/engines/n32), recovery deadline 11.0 ms, 6 s per run.
+The NRx gets the channel estimate it was trained with (y/p per pilot RE; src/runtime/users/ls_factor.py, error < 1e-7).
+
+Recovery path, one cell on one GPU (start of a recovery to its result; every failed TB, seeds 1-3):
+  2 users (Table 2, N16)   runs  2118  median  5.73 ms  p99  5.90 ms  max  7.42 ms
+  3 users                  runs  1355  median  8.26 ms  p99  8.65 ms  max 10.20 ms
+  4 users                  runs  1648  median 10.82 ms  p99 11.15 ms  max 12.24 ms
+
+One cell on one GPU, bound 6.8 ms: L1 on time (%), failed TBs, recovered on time, recoveries late
+  allb68d110_f35u3s1          66.05   2185   227   447
+  allb68d110_f35u3s2          68.53   2188   256   387
+  allb68d110_f35u3s3          68.07   2194   242   438
+  allb68d110_f35u4s1         100.00   5169     0  2176
+  allb68d110_f35u4s2         100.00   5174     0  2176
+  allb68d110_f35u4s3          99.96   5196     0  2180
+  offb68d110_f35u3s1          70.80   2185     0     0
+  offb68d110_f35u4s1         100.00   5169     0     0
+
+Four GPUs, seed 1: cells, L1 on time (%), failed TBs, recovered on time (% of failed TBs), recoveries run, late
+  Reverb with the bound of each user count (99th percentile of the path + 0.9 ms: 3 users 9.6 ms, 4 users 12.1 ms)
+  3 users L1 only              4   90.84    8758    0.0      0      0
+  3 users L1 only              8   77.86   17552    0.0      0      0
+  3 users L1 only             12   68.74   26320    0.0      0      0
+  3 users Reverb               4   90.77    8758   12.3   4842      0
+  3 users Reverb               8   76.06   17552    0.6    579     30
+  3 users Reverb              12   67.17   26320    0.0     60     27
+  4 users L1 only              4   99.98   20734    0.0      0      0
+  4 users L1 only              8   99.97   41498    0.0      0      0
+  4 users L1 only             12   99.96   62232    0.0      0      0
+  4 users Reverb               4   99.97   20734    0.0      0      0
+  4 users Reverb               8   99.98   41498    0.0      0      0
+  4 users Reverb              12   99.95   62232    0.0      0      0
+  3 users Reverb, bound 6.8    4   76.47    8758    7.4   6663   3702
+  3 users Reverb, bound 6.8    8   60.57   17552    1.2   5481   4278
+  3 users Reverb, bound 6.8   12   54.71   26320    0.3   5181   4827
+  4 users Reverb, bound 6.8    4   99.96   20734    0.0   8676   8676
+  4 users Reverb, bound 6.8    8   99.63   41498    0.0   8140   8140
+  4 users Reverb, bound 6.8   12   99.77   62232    0.0   7724   7724
+
+L1 alone (src/runtime/users/bench_l1.py, 2000 back-to-back calls on one GPU, per call):
+  2/3/4 users, slots as separate arrays: p99 0.81/0.83/0.85 ms; on the runtime's GPU ring: p99 0.81/3.43/0.86 ms,
+  calls over 2.5 ms 0/142/0 (a rerun with times saved, results/n35_bench_l1_u3.npz: 187, in runs of up to ~30
+  consecutive calls, on any slot). The L1 of three users on the runtime's ring slows in bursts that do not follow the
+  slot data; two and four users do not.

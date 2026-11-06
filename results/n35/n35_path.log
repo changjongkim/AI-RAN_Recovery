@@ -1,0 +1,26 @@
+users 4  slots checked 127  relative error max 8.54e-08  |factor| min 0.7071 max 0.7071
+##### L1 only u3 18:05:29
+=== rec16offb68d110_f35u3s1_c1_off_none 18:05:31
+{"cells":1,"nrx_policy":"off","ai_policy":"none","deadline_ms":4.0,"tbs":7140,"ul_indication_on_time":0.707983193277311,"late_tbs":2085,"decoded_on_time":0.48599439775910364,"rescue_deadline_ms":11.0,"decoded_final":0.48599439775910364,"retransmissions":3670,"nrx_rescues_on_time":0,"nrx_runs":0,"false_crc_pass":0,"ready_ms_p99":31.94654604,"nrx_late":0,"ai_total":null}
+##### path u3 seed 1 18:05:46
+=== rec16allb68d110_f35u3s1_c1_rescue_none 18:05:48
+{"cells":1,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":7140,"ul_indication_on_time":0.6605042016806723,"late_tbs":2424,"decoded_on_time":0.4560224089635854,"rescue_deadline_ms":11.0,"decoded_final":0.48781512605042016,"retransmissions":3657,"nrx_rescues_on_time":227,"nrx_runs":1326,"false_crc_pass":0,"ready_ms_p99":46.359539709999986,"nrx_late":447,"ai_total":null}
+##### path u3 seed 2 18:06:05
+=== rec16allb68d110_f35u3s2_c1_rescue_none 18:06:06
+{"cells":1,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":7140,"ul_indication_on_time":0.6852941176470588,"late_tbs":2247,"decoded_on_time":0.4756302521008403,"rescue_deadline_ms":11.0,"decoded_final":0.511484593837535,"retransmissions":3488,"nrx_rescues_on_time":256,"nrx_runs":1353,"false_crc_pass":0,"ready_ms_p99":74.90706397999989,"nrx_late":387,"ai_total":null}
+##### path u3 seed 3 18:06:23
+=== rec16allb68d110_f35u3s3_c1_rescue_none 18:06:25
+{"cells":1,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":7140,"ul_indication_on_time":0.680672268907563,"late_tbs":2280,"decoded_on_time":0.47086834733893557,"rescue_deadline_ms":11.0,"decoded_final":0.5047619047619047,"retransmissions":3536,"nrx_rescues_on_time":242,"nrx_runs":1362,"false_crc_pass":0,"ready_ms_p99":35.724772549999926,"nrx_late":438,"ai_total":null}
+##### L1 only u4 18:06:41
+=== rec16offb68d110_f35u4s1_c1_off_none 18:06:43
+{"cells":1,"nrx_policy":"off","ai_policy":"none","deadline_ms":4.0,"tbs":9520,"ul_indication_on_time":1.0,"late_tbs":0,"decoded_on_time":0.4570378151260504,"rescue_deadline_ms":11.0,"decoded_final":0.4570378151260504,"retransmissions":5169,"nrx_rescues_on_time":0,"nrx_runs":0,"false_crc_pass":0,"ready_ms_p99":0.98742183,"nrx_late":0,"ai_total":null}
+##### path u4 seed 1 18:06:59
+=== rec16allb68d110_f35u4s1_c1_rescue_none 18:07:00
+{"cells":1,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":9520,"ul_indication_on_time":1.0,"late_tbs":0,"decoded_on_time":0.4570378151260504,"rescue_deadline_ms":11.0,"decoded_final":0.4570378151260504,"retransmissions":5169,"nrx_rescues_on_time":0,"nrx_runs":2176,"false_crc_pass":0,"ready_ms_p99":4.0,"nrx_late":2176,"ai_total":null}
+##### path u4 seed 2 18:07:18
+=== rec16allb68d110_f35u4s2_c1_rescue_none 18:07:19
+{"cells":1,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":9520,"ul_indication_on_time":1.0,"late_tbs":0,"decoded_on_time":0.4565126050420168,"rescue_deadline_ms":11.0,"decoded_final":0.4565126050420168,"retransmissions":5174,"nrx_rescues_on_time":0,"nrx_runs":2176,"false_crc_pass":0,"ready_ms_p99":4.0,"nrx_late":2176,"ai_total":null}
+##### path u4 seed 3 18:07:36
+=== rec16allb68d110_f35u4s3_c1_rescue_none 18:07:38
+{"cells":1,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":9520,"ul_indication_on_time":0.9995798319327731,"late_tbs":4,"decoded_on_time":0.4542016806722689,"rescue_deadline_ms":11.0,"decoded_final":0.4542016806722689,"retransmissions":5196,"nrx_rescues_on_time":0,"nrx_runs":2180,"false_crc_pass":0,"ready_ms_p99":4.0,"nrx_late":2180,"ai_total":null}
+##### done 18:07:54 rc=0
