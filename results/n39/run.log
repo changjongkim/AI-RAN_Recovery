@@ -1,0 +1,19 @@
+ebno 10.0: 64 slots
+ebno 12.0: 64 slots
+ebno 14.0: 64 slots
+ebno 16.0: 64 slots
+ebno 18.0: 64 slots
+ebno 6.0: 64 slots
+ebno 8.0: 64 slots
+ebno 10.0: 64 slots
+ebno 12.0: 64 slots
+users 4  slots checked 127  relative error max 8.61e-08  |factor| min 0.7071 max 0.7071
+== lo
+nv_mu4: 256 slots, 1024 TBs, conventional fails 543
+  nrx_large_mu4_273prb_4ue.trt             it 8  rescued  155 of 543 (28.5%)  NRx decodes 634 of 1024  path alone median 10.02 p99 10.10 ms
+    TF NRx decodes 632, TensorRT 634, both 630, TF only 2, TensorRT only 4; TF rescues 28.2% of the conventional failures
+users 4  slots checked 191  relative error max 8.63e-08  |factor| min 0.7071 max 0.7071
+== hi
+nv_mu4: 320 slots, 1280 TBs, conventional fails 573
+  nrx_large_mu4_273prb_4ue.trt             it 8  rescued  266 of 573 (46.4%)  NRx decodes 970 of 1280  path alone median 10.03 p99 10.08 ms
+    TF NRx decodes 970, TensorRT 970, both 965, TF only 5, TensorRT only 5; TF rescues 46.4% of the conventional failures

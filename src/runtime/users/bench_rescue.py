@@ -49,23 +49,35 @@ for engine in args.engines:
     nrx = MuNrxPath(engine, profile, tb, stream, 20, "fast")
     for i in range(10):
         nrx.run(ring.views[i], ring.slots[i])
-    rescued, nrx_ok, ms = 0, 0, []
+    rescued, nrx_ok, ms, trt_good = 0, 0, [], []
     for i in range(count):
         t0 = time.perf_counter()
         ok, payload = nrx.run(ring.views[i], ring.slots[i])
         ms.append(1000 * (time.perf_counter() - t0))
         g = good_mask(nrx.last_crc_mask, payload, ring.blocks[i], tb)
+        trt_good.append(g)
         nrx_ok += bin(g).count("1")
         rescued += bin(g & ~int(conv_good[i]) & full).count("1")
     meta_e = json.loads(Path(engine.rsplit(".", 1)[0] + ".json").read_text())
     ms = np.asarray(ms)
-    entry = {"iterations": int(meta_e.get("num_it_eval", 0)), "nrx_decoded": nrx_ok, "rescued": rescued,
+    entry = {"iterations": int(meta_e.get("num_it_eval", 8)),   # the published engines have eight "nrx_decoded": nrx_ok, "rescued": rescued,
              "rescued_pct_of_failed": 100.0 * rescued / max(1, failed), "path_ms_median": float(np.median(ms)),
              "path_ms_p99": float(np.percentile(ms, 99))}
     result["engines"][Path(engine).name] = entry
     print(f"  {Path(engine).name:40s} it {entry['iterations']}  rescued {rescued:4d} of {failed} "
           f"({entry['rescued_pct_of_failed']:.1f}%)  NRx decodes {nrx_ok} of {count * users}  "
           f"path alone median {entry['path_ms_median']:.2f} p99 {entry['path_ms_p99']:.2f} ms", flush=True)
+    tf_file = args.dataset / f"{args.profile}_nvlabs_tf_ok.npy"
+    if tf_file.exists() and np.load(tf_file).any():      # N39: the TF NRx of the same slots, TB by TB
+        tf = np.load(tf_file)[:count, :users].astype(bool)
+        trt = np.array([[bool((g >> u) & 1) for u in range(users)] for g in trt_good])
+        conv_fail = np.array([[not ((int(g) >> u) & 1) for u in range(users)] for g in conv_good])
+        entry["tf_decoded"], entry["trt_decoded"] = int(tf.sum()), int(trt.sum())
+        entry["both"], entry["tf_only"], entry["trt_only"] = int((tf & trt).sum()), int((tf & ~trt).sum()), int((~tf & trt).sum())
+        entry["tf_rescued_pct_of_failed"] = 100.0 * float((tf & conv_fail).sum()) / max(1, int(conv_fail.sum()))
+        print(f"    TF NRx decodes {entry['tf_decoded']}, TensorRT {entry['trt_decoded']}, both {entry['both']}, "
+              f"TF only {entry['tf_only']}, TensorRT only {entry['trt_only']}; TF rescues "
+              f"{entry['tf_rescued_pct_of_failed']:.1f}% of the conventional failures", flush=True)
     del nrx
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(json.dumps(result, indent=1))

@@ -1,0 +1,28 @@
+{
+ "dataset": "/pscratch/sd/s/sgkim/kcj/airan_recovery/data/n39_uma_u4_lo",
+ "profile": "nv_mu4",
+ "users": 4,
+ "slots": 256,
+ "tbs": 1024,
+ "conv_failed": 543,
+ "esno_db": [
+  6.0,
+  8.0,
+  10.0,
+  12.0
+ ],
+ "engines": {
+  "nrx_large_mu4_273prb_4ue.trt": {
+   "iterations": 8,
+   "rescued_pct_of_failed": 28.5451197053407,
+   "path_ms_median": 10.020531015470624,
+   "path_ms_p99": 10.095918626757339,
+   "tf_decoded": 632,
+   "trt_decoded": 634,
+   "both": 630,
+   "tf_only": 2,
+   "trt_only": 4,
+   "tf_rescued_pct_of_failed": 28.176795580110497
+  }
+ }
+}

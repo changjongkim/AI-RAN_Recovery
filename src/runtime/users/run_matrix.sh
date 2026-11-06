@@ -8,7 +8,7 @@ source /pscratch/sd/s/sgkim/kcj/airan_cloudlab/scripts_for_node/backstop_slot/sl
 require_allocation
 HERE=$(cd "$(dirname "$0")" && pwd)
 tag=${SLOT_TAG:?}
-users=${SLOT_USERS:?}
+users=${SLOT_USERS:-0}          # 0: no change of num_ue (N40, two-user link adaptation)
 periods=${SLOT_PERIODS:-2400}
 rate=${SLOT_AI_RATE:-4.0}
 configs="$SOFTWALL_ROOT/run_state/backstop_slot/configs/$tag"
@@ -22,7 +22,7 @@ for entry in ${SLOT_MATRIX:?}; do
         continue
     fi
     shifter --image="$AERIAL_IMAGE" bash -c "cd $SLOT_SCRIPTS && python3 make_config.py --cells ${cells#c} --nrx-policy $nrx --ai-policy $ai --periods $periods --ai-rate $rate ${SLOT_EXTRA:-} --output $config"
-    python3 - "$config" "$users" <<'PY' || { echo "FAILED $name (users)"; continue; }
+    [ "$users" = 0 ] || python3 - "$config" "$users" <<'PY' || { echo "FAILED $name (users)"; continue; }
 import json, sys
 path, users = sys.argv[1], int(sys.argv[2])
 c = json.load(open(path))

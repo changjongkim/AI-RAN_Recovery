@@ -31,6 +31,8 @@ the number above a baseline bar is its multiple of Reverb.  Every value is read 
                          true channel decode, four (n5) and eight (n4b_eval_s30_uma) receive antennas, macro cell
   eval_iter_path, eval_iter_decoded, eval_iter_server   the large NRx for three and four users with 4-8 iterations:
                          recovery path, decoded failures, and recovered on time with four users on four GPUs (N35, N36)
+  eval_iter_two          two users on four GPUs with 6 and 5 iterations: recovered on time by cells as a multiple of
+                         eight iterations (N38)
   eval_iter_tdd          late L1 results with DDSUU on four GPUs: Reverb with the fallback, without it, no recovery (N37)
   eval_effect_legend, eval_delay_legend, eval_gpu_legend, eval_rx_legend, eval_rx_bound_legend   legend strips (two rows of Figure 13)
 """
@@ -710,6 +712,7 @@ def network():
 USER_COLORS = {"Three Users": "#86bfae", "Four Users": "#2e7d6b"}
 CELL_SHADES = {"4 Cells": "#2f4b6e", "8 Cells": "#5f86b5", "12 Cells": "#a9c1de"}
 TDD_COLORS = {"Reverb": REVERB, "Reverb Without Fallback": "#9a6fb0", "No Recovery": CONV}
+ITER_COLORS = {"Eight Iterations": "#6b4f2a", "Six Iterations": "#a87f4b", "Five Iterations": "#dbb98a"}
 
 
 def iterations():
@@ -776,6 +779,24 @@ def iterations():
     style(ax)
     save(fig, "eval_iter_tdd")
     base.legend("eval_iter_legend2", list(TDD_COLORS.items()), width=8.6)
+    # two users on the server of Figure 14 with 6 and 5 iterations (N38, results/n38/summary.json): failed TBs recovered
+    # on time by cells as a multiple of eight iterations (dashed), mean over seeds 1-3, each count with its own bound
+    t2 = json.load(open(os.path.join(RES, "n38", "summary.json")))
+    cells2 = [4, 8, 12, 16, 20, 24]
+    fig, ax = plt.subplots(figsize=PANEL4)
+    base8 = [t2["8"]["load"][str(c)]["recovered_pct"] for c in cells2]
+    for label, it in (("Six Iterations", "6"), ("Five Iterations", "5")):
+        ax.plot(cells2, [t2[it]["load"][str(c)]["recovered_pct"] / b for c, b in zip(cells2, base8)],
+                color=ITER_COLORS[label], linewidth=2.4, marker="o", markersize=5, zorder=3)
+    ax.axhline(1, color=ITER_COLORS["Eight Iterations"], linewidth=1.6, linestyle=(0, (4, 3)), zorder=2)
+    ax.set_xticks([4, 8, 12, 16, 20, 24])
+    ax.set_ylim(0.8, 1.3)
+    ax.set_yticks([0.8, 1.0, 1.2])
+    ax.set_xlabel("Cells per Server")
+    ax.set_ylabel("Recovered (×)", fontsize=13)
+    style(ax, grid="both")
+    save(fig, "eval_iter_two")
+    base.legend("eval_iter_legend3", list(ITER_COLORS.items()), width=8.0)
 
 
 if __name__ == "__main__":

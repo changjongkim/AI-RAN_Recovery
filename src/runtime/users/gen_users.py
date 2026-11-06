@@ -29,6 +29,7 @@ parser.add_argument("--slots", type=int, default=100, help="slots per Eb/No poin
 parser.add_argument("--batch", type=int, default=10)
 parser.add_argument("--gpu", default="0")
 parser.add_argument("--carrier-ghz", type=float, default=None)
+parser.add_argument("--nrx-weights", default="", help="N39: also decode every slot with the TF NRx of these weights (nrx_ok)")
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
 assert 1 <= args.num_tx <= 4
@@ -44,7 +45,7 @@ tf.get_logger().setLevel("ERROR")
 for device in tf.config.list_physical_devices("GPU"):
     tf.config.experimental.set_memory_growth(device, True)
 
-from utils import Parameters, DataGeneratorAerial      # noqa: E402
+from utils import Parameters, DataGeneratorAerial, DataEvaluator, NeuralReceiverONNX, load_weights      # noqa: E402
 
 PORTS = [0, 2, 1, 3]
 base = Path("../config") / args.base_config
@@ -100,6 +101,20 @@ def pair_similarity(h):
 
 
 inputs, _, _, _ = generator(1, 10.0)
+receiver = None
+if args.nrx_weights:    # the TF NRx of the NVlabs code (as nv_dataset.py), eight iterations of the config
+    evaluator = DataEvaluator(params)
+    receiver = NeuralReceiverONNX(
+        num_it=params.num_nrx_iter, d_s=params.d_s, num_units_init=params.num_units_init,
+        num_units_agg=params.num_units_agg, num_units_state=params.num_units_state,
+        num_units_readout=params.num_units_readout,
+        num_bits_per_symbol=params.transmitters[0]._num_bits_per_symbol,
+        layer_type_dense=params.layer_type_dense, layer_type_conv=params.layer_type_conv,
+        layer_type_readout=params.layer_type_readout, nrx_dtype=params.nrx_dtype,
+        num_tx=params.max_num_tx, num_rx_ant=params.num_rx_antennas)
+    receiver(inputs)
+    load_weights(receiver, args.nrx_weights)
+    receiver._cgnn.num_it = params.num_nrx_iter_eval
 
 tx = params.transmitters[0]
 meta = {
@@ -111,16 +126,20 @@ meta = {
     "dmrs_ofdm_pos": np.asarray(inputs[5]).tolist(), "dmrs_subcarrier_pos": np.asarray(inputs[6]).tolist(),
     "dmrs_ports": PORTS[:args.num_tx],
     "n_cell_id": int(params.n_cell_id), "slot_number": int(params.slot_number),
-    "ebno_db": [float(e) for e in args.ebno.split(",")], "slots": args.slots, "neural_receiver": None, "carrier_frequency": float(params.carrier_frequency),
+    "ebno_db": [float(e) for e in args.ebno.split(",")], "slots": args.slots, "neural_receiver": args.nrx_weights or None, "carrier_frequency": float(params.carrier_frequency),
 }
 print(json.dumps(meta), flush=True)
 
-slots, hhats, bits, ebnos, corr_mean, corr_max = [], [], [], [], [], []
+slots, hhats, bits, oks, ebnos, corr_mean, corr_max = [], [], [], [], [], [], []
 for ebno in meta["ebno_db"]:
     done = 0
     while done < args.slots:
         n = min(args.batch, args.slots - done)
-        nrx_inputs, _, b, _ = generator(n, ebno)
+        nrx_inputs, c, b, _ = generator(n, ebno)
+        if receiver is not None:
+            llr, _ = receiver(nrx_inputs)
+            _, _, u_hat = evaluator(llr, c)
+            oks.append((np.asarray(b).astype(np.uint8) == np.asarray(u_hat).astype(np.uint8)).all(axis=-1)[:, :args.num_tx])
         slots.append((nrx_inputs[0] + 1j * nrx_inputs[1]).astype(np.complex64))
         hhats.append((np.asarray(nrx_inputs[2]) + 1j * np.asarray(nrx_inputs[3])).astype(np.complex64)[:, :, :args.num_tx])
         bits.append(np.packbits(np.asarray(b).astype(np.uint8), axis=-1))
@@ -133,6 +152,6 @@ for ebno in meta["ebno_db"]:
 payload = np.concatenate(bits)
 args.output.parent.mkdir(parents=True, exist_ok=True)
 np.savez(args.output, rx=np.concatenate(slots), hhat=np.concatenate(hhats), payload=payload,
-         nrx_ok=np.zeros(payload.shape[:2], dtype=bool), ebno=np.asarray(ebnos, dtype=np.float32),
+         nrx_ok=(np.concatenate(oks) if oks else np.zeros(payload.shape[:2], dtype=bool)), ebno=np.asarray(ebnos, dtype=np.float32),
          meta=json.dumps(meta), nrx_seconds=0.0, corr_mean=np.concatenate(corr_mean), corr_max=np.concatenate(corr_max))
 print("saved", args.output, flush=True)

@@ -1,0 +1,5 @@
+nv_mu4: 320 slots, 1280 TBs, conventional fails 573
+  nrx_large_mu4_273prb_4ue.trt             it 8  rescued  266 of 573 (46.4%)  NRx decodes 970 of 1280  path alone median 10.03 p99 10.08 ms
+    TF NRx decodes 970, TensorRT 970, both 965, TF only 5, TensorRT only 5; TF rescues 46.4% of the conventional failures
+04:06:42.445896 cuphy.hpp:122    CON[1269553] [CUPHY.MEMFOOT] cuphyMemoryFootprint - GPU allocation: 983.542 MiB for cuPHY PUSCH channel object (0x560efadeb2d0).
+04:06:42.447354 pusch_rx.cpp:1227 CON[1269553] [CUPHY.PUSCH_RX] PuschRx: Running with eqCoeffAlgo 1

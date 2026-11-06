@@ -1,0 +1,44 @@
+it8 mean_ms 4.5531 p99_ms 4.56152
+it7 mean_ms 4.0387 p99_ms 4.04541
+it6 mean_ms 3.51345 p99_ms 3.52002
+it5 mean_ms 2.99215 p99_ms 2.99951
+it4 mean_ms 2.48731 p99_ms 2.49365
+nv_mu2: 1024 slots, 2048 TBs, conventional fails 264
+  nrx_large_273prb_2ue.trt                 it 8  rescued  144 of 264 (54.5%)  NRx decodes 1928 of 2048  path alone median 5.33 p99 5.37 ms
+  nrx_large_273prb_2ue_it7.trt             it 7  rescued  140 of 264 (53.0%)  NRx decodes 1924 of 2048  path alone median 4.84 p99 4.88 ms
+  nrx_large_273prb_2ue_it6.trt             it 6  rescued  137 of 264 (51.9%)  NRx decodes 1921 of 2048  path alone median 4.35 p99 4.39 ms
+  nrx_large_273prb_2ue_it5.trt             it 5  rescued  128 of 264 (48.5%)  NRx decodes 1911 of 2048  path alone median 3.86 p99 3.90 ms
+  nrx_large_273prb_2ue_it4.trt             it 4  rescued  109 of 264 (41.3%)  NRx decodes 1892 of 2048  path alone median 3.37 p99 3.41 ms
+##### path it7 20:03:18
+##### load it7 bound 6.3 arrival_pred 5.2 seed 1 20:03:38
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":19040,"ul_indication_on_time":0.9995798319327731,"late_tbs":8,"decoded_on_time":0.8632352941176471,"rescue_deadline_ms":11.0
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9993172268907563,"late_tbs":26,"decoded_on_time":0.8673319327731093,"rescue_deadline_ms":11.
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":57120,"ul_indication_on_time":0.9994397759103641,"late_tbs":32,"decoded_on_time":0.8696778711484594,"rescue_deadline_ms":11
+{"cells":16,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.9993960084033613,"late_tbs":46,"decoded_on_time":0.8687631302521008,"rescue_deadline_ms":11
+{"cells":20,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":95200,"ul_indication_on_time":0.9996638655462184,"late_tbs":32,"decoded_on_time":0.8702521008403361,"rescue_deadline_ms":11
+{"cells":24,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.9991421568627451,"late_tbs":98,"decoded_on_time":0.8690126050420168,"rescue_deadline_ms":1
+##### path it6 20:07:16
+##### load it6 bound 5.7 arrival_pred 4.7 seed 1 20:07:35
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":19040,"ul_indication_on_time":0.9997899159663866,"late_tbs":4,"decoded_on_time":0.8631302521008404,"rescue_deadline_ms":11.0
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9995798319327731,"late_tbs":16,"decoded_on_time":0.8678046218487395,"rescue_deadline_ms":11.
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":57120,"ul_indication_on_time":0.9994047619047619,"late_tbs":34,"decoded_on_time":0.8697128851540616,"rescue_deadline_ms":11
+{"cells":16,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.9995798319327731,"late_tbs":32,"decoded_on_time":0.8689469537815127,"rescue_deadline_ms":11
+{"cells":20,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":95200,"ul_indication_on_time":0.9991386554621848,"late_tbs":82,"decoded_on_time":0.8698844537815126,"rescue_deadline_ms":11
+{"cells":24,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.9990546218487395,"late_tbs":108,"decoded_on_time":0.8689425770308123,"rescue_deadline_ms":
+##### path it5 20:11:13
+##### load it5 bound 5.2 arrival_pred 4.2 seed 1 20:11:32
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":19040,"ul_indication_on_time":0.9995798319327731,"late_tbs":8,"decoded_on_time":0.8630252100840337,"rescue_deadline_ms":11.0
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9990021008403361,"late_tbs":38,"decoded_on_time":0.8672531512605042,"rescue_deadline_ms":11.
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":57120,"ul_indication_on_time":0.9998249299719888,"late_tbs":10,"decoded_on_time":0.8700805322128852,"rescue_deadline_ms":11
+{"cells":16,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.9993960084033613,"late_tbs":46,"decoded_on_time":0.86875,"rescue_deadline_ms":11.0,"decoded
+{"cells":20,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":95200,"ul_indication_on_time":0.9992436974789916,"late_tbs":72,"decoded_on_time":0.8699369747899159,"rescue_deadline_ms":11
+{"cells":24,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.999124649859944,"late_tbs":100,"decoded_on_time":0.8691176470588236,"rescue_deadline_ms":1
+##### path it4 20:15:10
+##### load it4 bound 4.7 arrival_pred 3.7 seed 1 20:15:29
+{"cells":4,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":19040,"ul_indication_on_time":0.9995798319327731,"late_tbs":8,"decoded_on_time":0.8631827731092437,"rescue_deadline_ms":11.0
+{"cells":8,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":38080,"ul_indication_on_time":0.9992121848739496,"late_tbs":30,"decoded_on_time":0.867436974789916,"rescue_deadline_ms":11.0
+{"cells":12,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":57120,"ul_indication_on_time":0.9992296918767507,"late_tbs":44,"decoded_on_time":0.8695728291316527,"rescue_deadline_ms":11
+{"cells":16,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":76160,"ul_indication_on_time":0.999422268907563,"late_tbs":44,"decoded_on_time":0.8687368697478992,"rescue_deadline_ms":11.
+{"cells":20,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":95200,"ul_indication_on_time":0.9992647058823529,"late_tbs":70,"decoded_on_time":0.8699369747899159,"rescue_deadline_ms":11
+{"cells":24,"nrx_policy":"rescue","ai_policy":"none","deadline_ms":4.0,"tbs":114240,"ul_indication_on_time":0.9991596638655462,"late_tbs":96,"decoded_on_time":0.8690126050420168,"rescue_deadline_ms":1
+##### done 20:19:05

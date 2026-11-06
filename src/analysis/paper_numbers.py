@@ -697,6 +697,30 @@ def users():
     return v
 
 
+def iters_load():
+    """N38 (src/analysis/n38_summary.py -> results/n38/summary.json): the published large NRx for two users with 8, 7, 6,
+    5 and 4 iterations on the server of Figure 14 (four GPUs, 4-24 cells, the rejection at the L1 result with the path of
+    each count), failed TBs recovered on time, mean over seeds 1-3 for 8, 6 and 5 iterations (seed 1 for 7 and 4)."""
+    v, checks = {}, {}
+    t = json.load(open("results/n38/summary.json"))
+    rec = lambda it, c: t[str(it)]["load"][str(c)]["recovered_pct"]
+    full = [it for it in ("8", "6", "5") if all(t[it]["load"][str(c)]["n_seeds"] == 3 for c in (4, 8, 12, 16, 20, 24))]
+    checks["iters_load_three_seeds"] = bool(full == ["8", "6", "5"])
+    best = {c: max(full, key=lambda it: rec(it, c)) for c in (4, 8, 12, 16, 20, 24)}
+    checks["iters_load_eight_best_at_four_cells"] = bool(best[4] == "8")
+    gain = [rec(5, c) / rec(8, c) for c in (12, 16, 20, 24)]
+    v["EvalItersTwoGainLow"], v["EvalItersTwoGainHigh"] = (min(gain), 2), (max(gain), 2)
+    checks["iters_load_five_beats_eight_from_12_cells"] = bool(min(gain) > 1.0)
+    v["EvalItersTwoSixEightGain"] = (rec(6, 8) / rec(8, 8), 2)
+    v["EvalItersTwoFourCellsEight"], v["EvalItersTwoFourCellsFive"] = (rec(8, 4), 1), (rec(5, 4), 1)
+    v["EvalItersTwoFivePathMs"] = (math.ceil(t["5"]["path_p99_ms"] * 10 - 1e-9) / 10, 1)
+    v["EvalItersTwoFiveDecoded"], v["EvalItersTwoEightDecoded"] = (t["5"]["decoded_pct"], 1), (t["8"]["decoded_pct"], 1)
+    l1 = [t[it]["load"][str(c)]["l1_on_time_pct"] for it in full for c in (4, 8, 12, 16, 20, 24)]
+    v["EvalItersTwoLOneMin"] = (min(l1), 2)
+    checks["iters_load_l1_at_least_99p8_pct"] = bool(min(l1) >= 99.8)
+    return v, checks
+
+
 def tdd_realtime():
     """TDD pattern DDSUU in the real-time runs (N31, N34, N37; src/analysis/n37_summary.py -> results/n37/summary.json):
     four GPUs, the uplink slots of the pattern released at their 0.5 ms slots (src/runtime/pattern).  L1 only; Reverb at
@@ -783,6 +807,19 @@ def users_realtime():
     checks["users_iterations_that_fit_are_the_fewest"] = bool(fit4 == list(range(4, max(fit4) + 1)))
     checks["users_three_eight_iterations_fit"] = bool(n36["u3_it8"]["path_p99_ms"] <= avail)
     v["EvalItersFourSevenRescue"], v["EvalItersFourSixRescue"] = (n36["u4_it7"]["rescued_pct"], 1), (n36["u4_it6"]["rescued_pct"], 1)
+    # N39: the TensorRT engine against the NRx of the NVlabs TF code on the same four-user slots, at the Eb/No points of
+    # the real-time runs (lo) and of Figure 12(d) (hi); results/n39/rescue_<lo|hi>.json
+    r36 = json.load(open("results/n36/rescue_u4.json"))
+    v["EvalItersEbnoLow"], v["EvalItersEbnoHigh"] = (min(r36["esno_db"]), 0), (max(r36["esno_db"]), 0)
+    tfc = {t: json.load(open(f"results/n39/rescue_{t}.json")) for t in ("lo", "hi")}
+    diff = [100.0 * (e["tf_only"] + e["trt_only"]) / d["tbs"] for d in tfc.values() for e in d["engines"].values()]
+    v["EvalTfDiffPct"] = (max(diff), 1)
+    hi = list(tfc["hi"]["engines"].values())[0]
+    v["EvalTfFigEbnoLow"], v["EvalTfFigEbnoHigh"] = (min(tfc["hi"]["esno_db"]), 0), (max(tfc["hi"]["esno_db"]), 0)
+    v["EvalTfFigRescue"] = (hi["rescued_pct_of_failed"], 1)
+    checks["users_tensorrt_engine_decodes_the_tbs_of_the_tf_nrx"] = bool(max(diff) < 1.0)
+    checks["users_figure_12d_points_raise_the_decoded_share"] = bool(
+        hi["rescued_pct_of_failed"] > list(tfc["lo"]["engines"].values())[0]["rescued_pct_of_failed"] + 10)
     s7, s8 = n36["u3_it7"], n36["u3_it8"]
     v["EvalItersThreeSevenRescue"], v["EvalItersThreeEightRescue"] = (s7["rescued_pct"], 1), (s8["rescued_pct"], 1)
     v["EvalItersThreeSevenSavedMs"] = (s8["path_alone_p99_ms"] - s7["path_alone_p99_ms"], 1)
@@ -980,11 +1017,13 @@ def main():
     kbt, kbt_checks = kbest_time()
     urt, urt_checks = users_realtime()
     tdd, tdd_checks = tdd_realtime()
+    itl, itl_checks = iters_load()
+    checks.update(itl_checks)
     checks.update(tdd_checks)
     checks.update(urt_checks)
     checks.update(kbt_checks)
     values = {**motivation(lat), **evaluation(lat), **evaluation_more(), **validation(), **disc, **receivers(disc),
-        **users(), **sens, **kbt, **urt, **tdd,
+        **users(), **sens, **kbt, **urt, **tdd, **itl,
         "RetxCutFullWait": (conv_retx / ours_retx, 1),
         "RetxCutNoDelay": (lat["harq_only"]["retx_per_100"] / lat["select_cb5"]["retx_per_100"], 1),
         "LostCutFullWait": (allstats["ai_and_ran"]["residual_after_all_pct"] / allstats["ours"]["residual_after_all_pct"], 1),

@@ -1,0 +1,28 @@
+nv_mu3 ports [0, 2, 1] input ring gc on: calls over 2.5 ms 17 of 2000
+  config  p50  0.087  p99  0.104  max   0.399  mean in slow calls  0.110
+  setup1  p50  0.408  p99  1.542  max   5.378  mean in slow calls  2.637
+  setup2  p50  0.112  p99  0.143  max   0.719  mean in slow calls  0.219
+  launch  p50  0.409  p99  0.530  max   2.203  mean in slow calls  0.720
+  gpu     p50  0.403  p99  0.518  max   2.186  mean in slow calls  0.711
+  total   p50  1.022  p99  2.392  max   5.988  mean in slow calls  3.692
+nv_mu3 ports [0, 1, 2] input ring gc on: calls over 2.5 ms 13 of 2000
+  config  p50  0.090  p99  0.108  max   2.151  mean in slow calls  0.383
+  setup1  p50  0.411  p99  1.463  max   7.121  mean in slow calls  3.078
+  setup2  p50  0.113  p99  0.134  max   0.493  mean in slow calls  0.191
+  launch  p50  0.404  p99  0.420  max   1.636  mean in slow calls  0.513
+  gpu     p50  0.397  p99  0.411  max   1.629  mean in slow calls  0.500
+  total   p50  1.024  p99  2.182  max   7.756  mean in slow calls  4.171
+nv_mu3 ports [0, 2, 3] input ring gc on: calls over 2.5 ms 16 of 2000
+  config  p50  0.090  p99  0.112  max   0.438  mean in slow calls  0.096
+  setup1  p50  0.409  p99  1.457  max   5.433  mean in slow calls  3.042
+  setup2  p50  0.113  p99  0.132  max   0.396  mean in slow calls  0.165
+  launch  p50  0.408  p99  0.419  max   1.499  mean in slow calls  0.429
+  gpu     p50  0.401  p99  0.411  max   1.489  mean in slow calls  0.420
+  total   p50  1.026  p99  2.116  max   6.054  mean in slow calls  3.738
+nv_mu4 ports [0, 2, 1, 3] input ring gc on: calls over 2.5 ms 2 of 2000
+  config  p50  0.092  p99  0.111  max   0.389  mean in slow calls  0.093
+  setup1  p50  0.286  p99  0.576  max   2.229  mean in slow calls  2.221
+  setup2  p50  0.110  p99  0.140  max   0.499  mean in slow calls  0.112
+  launch  p50  0.417  p99  0.554  max   1.752  mean in slow calls  0.527
+  gpu     p50  0.410  p99  0.546  max   1.735  mean in slow calls  0.519
+  total   p50  0.911  p99  1.460  max   3.068  mean in slow calls  2.959

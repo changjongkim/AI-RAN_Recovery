@@ -79,6 +79,12 @@ if [ -n "${USERS:-}" ]; then
   export SLOT_USERS=$USERS REC_LS_FACTOR=$dataset/${prof}_lsfactor.npy
   [ -s $REC_LS_FACTOR ] || { echo "no $REC_LS_FACTOR (src/runtime/users/ls_factor.py)"; exit 1; }
 fi
+#        NRX_ITERS without USERS (N38): the published large NRx for two users with that many iterations
+#        (src/engines/n38, src/export_nrx.py --iterations), adds i<N>
+if [ -z "${USERS:-}" ] && [ -n "${NRX_ITERS:-}" ]; then
+  engine=$REC/src/engines/n38/nrx_large_273prb_2ue_it$NRX_ITERS.trt; tagpol=${tagpol}i$NRX_ITERS
+  [ -s $engine ] || { echo "no engine $engine (exp/n38_two_user_iters.sh)"; exit 1; }
+fi
 [ -s $dataset/${prof}_meta.json ] || { echo "no dataset $dataset"; exit 1; }
 matrix=""; for c in $cells; do matrix="$matrix c$c:$nrx:none"; done
 cd /pscratch/sd/s/sgkim/kcj/airan_cloudlab || exit 1

@@ -1,0 +1,5 @@
+it8 mean_ms 4.5531 p99_ms 4.56152
+it7 mean_ms 4.0387 p99_ms 4.04541
+it6 mean_ms 3.51345 p99_ms 3.52002
+it5 mean_ms 2.99215 p99_ms 2.99951
+it4 mean_ms 2.48731 p99_ms 2.49365

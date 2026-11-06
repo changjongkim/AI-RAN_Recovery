@@ -1,0 +1,37 @@
+nv_mu3 input ring gc on: calls over 2.5 ms 200 of 2000
+  setup1  p50  0.497  p99  3.122  max  15.930  mean in slow calls  2.998
+  setup2  p50  0.112  p99  0.125  max   0.327  mean in slow calls  0.115
+  launch  p50  0.411  p99  0.419  max   0.463  mean in slow calls  0.412
+  gpu     p50  0.404  p99  0.410  max   0.421  mean in slow calls  0.404
+  total   p50  1.026  p99  3.654  max  16.462  mean in slow calls  3.531
+nv_mu3 input fortran gc on: calls over 2.5 ms 166 of 2000
+  setup1  p50  0.499  p99  3.105  max  11.485  mean in slow calls  3.112
+  setup2  p50  0.113  p99  0.129  max   0.252  mean in slow calls  0.115
+  launch  p50  0.411  p99  0.418  max   2.284  mean in slow calls  0.422
+  gpu     p50  0.404  p99  0.410  max   2.265  mean in slow calls  0.414
+  total   p50  1.030  p99  3.642  max  12.011  mean in slow calls  3.656
+nv_mu3 input c gc on: calls over 2.5 ms 183 of 2000
+  setup1  p50  0.500  p99  5.364  max  11.942  mean in slow calls  3.469
+  setup2  p50  0.113  p99  0.125  max   0.324  mean in slow calls  0.117
+  launch  p50  0.412  p99  0.419  max   0.471  mean in slow calls  0.413
+  gpu     p50  0.405  p99  0.411  max   0.431  mean in slow calls  0.406
+  total   p50  1.031  p99  5.924  max  12.474  mean in slow calls  4.005
+nv_mu3 input ring gc off: calls over 2.5 ms 162 of 2000
+  setup1  p50  0.501  p99  3.073  max  10.949  mean in slow calls  2.985
+  setup2  p50  0.112  p99  0.121  max   0.201  mean in slow calls  0.115
+  launch  p50  0.413  p99  0.419  max   0.805  mean in slow calls  0.414
+  gpu     p50  0.406  p99  0.411  max   0.771  mean in slow calls  0.406
+  total   p50  1.033  p99  3.606  max  11.482  mean in slow calls  3.519
+nv_mu2 input ring gc on: calls over 2.5 ms 0 of 2000
+  setup1  p50  0.360  p99  0.384  max   0.575  mean in slow calls  0.000
+  setup2  p50  0.104  p99  0.114  max   0.175  mean in slow calls  0.000
+  launch  p50  0.401  p99  0.408  max   0.419  mean in slow calls  0.000
+  gpu     p50  0.394  p99  0.401  max   0.413  mean in slow calls  0.000
+  total   p50  0.872  p99  0.905  max   1.163  mean in slow calls  0.000
+nv_mu4 input ring gc on: calls over 2.5 ms 1 of 2000
+  setup1  p50  0.377  p99  0.406  max   1.955  mean in slow calls  1.955
+  setup2  p50  0.110  p99  0.123  max   0.476  mean in slow calls  0.321
+  launch  p50  0.418  p99  0.426  max   0.473  mean in slow calls  0.473
+  gpu     p50  0.411  p99  0.418  max   0.455  mean in slow calls  0.433
+  total   p50  0.912  p99  0.950  max   2.755  mean in slow calls  2.755
+##### N41 done 20:20:11
