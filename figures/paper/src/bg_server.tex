@@ -1,8 +1,10 @@
 % Figure (Section 2.4): what a base station has when the CRC of a TB fails, on dedicated hardware and on an AI-RAN
-% server.  Purpose-built baseband hardware runs the L1 within a fixed compute budget (Ericsson Technology Review 2026)
-% and keeps only the combined LLRs of a failed TB for HARQ (DPDK bbdev, Lee et al. TCOM'15).  On an AI-RAN server the
-% fronthaul data is copied directly to GPU memory (NVIDIA cuPHY Components), and the GPU has time beyond the L1 for AI
-% inference (the RAN peaks at 40% of one GPU in an NVIDIA proof of concept).  Both request a retransmission for the
+% server.  Purpose-built baseband hardware runs the L1 on accelerators for its pipelined functions, without the overheads
+% of data movement and kernel invocation of a GPU (Ericsson Technology Review 2026, p. 4), so its L1 is drawn shorter and
+% it also has idle time; it keeps only the combined LLRs of a failed TB for HARQ (DPDK bbdev, Lee et al. TCOM'15).  On
+% an AI-RAN server the fronthaul data is copied directly to GPU memory (NVIDIA cuPHY Components), and the GPU runs AI
+% inference in the time the L1 leaves (the RAN peaks at 40% of one GPU in an NVIDIA proof of concept).  The lengths of
+% the bars are illustrative: the difference shown is what the idle time can run, not which L1 ends first.  Both request a retransmission for the
 % failed TB: the figure shows the state before Reverb (no component of Reverb appears before the design section).
 \documentclass[border=1pt]{standalone}
 \input{reverb_style}
@@ -31,13 +33,14 @@
     \draw[dred, line width=1.1pt, fill=ulc] (11.33, \y-\rh/2-0.13) rectangle (11.6, \y-\rh/2+0.13);
     \node[txt, anchor=west] at (11.65, \y-\rh/2) {Retransmission};
   }
-  % dedicated hardware: the samples are gone, only LLRs remain; the L1 fills a fixed budget
+  % dedicated hardware: the samples are gone, only LLRs remain; the purpose-built L1 ends early and the rest is idle
   \draw[dred, line width=1.2pt] (2.12, -0.47) -- (3.72, -1.0) (2.12, -1.0) -- (3.72, -0.47);
   \node[txt, anchor=west] at (3.85, -0.72) {LLRs only};
-  \node[cl, fill=l1c, minimum width=3.3cm, minimum height=0.36cm, anchor=west] at (5.8, -0.72) {L1, fixed compute budget};
-  % AI-RAN server: the samples stay in GPU memory; the L1 leaves GPU time to AI inference
+  \node[cl, fill=l1c, minimum width=1.1cm, minimum height=0.36cm, anchor=west] at (5.8, -0.72) {L1};
+  \node[cl, draw=black!45, dashed, fill=white, minimum width=2.2cm, minimum height=0.36cm, anchor=west] at (6.9, -0.72) {Idle};
+  % AI-RAN server: the samples stay in GPU memory; the GPU L1 (with its overheads) leaves time to AI inference
   \node[txt, anchor=west] at (3.85, -1.44) {In GPU\\[-1pt]memory};
-  \node[cl, fill=l1c, minimum width=1.3cm, minimum height=0.36cm, anchor=west] at (5.8, -1.44) {L1};
-  \node[cl, fill=aic, minimum width=2.0cm, minimum height=0.36cm, anchor=west] at (7.1, -1.44) {AI inference};
+  \node[cl, fill=l1c, minimum width=1.5cm, minimum height=0.36cm, anchor=west] at (5.8, -1.44) {L1};
+  \node[cl, fill=aic, minimum width=1.8cm, minimum height=0.36cm, anchor=west] at (7.3, -1.44) {AI inference};
 \end{tikzpicture}
 \end{document}
