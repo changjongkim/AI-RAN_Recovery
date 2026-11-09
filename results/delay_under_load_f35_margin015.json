@@ -6,30 +6,30 @@
     "retx_cut": 1.3269409217445098
    },
    "at_arrival_cut": {
-    "min_diff_pp": -3.6118205034658857,
-    "retx_cut": 1.1619718309859155,
-    "wait_share": 0.20527317615003265
+    "min_diff_pp": -2.626778547975192,
+    "retx_cut": 1.1016949152542372,
+    "wait_share": 0.12725365888476287
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -9.3031740240788,
-    "retx_cut": 1.1470588235294117,
-    "wait_share": 0.18394736750247406
+    "min_diff_pp": -7.3330901130974055,
+    "retx_cut": 1.056390051711401,
+    "wait_share": 0.0747262353678802
    },
    "at_arrival_measured": {
-    "min_diff_pp": -14.775629332360452,
+    "min_diff_pp": -17.438890915724187,
     "retx_cut": 1.3269409217445098
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -19.518423932871215,
+    "min_diff_pp": -22.69244801167457,
     "retx_cut": 1.3265306122448979,
-    "wait_share": 0.3745828019332923
+    "wait_share": 0.3744234180488416
    },
    "at_latest_start": {
     "min_diff_pp": -42.90404961692813,
     "retx_cut": 1.3269409217445098
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -54.797519153593576,
+    "min_diff_pp": -57.46078073695731,
     "retx_cut": 1.3269409217445098
    },
    "end_p50_ms": 9.410714500000001,
@@ -42,30 +42,30 @@
     "retx_cut": 1.3095238095238095
    },
    "at_arrival_cut": {
-    "min_diff_pp": -0.36483035388543783,
-    "retx_cut": 1.274888558692422,
-    "wait_share": 0.7457947971869762
+    "min_diff_pp": -0.5107624954396215,
+    "retx_cut": 1.2384526558891455,
+    "wait_share": 0.6411401426633025
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.8755928493250593,
-    "retx_cut": 1.2729970326409497,
-    "wait_share": 0.7406886728918544
+    "min_diff_pp": -0.7661437431594322,
+    "retx_cut": 1.2257142857142858,
+    "wait_share": 0.6089984418544208
    },
    "at_arrival_measured": {
-    "min_diff_pp": -0.9850419554906935,
+    "min_diff_pp": -2.699744618752277,
     "retx_cut": 1.3095238095238095
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -1.5687705217074068,
-    "retx_cut": 1.3047445255474452,
-    "wait_share": 0.8188879469409004
+    "min_diff_pp": -2.809193724917911,
+    "retx_cut": 1.3071297989031079,
+    "wait_share": 0.8240663702734282
    },
    "at_latest_start": {
     "min_diff_pp": -2.444363371032466,
     "retx_cut": 1.3095238095238095
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -2.9551258664720876,
+    "min_diff_pp": -4.669828529733671,
     "retx_cut": 1.3095238095238095
    },
    "end_p50_ms": 8.117241,
@@ -80,30 +80,30 @@
     "retx_cut": 1.2023542600896862
    },
    "at_arrival_cut": {
-    "min_diff_pp": -2.3713973002553814,
-    "retx_cut": 1.0885562040091348,
-    "wait_share": 0.11281149810720999
+    "min_diff_pp": -1.8241517694272176,
+    "retx_cut": 1.0476190476190477,
+    "wait_share": 0.0628710123772354
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -7.479022254651582,
-    "retx_cut": 1.0711610486891385,
-    "wait_share": 0.09271068849189637
+    "min_diff_pp": -7.369573148485955,
+    "retx_cut": 1.057953144266338,
+    "wait_share": 0.07709756769153576
    },
    "at_arrival_measured": {
-    "min_diff_pp": -11.41919007661437,
+    "min_diff_pp": -12.987960598321777,
     "retx_cut": 1.2023542600896862
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -17.913170375775266,
+    "min_diff_pp": -19.554906968259758,
     "retx_cut": 1.2023542600896862,
-    "wait_share": 0.26197455365919275
+    "wait_share": 0.26221716710891396
    },
    "at_latest_start": {
     "min_diff_pp": -50.01824151769427,
     "retx_cut": 1.2023542600896862
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -59.10251732944181,
+    "min_diff_pp": -60.671287851149216,
     "retx_cut": 1.2023542600896862
    },
    "end_p50_ms": 9.532486,
@@ -116,30 +116,30 @@
     "retx_cut": 1.2540192926045015
    },
    "at_arrival_cut": {
-    "min_diff_pp": -0.5472455308281639,
-    "retx_cut": 1.1847555923777962,
-    "wait_share": 0.5024810301980464
+    "min_diff_pp": -0.4742794600510791,
+    "retx_cut": 1.1388372710379613,
+    "wait_share": 0.3773044193065471
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -1.7876687340386752,
-    "retx_cut": 1.1750205423171733,
-    "wait_share": 0.4780944714779569
+    "min_diff_pp": -1.5687705217074068,
+    "retx_cut": 1.1262798634812288,
+    "wait_share": 0.35045665625714895
    },
    "at_arrival_measured": {
-    "min_diff_pp": -2.699744618752291,
+    "min_diff_pp": -4.013133892739873,
     "retx_cut": 1.2540192926045015
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -3.0280919372491795,
+    "min_diff_pp": -5.508938343670195,
     "retx_cut": 1.2547528517110267,
-    "wait_share": 0.6900086042761895
+    "wait_share": 0.6900649690100106
    },
    "at_latest_start": {
     "min_diff_pp": -4.377964246625318,
     "retx_cut": 1.2540192926045015
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -6.749361546880706,
+    "min_diff_pp": -8.062750820868295,
     "retx_cut": 1.2540192926045015
    },
    "end_p50_ms": 8.8715405,
@@ -154,30 +154,30 @@
     "retx_cut": 1.1635475996745321
    },
    "at_arrival_cut": {
-    "min_diff_pp": -2.043049981758479,
-    "retx_cut": 1.069558713537771,
-    "wait_share": 0.09024919848576801
+    "min_diff_pp": -1.787668734038668,
+    "retx_cut": 1.039496001938454,
+    "wait_share": 0.05029680990178833
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -7.515505290040132,
-    "retx_cut": 1.0558700467634752,
-    "wait_share": 0.0741685507935171
+    "min_diff_pp": -6.931776723823418,
+    "retx_cut": 1.0471076397363925,
+    "wait_share": 0.06167805415322863
    },
    "at_arrival_measured": {
-    "min_diff_pp": -9.157241882524623,
+    "min_diff_pp": -10.507114191900762,
     "retx_cut": 1.1635475996745321
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -14.958044509303171,
-    "retx_cut": 1.1635475996745321,
-    "wait_share": 0.20957964292735423
+    "min_diff_pp": -16.3808828894564,
+    "retx_cut": 1.1638632664134563,
+    "wait_share": 0.20977373368713123
    },
    "at_latest_start": {
     "min_diff_pp": -52.64502006566946,
     "retx_cut": 1.1635475996745321
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -59.94162714337833,
+    "min_diff_pp": -61.291499452754465,
     "retx_cut": 1.1635475996745321
    },
    "end_p50_ms": 9.532486,
@@ -190,30 +190,30 @@
     "retx_cut": 1.2020173718128326
    },
    "at_arrival_cut": {
-    "min_diff_pp": -0.4742794600510791,
-    "retx_cut": 1.1470588235294117,
-    "wait_share": 0.4019543574828066
+    "min_diff_pp": -0.21889821233126838,
+    "retx_cut": 1.1076684740511231,
+    "wait_share": 0.30182065853911366
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -1.678219627873034,
-    "retx_cut": 1.1400478341748606,
-    "wait_share": 0.38244658912449303
+    "min_diff_pp": -1.4593214155417726,
+    "retx_cut": 1.0988729508196722,
+    "wait_share": 0.28034407594629795
    },
    "at_arrival_measured": {
-    "min_diff_pp": -2.334914264866839,
+    "min_diff_pp": -3.1375410434148137,
     "retx_cut": 1.2020173718128326
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -2.6632615833637345,
+    "min_diff_pp": -4.450930317402403,
     "retx_cut": 1.2030286034772855,
-    "wait_share": 0.5519650464817135
+    "wait_share": 0.5520101348512363
    },
    "at_latest_start": {
     "min_diff_pp": -6.0197008391098095,
     "retx_cut": 1.2020173718128326
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -8.062750820868303,
+    "min_diff_pp": -8.86537759941627,
     "retx_cut": 1.2020173718128326
    },
    "end_p50_ms": 8.8715405,
@@ -228,30 +228,30 @@
     "retx_cut": 1.1343204653622423
    },
    "at_arrival_cut": {
-    "min_diff_pp": -1.8241517694272176,
-    "retx_cut": 1.056390051711401,
-    "wait_share": 0.07520766540480665
+    "min_diff_pp": -1.313389273987596,
+    "retx_cut": 1.0347322720694645,
+    "wait_share": 0.04191400825149026
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -6.895293688434876,
-    "retx_cut": 1.0471076397363925,
-    "wait_share": 0.06180712566126424
+    "min_diff_pp": -6.639912440715065,
+    "retx_cut": 1.0402521823472357,
+    "wait_share": 0.051398378461023846
    },
    "at_arrival_measured": {
-    "min_diff_pp": -7.406056183874497,
+    "min_diff_pp": -8.391098139365191,
     "retx_cut": 1.1343204653622423
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -13.27982488143013,
+    "min_diff_pp": -14.520248084640642,
     "retx_cut": 1.1343204653622423,
-    "wait_share": 0.17464970243946182
+    "wait_share": 0.17481144473927598
    },
    "at_latest_start": {
     "min_diff_pp": -54.761036118205034,
     "retx_cut": 1.1343204653622423
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -60.78073695731484,
+    "min_diff_pp": -61.765778912805544,
     "retx_cut": 1.1343204653622423
    },
    "end_p50_ms": 9.532486,
@@ -265,29 +265,29 @@
    },
    "at_arrival_cut": {
     "min_diff_pp": -0.32834731849689547,
-    "retx_cut": 1.1068111455108358,
-    "wait_share": 0.29922928841907825
+    "retx_cut": 1.0765370138017565,
+    "wait_share": 0.20705801986870176
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.8755928493250593,
-    "retx_cut": 1.0877281947261663,
-    "wait_share": 0.2513889215636828
+    "min_diff_pp": -0.6202116016052486,
+    "retx_cut": 1.0806045340050379,
+    "wait_share": 0.21920530443822575
    },
    "at_arrival_measured": {
-    "min_diff_pp": -2.6632615833637345,
+    "min_diff_pp": -3.1375410434148137,
     "retx_cut": 1.170532060027285
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -2.99160890186063,
-    "retx_cut": 1.169255928045789,
-    "wait_share": 0.4598816294818369
+    "min_diff_pp": -3.174024078803356,
+    "retx_cut": 1.170532060027285,
+    "wait_share": 0.4618661904718023
    },
    "at_latest_start": {
     "min_diff_pp": -6.712878511492157,
     "retx_cut": 1.170532060027285
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -9.084275811747546,
+    "min_diff_pp": -9.55855527179861,
     "retx_cut": 1.170532060027285
    },
    "end_p50_ms": 8.99274,
@@ -302,30 +302,30 @@
     "retx_cut": 2.0457796852646637
    },
    "at_arrival_cut": {
-    "min_diff_pp": -7.770886537759942,
-    "retx_cut": 1.8865435356200528,
-    "wait_share": 0.7963652071095771
+    "min_diff_pp": -7.369573148485955,
+    "retx_cut": 1.7010309278350515,
+    "wait_share": 0.6846141920326622
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -9.33965705946735,
-    "retx_cut": 1.8799298860648554,
-    "wait_share": 0.7909128497759654
+    "min_diff_pp": -9.3031740240788,
+    "retx_cut": 1.6462010744435918,
+    "wait_share": 0.6502930458969349
    },
    "at_arrival_measured": {
-    "min_diff_pp": -11.601605253557096,
+    "min_diff_pp": -19.445457862094123,
     "retx_cut": 2.0457796852646637
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -14.118934695366654,
-    "retx_cut": 2.0207253886010363,
-    "wait_share": 0.8744146136777512
+    "min_diff_pp": -20.904779277635896,
+    "retx_cut": 2.03125,
+    "wait_share": 0.8799441724588856
    },
    "at_latest_start": {
     "min_diff_pp": -14.556731120029184,
     "retx_cut": 2.0457796852646637
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -18.278000729660704,
+    "min_diff_pp": -26.121853338197738,
     "retx_cut": 2.0457796852646637
    },
    "end_p50_ms": 8.117241,
@@ -339,22 +339,22 @@
    },
    "at_arrival_cut": {
     "min_diff_pp": -0.4742794600510791,
-    "retx_cut": 1.368421052631579,
-    "wait_share": 0.9701099576373284
+    "retx_cut": 1.3649379573655742,
+    "wait_share": 0.9626228907095873
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.5837285662167062,
-    "retx_cut": 1.3662420382165605,
-    "wait_share": 0.9645169413827933
+    "min_diff_pp": -0.6931776723823475,
+    "retx_cut": 1.3645038167938932,
+    "wait_share": 0.9597403134457722
    },
    "at_arrival_measured": {
     "min_diff_pp": -0.4742794600510791,
     "retx_cut": 1.368421052631579
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -0.5107624954396215,
+    "min_diff_pp": -0.6202116016052486,
     "retx_cut": 1.368421052631579,
-    "wait_share": 0.9702429654411344
+    "wait_share": 0.9704337988323546
    },
    "at_latest_start": {
     "min_diff_pp": -0.8026267785479746,
@@ -376,30 +376,30 @@
     "retx_cut": 1.5256045519203414
    },
    "at_arrival_cut": {
-    "min_diff_pp": -4.706311565122213,
-    "retx_cut": 1.363203050524309,
-    "wait_share": 0.40980110587608615
+    "min_diff_pp": -3.9766508573513306,
+    "retx_cut": 1.2485448195576252,
+    "wait_share": 0.30771264782436897
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -9.740970448741336,
-    "retx_cut": 1.343984962406015,
-    "wait_share": 0.38991251679230343
+    "min_diff_pp": -10.2882159795695,
+    "retx_cut": 1.2281706269682222,
+    "wait_share": 0.2858168103166205
    },
    "at_arrival_measured": {
-    "min_diff_pp": -13.717621306092667,
+    "min_diff_pp": -19.299525720539947,
     "retx_cut": 1.5256045519203414
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -17.147026632615834,
+    "min_diff_pp": -25.428675665815398,
     "retx_cut": 1.5261472785485592,
-    "wait_share": 0.5627402271981263
+    "wait_share": 0.5627861957598513
    },
    "at_latest_start": {
     "min_diff_pp": -33.49142648668369,
     "retx_cut": 1.5256045519203414
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -42.72163443998541,
+    "min_diff_pp": -48.30353885443269,
     "retx_cut": 1.5256045519203414
    },
    "end_p50_ms": 8.8715405,
@@ -413,22 +413,22 @@
    },
    "at_arrival_cut": {
     "min_diff_pp": -0.4742794600510791,
-    "retx_cut": 1.3516068052930057,
-    "wait_share": 0.9297886242844983
+    "retx_cut": 1.3503305004721435,
+    "wait_share": 0.9226127473605827
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.6202116016052486,
-    "retx_cut": 1.3503305004721435,
-    "wait_share": 0.9244280743303774
+    "min_diff_pp": -0.7661437431594322,
+    "retx_cut": 1.3482086737900691,
+    "wait_share": 0.9198499805964481
    },
    "at_arrival_measured": {
     "min_diff_pp": -0.4742794600510791,
     "retx_cut": 1.352032776552159
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -0.6202116016052486,
+    "min_diff_pp": -0.7661437431594322,
     "retx_cut": 1.352032776552159,
-    "wait_share": 0.9299161037953995
+    "wait_share": 0.9300990054498904
    },
    "at_latest_start": {
     "min_diff_pp": -1.2404232032105043,
@@ -450,30 +450,30 @@
     "retx_cut": 1.8017639647207055
    },
    "at_arrival_cut": {
-    "min_diff_pp": -5.034658883619116,
+    "min_diff_pp": -5.14410798978475,
     "retx_cut": 1.5487364620938628,
-    "wait_share": 0.583604498560613
+    "wait_share": 0.5829059892864531
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -6.6763954761036075,
-    "retx_cut": 1.57546823356592,
-    "wait_share": 0.6010994686862033
+    "min_diff_pp": -7.479022254651582,
+    "retx_cut": 1.5509761388286334,
+    "wait_share": 0.5857583490554632
    },
    "at_arrival_measured": {
-    "min_diff_pp": -14.666180226194818,
+    "min_diff_pp": -15.724188252462604,
     "retx_cut": 1.8017639647207055
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -17.621306092666906,
-    "retx_cut": 1.808600337268128,
-    "wait_share": 0.7526251373681
+    "min_diff_pp": -19.117110543597228,
+    "retx_cut": 1.8063157894736843,
+    "wait_share": 0.7501692586931449
    },
    "at_latest_start": {
     "min_diff_pp": -21.92630426851514,
     "retx_cut": 1.8017639647207055
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -29.587741700109447,
+    "min_diff_pp": -30.645749726377232,
     "retx_cut": 1.8017639647207055
    },
    "end_p50_ms": 6.6728335,
@@ -486,30 +486,30 @@
     "retx_cut": 1.3335405657444825
    },
    "at_arrival_cut": {
-    "min_diff_pp": -0.4013133892739802,
-    "retx_cut": 1.2580645161290323,
-    "wait_share": 0.6975996577901473
+    "min_diff_pp": -0.5107624954396215,
+    "retx_cut": 1.2565905096660808,
+    "wait_share": 0.6967647090674781
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.5107624954396215,
-    "retx_cut": 1.266607617360496,
-    "wait_share": 0.7185119112130759
+    "min_diff_pp": -0.839109813936517,
+    "retx_cut": 1.2584335582282193,
+    "wait_share": 0.700174218767392
    },
    "at_arrival_measured": {
-    "min_diff_pp": -2.334914264866832,
+    "min_diff_pp": -2.517329441809558,
     "retx_cut": 1.3335405657444825
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -3.2469901495804407,
-    "retx_cut": 1.3360323886639676,
-    "wait_share": 0.8996350089267169
+    "min_diff_pp": -3.3929222911346173,
+    "retx_cut": 1.3352007469654528,
+    "wait_share": 0.8966994247640719
    },
    "at_latest_start": {
     "min_diff_pp": -1.8241517694272176,
     "retx_cut": 1.3335405657444825
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -3.6847865742429775,
+    "min_diff_pp": -3.8672017511856964,
     "retx_cut": 1.3335405657444825
    },
    "end_p50_ms": 6.6728335,
@@ -524,30 +524,30 @@
     "retx_cut": 1.4195896757114495
    },
    "at_arrival_cut": {
-    "min_diff_pp": -3.7577526450200622,
-    "retx_cut": 1.4088669950738917,
-    "wait_share": 0.44967841573041006
+    "min_diff_pp": -3.538854432688801,
+    "retx_cut": 1.337281795511222,
+    "wait_share": 0.3841416876334228
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -4.706311565122213,
-    "retx_cut": 1.4088669950738917,
-    "wait_share": 0.4500593075284762
+    "min_diff_pp": -3.3929222911346173,
+    "retx_cut": 1.3269409217445098,
+    "wait_share": 0.37612634697804315
    },
    "at_arrival_measured": {
-    "min_diff_pp": -5.253557095950384,
+    "min_diff_pp": -9.230207953301715,
     "retx_cut": 1.4195896757114495
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -6.0197008391098095,
-    "retx_cut": 1.420059582919563,
-    "wait_share": 0.46694010800157226
+    "min_diff_pp": -9.266690988690257,
+    "retx_cut": 1.4195896757114495,
+    "wait_share": 0.466144390385898
    },
    "at_latest_start": {
     "min_diff_pp": -38.08828894564027,
     "retx_cut": 1.4195896757114495
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -39.87595767967895,
+    "min_diff_pp": -43.85260853703028,
     "retx_cut": 1.4195896757114495
    },
    "end_p50_ms": 8.001015,
@@ -561,29 +561,29 @@
    },
    "at_arrival_cut": {
     "min_diff_pp": -0.36483035388543783,
-    "retx_cut": 1.2395261485119908,
-    "wait_share": 0.6461160558330223
+    "retx_cut": 1.2391681109185442,
+    "wait_share": 0.6453427272204155
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.5472455308281639,
-    "retx_cut": 1.245644599303136,
-    "wait_share": 0.6654849625538279
+    "min_diff_pp": -0.6931776723823475,
+    "retx_cut": 1.239884393063584,
+    "wait_share": 0.6485006114524854
    },
    "at_arrival_measured": {
-    "min_diff_pp": -2.2619481940897472,
+    "min_diff_pp": -2.444363371032466,
     "retx_cut": 1.3091241989624656
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -2.8456767603064534,
-    "retx_cut": 1.311124694376528,
-    "wait_share": 0.8332409816518201
+    "min_diff_pp": -2.99160890186063,
+    "retx_cut": 1.3095238095238095,
+    "wait_share": 0.8305220467447383
    },
    "at_latest_start": {
     "min_diff_pp": -2.4808464064210156,
     "retx_cut": 1.3091241989624656
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -4.304998175848226,
+    "min_diff_pp": -4.487413352790952,
     "retx_cut": 1.3091241989624656
    },
    "end_p50_ms": 6.6728335,
@@ -598,30 +598,30 @@
     "retx_cut": 1.2906137184115523
    },
    "at_arrival_cut": {
-    "min_diff_pp": -2.7727106895293687,
-    "retx_cut": 1.213235294117647,
-    "wait_share": 0.27322500672317884
+    "min_diff_pp": -3.465888361911709,
+    "retx_cut": 1.1939883106039522,
+    "wait_share": 0.2519102837748902
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -3.72126960963152,
-    "retx_cut": 1.2118644067796611,
-    "wait_share": 0.27206705855782237
+    "min_diff_pp": -3.9401678219627883,
+    "retx_cut": 1.200671704450042,
+    "wait_share": 0.260378155835593
    },
    "at_arrival_measured": {
-    "min_diff_pp": -7.479022254651582,
+    "min_diff_pp": -9.522072236410068,
     "retx_cut": 1.2906137184115523
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -7.989784750091204,
-    "retx_cut": 1.2906137184115523,
-    "wait_share": 0.34354901499113666
+    "min_diff_pp": -9.522072236410068,
+    "retx_cut": 1.2913907284768211,
+    "wait_share": 0.3454710170552895
    },
    "at_latest_start": {
     "min_diff_pp": -44.728201386355344,
     "retx_cut": 1.2906137184115523
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -49.36154688070047,
+    "min_diff_pp": -51.40459686245896,
     "retx_cut": 1.2906137184115523
    },
    "end_p50_ms": 8.5309305,
@@ -635,29 +635,29 @@
    },
    "at_arrival_cut": {
     "min_diff_pp": -0.2918642831083531,
-    "retx_cut": 1.2306368330464716,
-    "wait_share": 0.620450438713455
+    "retx_cut": 1.2299311926605505,
+    "wait_share": 0.6181240403680726
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.32834731849689547,
-    "retx_cut": 1.2299311926605505,
-    "wait_share": 0.6179654268219078
+    "min_diff_pp": -0.43779642466253677,
+    "retx_cut": 1.2281706269682222,
+    "wait_share": 0.6148717767361714
    },
    "at_arrival_measured": {
-    "min_diff_pp": -0.5837285662167062,
+    "min_diff_pp": -0.6566946369937909,
     "retx_cut": 1.2391681109185442
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -0.5472455308281639,
+    "min_diff_pp": -0.7661437431594322,
     "retx_cut": 1.2391681109185442,
-    "wait_share": 0.6458435663777833
+    "wait_share": 0.6458482715490164
    },
    "at_latest_start": {
     "min_diff_pp": -4.815760671287848,
     "retx_cut": 1.2391681109185442
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -5.107624954396201,
+    "min_diff_pp": -5.1805910251732925,
     "retx_cut": 1.2391681109185442
    },
    "end_p50_ms": 6.950881,
@@ -672,30 +672,30 @@
     "retx_cut": 1.1919977771603223
    },
    "at_arrival_cut": {
-    "min_diff_pp": -1.8971178402043023,
-    "retx_cut": 1.1082407646602945,
-    "wait_share": 0.13850369424787465
+    "min_diff_pp": -1.9700839109813941,
+    "retx_cut": 1.082786471479051,
+    "wait_share": 0.10554039332040553
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -2.882159795695003,
-    "retx_cut": 1.1105358529640177,
-    "wait_share": 0.14054782842451244
+    "min_diff_pp": -2.626778547975192,
+    "retx_cut": 1.0863509749303621,
+    "wait_share": 0.11032424632589523
    },
    "at_arrival_measured": {
-    "min_diff_pp": -8.537030280919367,
+    "min_diff_pp": -10.069317767238232,
     "retx_cut": 1.1919977771603223
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -9.740970448741336,
-    "retx_cut": 1.1896838602329451,
-    "wait_share": 0.24621096507596638
+    "min_diff_pp": -11.309740970448736,
+    "retx_cut": 1.1919977771603223,
+    "wait_share": 0.24943508407722273
    },
    "at_latest_start": {
     "min_diff_pp": -50.67493615468807,
     "retx_cut": 1.1919977771603223
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -56.98650127690624,
+    "min_diff_pp": -58.518788763225096,
     "retx_cut": 1.1919977771603223
    },
    "end_p50_ms": 9.198916,
@@ -709,29 +709,29 @@
    },
    "at_arrival_cut": {
     "min_diff_pp": -0.2918642831083531,
-    "retx_cut": 1.1910049972237646,
-    "wait_share": 0.5159599709472503
+    "retx_cut": 1.1896838602329451,
+    "wait_share": 0.5140253628822062
    },
    "at_arrival_cut_runtime": {
     "min_diff_pp": -0.36483035388543783,
-    "retx_cut": 1.1896838602329451,
-    "wait_share": 0.5138934615480066
+    "retx_cut": 1.188365650969529,
+    "wait_share": 0.5113208151144456
    },
    "at_arrival_measured": {
-    "min_diff_pp": -0.5837285662167062,
+    "min_diff_pp": -0.6202116016052486,
     "retx_cut": 1.1959855032060218
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -0.5107624954396215,
+    "min_diff_pp": -0.7661437431594322,
     "retx_cut": 1.1959855032060218,
-    "wait_share": 0.5370766252268641
+    "wait_share": 0.5370805379971052
    },
    "at_latest_start": {
     "min_diff_pp": -6.092666909886901,
     "retx_cut": 1.1959855032060218
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -6.384531192995254,
+    "min_diff_pp": -6.421014228383797,
     "retx_cut": 1.1959855032060218
    },
    "end_p50_ms": 6.950881,
@@ -746,30 +746,30 @@
     "retx_cut": 1.1189358372456963
    },
    "at_arrival_cut": {
-    "min_diff_pp": -2.0065669463699365,
-    "retx_cut": 1.04966968436506,
-    "wait_share": 0.06573049723787625
+    "min_diff_pp": -1.495804450930315,
+    "retx_cut": 1.013944693925786,
+    "wait_share": 0.01990145255353264
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -4.742794600510763,
-    "retx_cut": 1.0535363457760314,
-    "wait_share": 0.07128515212239801
+    "min_diff_pp": -3.6847865742429775,
+    "retx_cut": 1.0153846153846153,
+    "wait_share": 0.022507431072557847
    },
    "at_arrival_measured": {
-    "min_diff_pp": -8.245165997811014,
+    "min_diff_pp": -9.704487413352787,
     "retx_cut": 1.1189358372456963
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -10.397665085735134,
-    "retx_cut": 1.11864406779661,
-    "wait_share": 0.1546867606961951
+    "min_diff_pp": -11.747537395111273,
+    "retx_cut": 1.1212754835337166,
+    "wait_share": 0.15617712918446813
    },
    "at_latest_start": {
     "min_diff_pp": -55.81904414447282,
     "retx_cut": 1.1189358372456963
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -62.75082086829624,
+    "min_diff_pp": -64.21014228383801,
     "retx_cut": 1.1189358372456963
    },
    "end_p50_ms": 9.776023,
@@ -782,30 +782,30 @@
     "retx_cut": 1.147979662831148
    },
    "at_arrival_cut": {
-    "min_diff_pp": -0.10944910616562709,
-    "retx_cut": 1.1139963645806283,
-    "wait_share": 0.32071933734959657
+    "min_diff_pp": -0.32834731849689547,
+    "retx_cut": 1.1065256641733299,
+    "wait_share": 0.29569950515432686
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.4013133892739802,
-    "retx_cut": 1.1139963645806283,
-    "wait_share": 0.31936010463245884
+    "min_diff_pp": -0.2918642831083531,
+    "retx_cut": 1.1093871217998448,
+    "wait_share": 0.30563933587714687
    },
    "at_arrival_measured": {
-    "min_diff_pp": -1.13097409704487,
+    "min_diff_pp": -1.7147026632615834,
     "retx_cut": 1.147979662831148
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -1.3498723093761384,
-    "retx_cut": 1.1473656057769457,
-    "wait_share": 0.40326767215234066
+    "min_diff_pp": -2.0065669463699365,
+    "retx_cut": 1.1492097508706134,
+    "wait_share": 0.40552377321641414
    },
    "at_latest_start": {
     "min_diff_pp": -7.551988325428674,
     "retx_cut": 1.147979662831148
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -8.464064210142283,
+    "min_diff_pp": -9.047792776358989,
     "retx_cut": 1.147979662831148
    },
    "end_p50_ms": 8.5309305,
@@ -820,30 +820,30 @@
     "retx_cut": 1.0902160101651843
    },
    "at_arrival_cut": {
-    "min_diff_pp": -1.8241517694272176,
-    "retx_cut": 1.0389924921288447,
-    "wait_share": 0.04929787292840719
+    "min_diff_pp": -1.0944910616563277,
+    "retx_cut": 1.0117924528301887,
+    "wait_share": 0.014926089415149483
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -3.648303538854428,
-    "retx_cut": 1.0422740524781342,
-    "wait_share": 0.05346386409179851
+    "min_diff_pp": -3.28347318496899,
+    "retx_cut": 1.0134656272147413,
+    "wait_share": 0.016880573304418386
    },
    "at_arrival_measured": {
-    "min_diff_pp": -6.749361546880699,
+    "min_diff_pp": -7.807369573148485,
     "retx_cut": 1.0902160101651843
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -7.953301714702661,
-    "retx_cut": 1.0899390243902438,
-    "wait_share": 0.11601507052214634
+    "min_diff_pp": -9.266690988690257,
+    "retx_cut": 1.0913253625031798,
+    "wait_share": 0.1171328468883511
    },
    "at_latest_start": {
     "min_diff_pp": -57.64319591390004,
     "retx_cut": 1.0902160101651843
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -63.29806639912441,
+    "min_diff_pp": -64.3560744253922,
     "retx_cut": 1.0902160101651843
    },
    "end_p50_ms": 9.776023,
@@ -856,30 +856,30 @@
     "retx_cut": 1.11284046692607
    },
    "at_arrival_cut": {
-    "min_diff_pp": -0.10944910616562709,
-    "retx_cut": 1.0877281947261663,
-    "wait_share": 0.25205529868874077
+    "min_diff_pp": -0.32834731849689547,
+    "retx_cut": 1.0838807478524508,
+    "wait_share": 0.23239205876926353
    },
    "at_arrival_cut_runtime": {
-    "min_diff_pp": -0.36483035388543783,
-    "retx_cut": 1.0877281947261663,
-    "wait_share": 0.2509870693411221
+    "min_diff_pp": -0.21889821233126838,
+    "retx_cut": 1.0849772382397571,
+    "wait_share": 0.2402038328345889
    },
    "at_arrival_measured": {
-    "min_diff_pp": -0.839109813936517,
+    "min_diff_pp": -1.2769062385990466,
     "retx_cut": 1.11284046692607
    },
    "at_arrival_runtime": {
-    "min_diff_pp": -1.13097409704487,
-    "retx_cut": 1.1122634171635986,
-    "wait_share": 0.31693054243584196
+    "min_diff_pp": -1.5322874863188574,
+    "retx_cut": 1.1137071651090342,
+    "wait_share": 0.31870362613037817
    },
    "at_latest_start": {
     "min_diff_pp": -8.500547245530825,
     "retx_cut": 1.11284046692607
    },
    "at_latest_start_measured": {
-    "min_diff_pp": -9.230207953301715,
+    "min_diff_pp": -9.668004377964245,
     "retx_cut": 1.11284046692607
    },
    "end_p50_ms": 8.5309305,

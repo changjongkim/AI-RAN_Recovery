@@ -293,7 +293,7 @@ def motivation_redecode():
         ax.text(b.get_x() + b.get_width() / 2, v + 0.1, f"{v:.1f}", ha="center", va="bottom", fontsize=VALUE)
     ax.set_xticks(range(len(t)))
     ax.set_xticklabels(list(t), fontsize=11)
-    ax.set_ylim(0, 5.4)
+    ax.set_ylim(0, 6.6)   # the Every Slot bar (5.7 ms) and its label stay inside (5.4 cut it before 2026-11-08)
     ax.set_ylabel("Time (ms)")
     style(ax)
     save(fig, "mot_gputime")
@@ -321,7 +321,7 @@ import recovery_path  # noqa: E402
 
 
 class Timing:          # the timing of src/analysis/paper_numbers.py (Evaluation Setup)
-    l1, deadline, lead = 1.4, 11.0, 4.0
+    l1, deadline, lead = 1.4, 11.0, 3.5
     run = recovery_path.stats(N16)["timeline_run_ms"]   # measured recovery path, 99th percentile
     path = recovery_path.stats(N16)["p50_ms"]           # measured recovery path, median (GPU time of one recovery)
 
@@ -347,11 +347,11 @@ def motivation_delay():
     for label, pol, steps in (("Retransmission Only", "harq_only", sep), ("Wait for Recovery", "wait", both)):
         done, _ = simulate(conv, rec, steps, None, pol, "DDDSU", Timing, l1_steps=sep)
         d = np.sort(done[~conv])
-        x = np.concatenate([[0], np.repeat(d[np.isfinite(d)], 2), [45]])
+        x = np.concatenate([[0], np.repeat(d[np.isfinite(d)], 2), [55]])
         y = np.concatenate([[0, 0], np.repeat(np.arange(1, np.isfinite(d).sum() + 1) / d.size * 100, 2)])[:x.size]
         ax.plot(x, y, color=WAIT[label], linewidth=2.4)
-    ax.set_xlim(0, 40)
-    ax.set_xticks([0, 10, 20, 30, 40])
+    ax.set_xlim(0, 50)   # the last retransmissions end near 45 ms (40 cut the tail before 2026-11-08)
+    ax.set_xticks([0, 10, 20, 30, 40, 50])
     ax.set_ylim(0, 100)
     ax.set_yticks([0, 50, 100])
     ax.set_xlabel("Delivery Time (ms)")
@@ -391,8 +391,8 @@ def motivation_server():
         ax.text(24.5, cap + 0.25, label, ha="right", va="bottom", fontsize=VALUE - 1, color=GPUS[label])
     ax.set_xlim(0, 25)
     ax.set_xticks([1, 8, 16, 24])
-    ax.set_ylim(0, 10)
-    ax.set_yticks([0, 4, 8])
+    ax.set_ylim(0, 14)   # the line reaches 12.9 GPUs at 24 cells (10 cut it before 2026-11-08)
+    ax.set_yticks([0, 4, 8, 12])
     ax.set_xlabel("Cells per Server")
     ax.set_ylabel("GPUs Needed", fontsize=13)
     style(ax, grid="x")

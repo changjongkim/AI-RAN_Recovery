@@ -8,7 +8,7 @@ delivered (ms after the samples of its first transmission arrive).
 
 Timeline (all in ms after the samples of the first transmission arrive):
   conventional result   L1 (median of the runtime, 1.4)
-  recovery result       L1 + recovery run (6.3); recovery has a deadline D (11.0: the retransmission slot 15.0 ms minus the lead 4.0 ms)
+  recovery result       L1 + recovery run (6.3); recovery has a deadline D (11.0: the retransmission slot 14.5 ms minus the lead 3.5 ms)
   retransmission k      the grant for transmission k may be sent once the decision is known; the UE transmits in the
                         first uplink slot at least LEAD after the grant (MAC lead time + K2 + PUSCH preparation);
                         its samples are decoded L1 after that slot
@@ -47,7 +47,9 @@ SLOT = 0.5
 
 
 def uplink_times(pattern: str, horizon: float) -> np.ndarray:
-    """Start times (ms) of uplink slots, the first transmission's slot at time 0."""
+    """Start times (ms) of the later uplink slots, in the time of the timeline: after the samples of the first
+    transmission's slot arrive, at the end of that slot (2026-11-08: before, the slots were counted from the start of
+    the first slot while the L1 result, the recovery result and D were counted from the arrival, 0.5 ms apart)."""
     ul = [i for i, c in enumerate(pattern) if c == "U"]
     period = len(pattern) * SLOT
     first = ul[0] * SLOT
@@ -55,7 +57,7 @@ def uplink_times(pattern: str, horizon: float) -> np.ndarray:
     k = 0
     while True:
         for i in ul:
-            t = k * period + i * SLOT - first
+            t = k * period + i * SLOT - first - SLOT
             if t > horizon:
                 return np.asarray(times)
             if t >= 0:
@@ -125,7 +127,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--inputs", type=Path, nargs="+", required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--lead", type=float, default=4.0, help="ms from the grant decision to the earliest UL slot")
+    parser.add_argument("--lead", type=float, default=3.5, help="ms from the grant decision to the earliest UL slot")
     parser.add_argument("--l1", type=float, default=1.4)
     parser.add_argument("--run", type=float, default=6.3)
     parser.add_argument("--deadline", type=float, default=11.0)

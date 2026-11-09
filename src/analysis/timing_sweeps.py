@@ -5,8 +5,8 @@ leads, and per Eb/No point.
 E2  TDD pattern: DDDSU (the reference), DDDSUUDDDD (the structure of DDDDDDDSUU, the GSMA pattern next to LTE), and
     two uplink-heavier patterns, DDSUU and DSUUU.
 E3  grant lead L from 1.5 ms (three slots ahead, as Aerial schedules) to 6 ms.
-In every case the recovery deadline is D = 15.0 - L ms after the slot, as the reference 11.0 ms = 15.0 - 4.0 (the
-retransmission slot 15.0 ms minus the lead), and the L1 result and the recovery path are the measured 1.4 ms and the
+In every case the recovery deadline is D = 14.5 - L ms after the arrival of the slot, as the reference 11.0 ms = 14.5 - 3.5
+(the retransmission slot 14.5 ms minus the lead), and the L1 result and the recovery path are the measured 1.4 ms and the
 99th-percentile path of paper_numbers.  Policies: standard HARQ (harq_only), Full Wait (wait), Latency-Neutral
 (select_cb5); the same macro traces at MCS 14 (paper_numbers.MACRO_SETS).
 E6  per Eb/No point of the macro traces at the reference timing: first-transmission failure of the conventional
@@ -58,13 +58,13 @@ def policies(pattern, mask=None):
 
 res = {"base_timing": base, "e2_pattern": {}, "e3_lead": {}, "e6_point": {}}
 for pattern in ("DDDSU", "DDDSUUDDDD", "DDSUU", "DSUUU"):
-    for lead in (1.5, 2.0, 3.0, 4.0, 5.0, 6.0):
-        T.lead, T.deadline = lead, 15.0 - lead
+    for lead in (1.5, 2.0, 3.0, 3.5, 4.0, 5.0, 6.0):
+        T.lead, T.deadline = lead, 14.5 - lead
         r = policies(pattern)
         r["timing"] = {"lead": lead, "deadline": T.deadline}
         key = "e3_lead" if pattern == "DDDSU" else "e2_pattern"
         res[key][f"{pattern}/L{lead:g}"] = r
-        if pattern == "DDDSU" or lead == 4.0:
+        if pattern == "DDDSU" or lead == 3.5:
             res["e2_pattern"][f"{pattern}/L{lead:g}"] = r
         print(f"{pattern:11s} L={lead:3.1f} D={T.deadline:4.1f}  conv {r['harq_only']['retx_per_100']:6.2f}  "
               f"wait {r['wait']['retx_per_100']:6.2f} ({r['wait']['cut']:.2f}x)  neutral {r['select_cb5']['retx_per_100']:6.2f} "

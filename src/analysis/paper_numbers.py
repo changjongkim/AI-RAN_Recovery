@@ -12,7 +12,7 @@ Macros (value, source):
   \\RetxCutNoDelay      the same with the latency-neutral rule (at the first transmission wait only when at most 5 of
                        10 code blocks failed, wait at every retransmission), from the latency simulation
                        (src/sim/harq_latency.py, DDDSU, L1 1.4 ms, recovery path measured, recovery deadline 11.0 ms,
-                       lead 4.0 ms) on the same traces; checked: within every delay the share of the failed TBs
+                       lead 3.5 ms) on the same traces; checked: within every delay the share of the failed TBs
                        delivered is at least that of the conventional receiver (a lost TB is never delivered)
   \\LostCutFullWait     TBs never received after four transmissions, conventional / Reverb waiting for every recovery
   \\ThroughputGainLA    goodput under outer-loop link adaptation (target 10%), Reverb / conventional, mean over the
@@ -54,7 +54,8 @@ MACRO_SETS = ["n3_uma_v3_cb", "n3_uma_v3_more"]
 
 
 class Timing:
-    l1, run, deadline, lead = 1.4, 6.3, 11.0, 4.0   # deadline: retransmission slot 15.0 ms minus the lead 4.0 ms
+    l1, run, deadline, lead = 1.4, 6.3, 11.0, 3.5   # after the arrival of the slot: retransmission slot 14.5 ms minus the
+    # lead 3.5 ms (2026-11-08: lead 4.0 before, with the uplink slots counted from the start of the slot, 0.5 ms off)
 
 
 SUFFIX = os.environ.get("RESULT_SUFFIX", "")   # "_f35": the 3.5 GHz runs (every macro since 2026-10-29 19:30)
@@ -225,6 +226,17 @@ def latency_policies():
             out[pol]["behind_from_ms"] = float(at[behind[0]])
             out[pol]["ahead_from_ms"] = float(at[behind[-1] + 1])   # from here on the share is at least the conventional one
             assert (diff[behind[-1] + 1:] >= -1e-9).all()
+            # inside [behind_from, ahead_from) the share can still lead for a while (2026-11-08 audit: the text said
+            # "fewer" for the whole window): the largest lead and the stretch in which it occurs
+            pos = np.flatnonzero((np.arange(len(at)) >= behind[0]) & (np.arange(len(at)) <= behind[-1]) & (diff > 1e-9))
+            if len(pos):
+                k = int(np.argmax(diff[pos])); i = pos[k]
+                lo = i
+                while lo - 1 >= 0 and diff[lo - 1] > 1e-9: lo -= 1
+                hi = i
+                while hi + 1 < len(at) and diff[hi + 1] > 1e-9: hi += 1
+                out[pol]["ahead_inside_max_pp"] = float(diff[i])
+                out[pol]["ahead_inside_from_ms"], out[pol]["ahead_inside_to_ms"] = float(at[lo]), float(at[hi + 1])
         pair = fail & ~first_rec & np.isfinite(d0) & np.isfinite(d)   # the same TBs under both policies
         out[pol]["p99_paired_ms"] = float(np.percentile(d[pair], 99))
         out[pol]["p99_paired_conventional_ms"] = float(np.percentile(d0[pair], 99))
@@ -317,13 +329,19 @@ def evaluation(lat):
     for cell, pre in (("Macro", "p2b_uma_u"), ("Small", "p2b_u")):
         ks = [k for k in (4, 8, 16, 32) if os.path.exists(f"results/{pre}{k}_pf{SUFFIX}.json")]
         rnd = {k: stats([f"{pre}8_random"], k)["resends_per_100"] for k in ("ours", "ai_for_ran", "ai_and_ran")}
-        best = {k: stats([f"{pre}{ks[-1]}_pf"], k)["resends_per_100"] for k in ("ours", "ai_for_ran", "ai_and_ran")}
+        # each baseline with its best number of candidates (2026-11-08 audit: the largest search is not the best one,
+        # e.g. Conventional in small cells 13.3 with 8 candidates against 14.0 with 32)
+        per = {sysk: {k: stats([f"{pre}{k}_pf"], sysk)["resends_per_100"] for k in ks} for sysk in ("ai_for_ran", "ai_and_ran")}
+        kbest = {sysk: min(per[sysk], key=per[sysk].get) for sysk in per}
+        best = {sysk: per[sysk][kbest[sysk]] for sysk in per}
         ours_pf = [stats([f"{pre}{k}_pf"], "ours")["resends_per_100"] for k in ks]
         v[f"EvalPairCand{cell}"] = (ks[-1], 0)
         v[f"EvalPairRandomReverb{cell}"] = (rnd["ours"], 1)
         v[f"EvalPairRandomConv{cell}"] = (rnd["ai_and_ran"], 1)
         v[f"EvalPairBestConv{cell}"] = (best["ai_and_ran"], 1)
+        v[f"EvalPairBestConvCand{cell}"] = (kbest["ai_and_ran"], 0)
         v[f"EvalPairBestAi{cell}"] = (best["ai_for_ran"], 1)
+        v[f"EvalPairBestAiCand{cell}"] = (kbest["ai_for_ran"], 0)
         v[f"EvalPairCutConv{cell}"] = (best["ai_and_ran"] / rnd["ours"], 1)
         v[f"EvalPairCutAi{cell}"] = (best["ai_for_ran"] / rnd["ours"], 1)
         v[f"EvalPairBestReverbLow{cell}"], v[f"EvalPairBestReverbHigh{cell}"] = (min(ours_pf), 1), (max(ours_pf), 1)
@@ -379,6 +397,16 @@ def evaluation(lat):
     v["EvalGpuTwoFourMid"] = (rec[tag("allb68", 4, "l2")][16], 1)
     v["EvalGpuNoRejectFourMidAbs"] = (rec[tag("allb68", 4, "admit0")][16], 1)
     v["EvalGpuBeforeFourMidAbs"] = (rec[tag("parab68", 4)][16], 1)
+    # 2026-11-08 audit: from which number of cells Reverb recovers the most of every compared scheme, and by how much the
+    # best other scheme leads at the lightest load (the text said "at every number of cells")
+    others = lambda g: [tag("parab68", g), tag("allb68", g, "admit0"), tag("parb68", g), tag("allb68", g, "l2"), tag("allb68", g, "l4")]
+    gaps = []
+    for g, r, lab in ((4, r4, "Four"), (1, r1, "One")):
+        cells = sorted(r)
+        top = {c: max(rec[t][c] for t in others(g)) for c in cells}
+        v[f"EvalGpuMostFrom{lab}"] = (min(c for c in cells if all(r[k] >= top[k] - 1e-9 for k in cells if k >= c)), 0)
+        gaps.append(max(top[cells[0]] - r[cells[0]], 0.0))
+    v["EvalGpuLightGapMax"] = (max(gaps), 1)
     l4 = {k: late[tag(p, 4, x)] for k, p, x in (("reverb", "allb68", ARRIVAL), ("none", "offb68", ""), ("two", "allb68", "l2"),
                                                  ("four", "allb68", "l4"))}
     v["EvalLateReverbMax"] = (max(l4["reverb"].values()), 2)
@@ -392,6 +420,7 @@ def evaluation(lat):
     carrier = N16[N16.index("_"):] if "_" in N16 else ""
     d1 = {d: rec[f"allb68d{d}{carrier}{ARRIVAL}"][4] for d in (90, 100, 110, 120, 130)}
     d4 = {d: rec[f"allb68g4d{d}{carrier}{ARRIVAL}"][16] for d in (90, 100, 110, 120, 130)}
+    v["EvalDeadlineLaterGainMax"] = (max(max(d[120], d[130]) - d[110] for d in (d1, d4)), 1)   # a deadline after 11.0 ms
     v["EvalDeadlineSpread"] = (max(max(d[k] for k in (100, 110, 120, 130)) - min(d[k] for k in (100, 110, 120, 130)) for d in (d1, d4)), 1)
     v["EvalDeadlineNineOne"], v["EvalDeadlineElevenOne"] = (d1[90], 1), (d1[110], 1)
     v["EvalDeadlineNineFour"], v["EvalDeadlineElevenFour"] = (d4[90], 1), (d4[110], 1)
@@ -840,6 +869,12 @@ def users_realtime():
     v["EvalItersFourRescue"], v["EvalItersEightFourRescue"] = (b["rescued_pct"], 1), (n36["u4_it8"]["rescued_pct"], 1)
     rec = [b["load"][c]["recovered_pct"] for c in ("4", "8", "12")]
     v["EvalItersFourRecFour"], v["EvalItersFourRecEight"], v["EvalItersFourRecTwelve"] = ((x, 1) for x in rec)
+    # the rule of Section 4.2 (2026-11-08 audit): the iterations of each number of cells, among the counts with three seeds
+    for c, lab in (("4", "Four"), ("8", "Eight"), ("12", "Twelve")):
+        cand = {it: four[it]["load"][c] for it in four if four[it]["load"][c].get("n_seeds", 1) >= 3}
+        itc = max(cand, key=lambda it: cand[it]["recovered_pct"])
+        v[f"EvalItersFourBest{lab}"], v[f"EvalItersFourBestRec{lab}"] = (itc, 0), (cand[itc]["recovered_pct"], 1)
+        v[f"EvalItersFourBestRescue{lab}"] = (four[itc]["rescued_pct"], 1)
     l1_rev = [b["load"][c]["l1_on_time_pct"] for c in ("4", "8", "12")]
     l1_only = [n36["u4_l1_only"][c]["l1_on_time_pct"] for c in ("4", "8", "12")]      # seeds 1-3
     checks["users_four_five_iterations_three_seeds"] = bool(best == 5 and all(b["load"][c]["n_seeds"] == 3 for c in ("4", "8", "12")))
@@ -902,7 +937,7 @@ def kbest_time():
 def sensitivity():
     """Macros of Section 5.9 (docs/plan_setup_and_sensitivity.md, E1-E6), from the stored outputs of
     E1a src/analysis/fronthaul_replay.py (results/e1_fronthaul_replay.json): distance to the radio units in the replay,
-        one-way delay 5 us/km, L1 result 1.4 + t, lead 4.0 + t, recovery deadline 11.0 - t after the slot;
+        one-way delay 5 us/km, L1 result 1.4 + t, lead 3.5 + t, recovery deadline 11.0 - t after the arrival;
     E1b src/analysis/fronthaul_realtime.py (results/e1_fronthaul_realtime.json): the real-time runs of Figure 14(d) read
         as distances (recovery deadline 11.0 - 2t after the samples arrive), four GPUs;
     E2, E3, E6 src/analysis/timing_sweeps.py (results/e2e3e6_timing_sweeps.json): TDD patterns, grant leads 1.5-6 ms,
@@ -939,16 +974,24 @@ def sensitivity():
     cuts = [(r["wait"]["cut"], r["select_cb5"]["cut"]) for r in list(ts["e2_pattern"].values()) + list(ts["e3_lead"].values())]
     checks["e2e3_same_reductions_every_pattern_and_lead"] = bool(max(c[0] for c in cuts) - min(c[0] for c in cuts) < 1e-9
                                                                 and max(c[1] for c in cuts) - min(c[1] for c in cuts) < 1e-9)
-    checks["e2_latency_neutral_no_delay_every_pattern_at_the_reference_lead"] = bool(all(
-        r["select_cb5"]["share_min_diff_pp"] >= 0.0 for k, r in ts["e2_pattern"].items() if r["timing"]["lead"] == Timing.lead))
+    # Latency-Neutral in the patterns with more uplink slots (2026-11-08, one time origin): the smallest lead from which it
+    # never delivers fewer failed TBs than the conventional receiver, the same for the three patterns
+    other = {}
+    for k, r in ts["e2_pattern"].items():
+        pat = k.split("/")[0]
+        if pat != "DDDSU":
+            other.setdefault(pat, {})[r["timing"]["lead"]] = r["select_cb5"]["share_min_diff_pp"]
+    mins = {p: min(L for L, x in d.items() if x >= 0.0 and all(d[q] >= 0.0 for q in d if q >= L)) for p, d in other.items()}
+    checks["e2_latency_neutral_same_lead_in_the_other_patterns"] = bool(len(set(mins.values())) == 1)
+    v["SensNeutralLeadMinOther"] = (max(mins.values()), 1)
     leads = sorted(r["timing"]["lead"] for r in ts["e3_lead"].values())
     v["SensLeadLow"], v["SensLeadHigh"] = (leads[0], 1), (leads[-1], 0)
     # Latency-Neutral at short grant leads: the smallest lead without a shortfall, and for the longest lead with one the
     # window in which the conventional receiver delivers more (rerun of latency_policies at that lead, DDDSU)
     neutral = {r["timing"]["lead"]: r["select_cb5"]["share_min_diff_pp"] for r in ts["e3_lead"].values()}
-    v["SensNeutralLeadMin"] = (min(L for L, x in neutral.items() if x >= 0.0 and all(neutral[k] >= 0.0 for k in neutral if k >= L)), 0)
+    v["SensNeutralLeadMin"] = (min(L for L, x in neutral.items() if x >= 0.0 and all(neutral[k] >= 0.0 for k in neutral if k >= L)), 1)
     short = max(L for L, x in neutral.items() if x < 0.0)
-    v["SensNeutralShortLead"], v["SensNeutralShortPp"] = (short, 0), (-min(x for x in neutral.values()), 1)
+    v["SensNeutralShortLead"], v["SensNeutralShortPp"] = (short, 1), (-min(x for x in neutral.values()), 1)
     saved = (Timing.lead, Timing.deadline)
     Timing.lead, Timing.deadline = short, saved[0] + saved[1] - short
     c_, r_, s_, cs_, k_ = load_traces(MACRO_SETS)
@@ -1093,6 +1136,10 @@ def main():
         "NeutralMaxAddedMs": (lat["select_cb5"]["added_delay_ms_max"], 1),
         "FullWaitBehindMaxPp": (-lat["wait"]["share_min_diff_pp"], 1),
         "FullWaitAheadFromMs": (lat["wait"]["ahead_from_ms"], 1),
+        "FullWaitBehindFromMs": (lat["wait"]["behind_from_ms"], 1),
+        "FullWaitAheadInsideMaxPp": (lat["wait"].get("ahead_inside_max_pp", 0.0), 1),
+        "FullWaitAheadInsideFromMs": (lat["wait"].get("ahead_inside_from_ms", 0.0), 1),
+        "FullWaitAheadInsideToMs": (lat["wait"].get("ahead_inside_to_ms", 0.0), 1),
     }
     # cost of recovery (Discussion, Table 3): A100 time of the recovery runs of a macro cell, every recovery on time, and
     # the retransmissions it avoids; one run occupies the GPU for the whole recovery path (PATH, as MotGpuTimePerSlot)

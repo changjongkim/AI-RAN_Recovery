@@ -168,11 +168,11 @@ def delay():
     for label in ("Conventional", "Reverb, Latency-Neutral", "Reverb, Full Wait"):
         d = np.sort(res[label][0])
         fin = np.isfinite(d)
-        x = np.concatenate([[0], np.repeat(d[fin], 2), [45]])
+        x = np.concatenate([[0], np.repeat(d[fin], 2), [55]])
         y = np.concatenate([[0, 0], np.repeat(np.arange(1, fin.sum() + 1) / d.size * 100, 2)])[:x.size]
         ax.plot(x, y, color=WAITS[label], linewidth=2.2)
-    ax.set_xlim(0, 40)
-    ax.set_xticks([0, 10, 20, 30, 40])
+    ax.set_xlim(0, 50)   # the last retransmissions end near 45 ms (40 cut the tail before 2026-11-08)
+    ax.set_xticks([0, 10, 20, 30, 40, 50])
     ax.set_ylim(0, 100)
     ax.set_yticks([0, 50, 100])
     ax.set_xlabel("Delivery Time (ms)")
@@ -706,7 +706,7 @@ def network():
     base.legend("eval_net_legend", [("Reverb, Full Wait", WAITS["Reverb, Full Wait"]),
                                     ("Reverb, Latency-Neutral", WAITS["Reverb, Latency-Neutral"]),
                                     ("AI-for-RAN", SCHEME["AI-for-RAN"])], width=8.6)
-    base.legend("eval_net_legend2", [("Two Recoveries per GPU", SCHED["Two Recoveries per GPU"]), ("Conventional", CONV)], width=6.4)
+    base.legend("eval_net_legend2", [("Two Recoveries per GPU", SCHED["Two Recoveries per GPU"]), ("No Recovery", CONV)], width=6.4)
 
 
 USER_COLORS = {"Three Users": "#86bfae", "Four Users": "#2e7d6b"}

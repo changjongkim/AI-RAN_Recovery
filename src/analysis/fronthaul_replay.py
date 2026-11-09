@@ -3,7 +3,7 @@
 
 One-way fronthaul delay t = 5 us per km of fiber plus a fixed switch delay (--switch-us, default 0).  The samples of a
 slot reach the server t later, so the L1 result is at 1.4 + t ms after the slot.  The grant must reach the radio unit
-before its air time, so the server sends it t earlier: the lead becomes 4.0 + t ms, and the first recovery must end by
+before its air time, so the server sends it t earlier: the lead becomes 3.5 + t ms, and the first recovery must end by
 11.0 - t ms after the slot (11.0 - 2t ms after the samples arrive).  The recovery path itself is unchanged, since the
 samples are already in the GPU memory of the same server.  Everything else is paper_numbers.latency_policies: the
 macro traces, DDDSU, the measured 99th-percentile recovery path, Full Wait (wait), Latency-Neutral (select_cb5), and
