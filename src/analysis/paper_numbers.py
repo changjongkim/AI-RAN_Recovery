@@ -715,6 +715,34 @@ def users_table():
     return out
 
 
+def users_same_snr():
+    """Section 5.3 (2026-11-08 audit, U5): one to four users per slot at the same Eb/No points (8-14 dB), four RX, MCS 14,
+    the LMMSE receiver, the large NRx fine-tuned for one to four users (u3n) and K-best with the true channel, the first
+    transmission of every TB (results/u5_uma_r4_u<n>_f35/g*.npz): failed TBs, the share of them each receiver decodes, and
+    the failed TBs per 100 TBs that a recovery with the NRx decodes."""
+    v, rows = {}, {}
+    for u in (1, 2, 3, 4):
+        pts, c, n, t = [], [], [], []
+        for f in sorted(glob.glob(f"results/u5_uma_r4_u{u}{SUFFIX}/g*.npz")):
+            z = np.load(f)
+            k = z["ok_baseline_lslin_lmmse"].shape[1]
+            pts.append(np.repeat(z["point"], k)); c.append(z["ok_baseline_lslin_lmmse"].reshape(-1))
+            n.append(z["ok_nrx"].reshape(-1)); t.append(z["ok_baseline_perf_csi_kbest"].reshape(-1))
+        p, c, n, t = map(np.concatenate, (pts, c, n, t))
+        fail = ~c
+        rows[u] = {"fail": 100.0 * fail.mean(), "nrx": 100.0 * (fail & n).sum() / fail.sum(),
+                   "true": 100.0 * (fail & t).sum() / fail.sum(), "saved": 100.0 * (fail & n).mean(), "ebno": sorted(set(p.tolist()))}
+    assert all(r["ebno"] == rows[1]["ebno"] for r in rows.values())   # the same Eb/No points for every user count
+    names = {1: "One", 2: "Two", 3: "Three", 4: "Four"}
+    for u, r in rows.items():
+        v[f"EvalSameSnrFail{names[u]}"], v[f"EvalSameSnrSaved{names[u]}"] = (r["fail"], 1), (r["saved"], 1)
+    v["EvalSameSnrNrxLow"], v["EvalSameSnrNrxHigh"] = (min(r["nrx"] for r in rows.values()), 0), (max(r["nrx"] for r in rows.values()), 0)
+    v["EvalSameSnrTrueOne"], v["EvalSameSnrTrueFour"] = (rows[1]["true"], 0), (rows[4]["true"], 0)
+    v["EvalSameSnrSavedRatio"] = (rows[4]["saved"] / rows[1]["saved"], 1)
+    v["EvalSameSnrEbnoLow"], v["EvalSameSnrEbnoHigh"] = (rows[1]["ebno"][0], 0), (rows[1]["ebno"][-1], 0)
+    return v
+
+
 def users():
     """Macros of the antennas and users of Section 5.3 (ranges over the user counts of each antenna count)."""
     v, t = {}, users_table()
@@ -1128,7 +1156,7 @@ def main():
     checks.update(urt_checks)
     checks.update(kbt_checks)
     values = {**motivation(lat), **evaluation(lat), **evaluation_more(), **validation(), **disc, **receivers(disc),
-        **users(), **sens, **kbt, **urt, **tdd, **itl, **llr,
+        **users(), **users_same_snr(), **sens, **kbt, **urt, **tdd, **itl, **llr,
         "RetxCutFullWait": (conv_retx / ours_retx, 1),
         "RetxCutNoDelay": (lat["harq_only"]["retx_per_100"] / lat["select_cb5"]["retx_per_100"], 1),
         "LostCutFullWait": (allstats["ai_and_ran"]["residual_after_all_pct"] / allstats["ours"]["residual_after_all_pct"], 1),

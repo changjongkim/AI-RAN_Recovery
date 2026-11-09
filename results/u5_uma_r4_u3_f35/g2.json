@@ -1,0 +1,31 @@
+{
+  "systems": [
+    "baseline_lslin_lmmse",
+    "baseline_perf_csi_kbest",
+    "nrx"
+  ],
+  "prbs": 273,
+  "carrier_ghz": 3.5,
+  "nrx_weights": "/pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_mu4_u3n_weights",
+  "users": 3,
+  "base_config": "nrx_large_mu4.cfg",
+  "channel": "UMa",
+  "speed": 0.83,
+  "num_rx": 4,
+  "mcs": 14,
+  "slots": 192,
+  "seconds_per_slot": {
+    "baseline_lslin_lmmse": 3.0842099868780983,
+    "baseline_perf_csi_kbest": 3.6233317153734483,
+    "nrx": 3.0986505607331005
+  },
+  "decoded_pct": {
+    "baseline_lslin_lmmse": 80.20833333333334,
+    "baseline_perf_csi_kbest": 97.22222222222221,
+    "nrx": 91.31944444444444
+  },
+  "recovers_pct_of_conventional_failures": {
+    "baseline_perf_csi_kbest": 85.96491228070175,
+    "nrx": 56.14035087719298
+  }
+}
