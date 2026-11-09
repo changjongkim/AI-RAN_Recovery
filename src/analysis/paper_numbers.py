@@ -407,6 +407,9 @@ def evaluation(lat):
         v[f"EvalGpuMostFrom{lab}"] = (min(c for c in cells if all(r[k] >= top[k] - 1e-9 for k in cells if k >= c)), 0)
         gaps.append(max(top[cells[0]] - r[cells[0]], 0.0))
     v["EvalGpuLightGapMax"] = (max(gaps), 1)
+    per_gpu = {v["EvalGpuMostFromOne"][0], v["EvalGpuMostFromFour"][0] / 4}
+    assert len(per_gpu) == 1, per_gpu   # the same cells per GPU on one and four GPUs
+    v["EvalGpuMostFromPerGpu"] = (v["EvalGpuMostFromOne"][0], 0)
     l4 = {k: late[tag(p, 4, x)] for k, p, x in (("reverb", "allb68", ARRIVAL), ("none", "offb68", ""), ("two", "allb68", "l2"),
                                                  ("four", "allb68", "l4"))}
     v["EvalLateReverbMax"] = (max(l4["reverb"].values()), 2)
@@ -875,6 +878,9 @@ def users_realtime():
         itc = max(cand, key=lambda it: cand[it]["recovered_pct"])
         v[f"EvalItersFourBest{lab}"], v[f"EvalItersFourBestRec{lab}"] = (itc, 0), (cand[itc]["recovered_pct"], 1)
         v[f"EvalItersFourBestRescue{lab}"] = (four[itc]["rescued_pct"], 1)
+        bestl1 = min(bestl1, four[itc]["load"][c]["l1_on_time_pct"]) if c != "4" else four[itc]["load"][c]["l1_on_time_pct"]
+    v["EvalItersFourBestLOneMin"] = (bestl1, 2)
+    checks["users_four_best_iterations_same_with_eight_and_twelve_cells"] = bool(v["EvalItersFourBestEight"][0] == v["EvalItersFourBestTwelve"][0])
     l1_rev = [b["load"][c]["l1_on_time_pct"] for c in ("4", "8", "12")]
     l1_only = [n36["u4_l1_only"][c]["l1_on_time_pct"] for c in ("4", "8", "12")]      # seeds 1-3
     checks["users_four_five_iterations_three_seeds"] = bool(best == 5 and all(b["load"][c]["n_seeds"] == 3 for c in ("4", "8", "12")))

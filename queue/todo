@@ -436,9 +436,73 @@ N|u3n_uma_r16_u2_f35|40|while [ $(date +%s) -lt $(date -d '2026-11-03 13:05' +%s
 # (2026-11-03 19:10) U3n2: longer NRx training for 8 RX (A at 1e-4, B at 1e-3) and 16 RX (1e-3) until 2026-11-04 19:00, in chunks of 200 min, with a learning curve every two hours (results/u3n2/curve.tsv)
 N|u3n2_train_c1|210|bash exp/u3n2_train.sh 200 "2026-11-04 19:00"
 N|u3n2_train_c2|210|bash exp/u3n2_train.sh 200 "2026-11-04 19:00"
-N|u3n2_train_c3|210|bash exp/u3n2_train.sh 200 "2026-11-04 19:00"
-N|u3n2_train_c4|210|bash exp/u3n2_train.sh 200 "2026-11-04 19:00"
-N|u3n2_train_c5|210|bash exp/u3n2_train.sh 200 "2026-11-04 19:00"
-N|u3n2_train_c6|210|bash exp/u3n2_train.sh 200 "2026-11-04 19:00"
-N|u3n2_train_c7|210|bash exp/u3n2_train.sh 200 "2026-11-04 19:00"
-N|u3n2_train_c8|210|bash exp/u3n2_train.sh 200 "2026-11-04 19:00"
+# (2026-11-04 01:35) U3n2 stopped after chunk 2 (the two-symbol 8/16-RX NRx recovered none of the conventional failures,
+# also on the training channel).  U3s: 8-RX NRx for 1-4 users on the one-symbol DMRS with ports 0, 2, 1, 3 (set a of
+# exp/u3s_train.sh) until 2026-11-05 07:00, learning curve in results/u3s/curve.tsv
+N|u3s_train_a_c1|210|bash exp/u3s_train.sh a 200 "2026-11-05 07:00"
+N|u3s_train_a_c2|210|bash exp/u3s_train.sh a 200 "2026-11-05 07:00"
+N|u3s_train_a_c3|210|bash exp/u3s_train.sh a 200 "2026-11-05 07:00"
+N|u3s_train_a_c4|210|bash exp/u3s_train.sh a 200 "2026-11-05 07:00"
+N|u3s_train_a_c5|210|bash exp/u3s_train.sh a 200 "2026-11-05 07:00"
+# (2026-11-04 21:10) E1b (docs/plan_setup_and_sensitivity.md): fronthaul distance in the real-time runs. One-way delay
+# t = 5 us/km; the samples arrive t later and the grant leaves t earlier, so the recovery deadline after the samples
+# arrive is 11.0 - 2t: 10.7 ms (30 km, the normal reach of Aerial), 10.5 ms (50 km, its extended reach), 10.2 ms (80 km). Settings of n30m_g4 (the four-GPU server of
+# Figures 14-15); the 11.0 ms runs are n30m_g4_s1-s4.
+# (2026-11-04 20:42) U3s training stopped: the learning curve of all six variants has been flat since about 10:00 (8 RX, 2 users 27-33%, 4 users 27-32% of the conventional failures). Full NRx evaluation of 8 RX, 1-4 users, with the settings of u3s_uma_r8_u{1,2,3}_f35 and u1_uma_r8_u4_b1_f35 (seeds 300-303, 48 slots, batch 1); variant d (lowest evaluation loss of set b), when a second allocation is free
+# (2026-11-04 21:15) e1rt_* and u3s_nrx_r8_u*_d_f35 moved to queue_b/side_todo (queue_b runs four-node jobs; the three
+# further nodes take side_todo steps in parallel), since the second interactive job is held by another job
+# (2026-11-04 22:10) the main runner had picked u3s_train_a_c6 at 18:50 and ran it after waiting three hours for an
+# allocation (a runner that waits for an allocation already holds its next step); that run was stopped. The 8-RX NRx
+# evaluation of variant c (2, 3, 1 users) runs here instead; queue_b runs the E5 traces on one node
+N|u3s_nrx_r8_u2_c_f35|100|[ -s /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_8rx_mu4c_u3s_weights ] || exit 1; CARRIER_GHZ=3.5 bash exp/classical.sh u3s_nrx_r8_u2_c_f35 --base-config nrx_large_8rx_mu4.cfg --num-rx 8 --users 2 --channel UMa --systems baseline_lslin_lmmse,nrx --nrx-weights /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_8rx_mu4c_u3s_weights --ebno=-2,0,2,4,6,8 --slots 48 --batch 1
+N|u3s_nrx_r8_u3_c_f35|120|[ -s /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_8rx_mu4c_u3s_weights ] || exit 1; CARRIER_GHZ=3.5 bash exp/classical.sh u3s_nrx_r8_u3_c_f35 --base-config nrx_large_8rx_mu4.cfg --num-rx 8 --users 3 --channel UMa --systems baseline_lslin_lmmse,nrx --nrx-weights /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_8rx_mu4c_u3s_weights --ebno=0,2,4,6,8,10 --slots 48 --batch 1
+N|u3s_nrx_r8_u1_c_f35|80|[ -s /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_8rx_mu4c_u3s_weights ] || exit 1; CARRIER_GHZ=3.5 bash exp/classical.sh u3s_nrx_r8_u1_c_f35 --base-config nrx_large_8rx_mu4.cfg --num-rx 8 --users 1 --channel UMa --systems baseline_lslin_lmmse,nrx --nrx-weights /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_8rx_mu4c_u3s_weights --ebno=-4,-2,0,2,4,6 --slots 48 --batch 1
+# 2026-11-08 audit (docs/audit_2026-11-08_figures_deck.md D): equal seeds (4) for Figure 15 baselines and the deadline sweep
+N|n16_all_b68_d110_f35_admit0_s3|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; NRX_FLAGS=admit=0 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 3
+N|n16_para_d110_f35_s3|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh para "1 2 3 4 6 8" 3
+N|n16_par_d110_f35_s3|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh par "1 2 3 4 6 8" 3
+N|n16_l2_d110_f35_s3|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; LANES=2 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 3
+N|n16_l4_d110_f35_s3|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; LANES=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 3
+N|s1_server_d110_f35_admit0_s3|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 NRX_FLAGS=admit=0 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 3
+N|s1_server_para_d110_f35_s3|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh para "4 8 12 16 20 24" 3
+N|s1_server_par_d110_f35_s3|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh par "4 8 12 16 20 24" 3
+N|s1_server_l2_d110_f35_s3|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 LANES=2 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 3
+N|s1_server_l4_d110_f35_s3|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 LANES=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 3
+N|n30d_d90_g1_s3|15|RT_GPUS=1 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=9.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 3
+N|n30d_d90_g4_s3|20|RT_GPUS=4 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=9.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 3
+N|n30d_d100_g1_s3|15|RT_GPUS=1 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=10.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 3
+N|n30d_d100_g4_s3|20|RT_GPUS=4 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=10.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 3
+N|n30d_d120_g1_s3|15|RT_GPUS=1 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=12.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 3
+N|n30d_d120_g4_s3|20|RT_GPUS=4 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=12.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 3
+N|n30d_d130_g1_s3|15|RT_GPUS=1 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=13.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 3
+N|n30d_d130_g4_s3|20|RT_GPUS=4 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=13.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 3
+N|n16_all_b68_d110_f35_admit0_s4|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; NRX_FLAGS=admit=0 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 4
+N|n16_para_d110_f35_s4|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh para "1 2 3 4 6 8" 4
+N|n16_par_d110_f35_s4|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh par "1 2 3 4 6 8" 4
+N|n16_l2_d110_f35_s4|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; LANES=2 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 4
+N|n16_l4_d110_f35_s4|15|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; LANES=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 4
+N|s1_server_d110_f35_admit0_s4|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 NRX_FLAGS=admit=0 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 4
+N|s1_server_para_d110_f35_s4|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh para "4 8 12 16 20 24" 4
+N|s1_server_par_d110_f35_s4|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh par "4 8 12 16 20 24" 4
+N|s1_server_l2_d110_f35_s4|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 LANES=2 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 4
+N|s1_server_l4_d110_f35_s4|20|grep -qP "^n16_data_f35\t0\t" queue/done || exit 1; RT_GPUS=4 LANES=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 4
+N|n30d_d90_g1_s4|15|RT_GPUS=1 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=9.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 4
+N|n30d_d90_g4_s4|20|RT_GPUS=4 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=9.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 4
+N|n30d_d100_g1_s4|15|RT_GPUS=1 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=10.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 4
+N|n30d_d100_g4_s4|20|RT_GPUS=4 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=10.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 4
+N|n30d_d120_g1_s4|15|RT_GPUS=1 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=12.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 4
+N|n30d_d120_g4_s4|20|RT_GPUS=4 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=12.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 4
+N|n30d_d130_g1_s4|15|RT_GPUS=1 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=13.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "1 2 3 4 6 8" 4
+N|n30d_d130_g4_s4|20|RT_GPUS=4 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.0,arrival_margin=0.15 DEADLINE=13.0 N16_DATA=n16_uma_f35 BOUND=6.8 bash exp/n16_runtime.sh all "4 8 12 16 20 24" 4
+L|n16_summary_audit_seeds|0|/global/common/software/nersc/pe/conda-envs/26.8.1/python-3.13/nersc-python/bin/python3 src/analysis/n16_summary.py > results/n16_summary.txt
+# 2026-11-08 audit: four users, 4 and 6 iterations with seeds 2-3 (equal to 5 iterations) for the per-load choice of Section 4.2
+N|n36s_u4_it4_s2|25|RT_GPUS=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 USERS=4 NRX_ITERS=4 BOUND=7.9 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.6,arrival_margin=0.15 bash exp/n16_runtime.sh all "4 8 12" 2
+N|n36s_u4_it6_s2|25|RT_GPUS=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 USERS=4 NRX_ITERS=6 BOUND=10.0 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=8.7,arrival_margin=0.15 bash exp/n16_runtime.sh all "4 8 12" 2
+N|n36s_u4_it4_s3|25|RT_GPUS=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 USERS=4 NRX_ITERS=4 BOUND=7.9 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=6.6,arrival_margin=0.15 bash exp/n16_runtime.sh all "4 8 12" 3
+N|n36s_u4_it6_s3|25|RT_GPUS=4 DEADLINE=11.0 N16_DATA=n16_uma_f35 USERS=4 NRX_ITERS=6 BOUND=10.0 CONTROLLER=/pscratch/sd/s/sgkim/kcj/airan_recovery/src/runtime/controller_arrival.py NRX_FLAGS=arrival_pred=8.7,arrival_margin=0.15 bash exp/n16_runtime.sh all "4 8 12" 3
+L|n36_summary_audit|0|/global/common/software/nersc/pe/conda-envs/26.8.1/python-3.13/nersc-python/bin/python3 src/analysis/n36_summary.py
+# 2026-11-08 audit: users 1-4 on one Eb/No grid (same SNR), 4 RX, NRx fine-tuned for 1-4 users (u3n), LMMSE + true-channel K-best
+N|u5_uma_r4_u1_f35|60|SEED0=7100 CARRIER_GHZ=3.5 bash exp/classical.sh u5_uma_r4_u1_f35 --base-config nrx_large_mu4.cfg --num-rx 4 --users 1 --channel UMa --systems baseline_lslin_lmmse,baseline_perf_csi_kbest,nrx --nrx-weights /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_mu4_u3n_weights --ebno 8,10,12,14 --slots 48 --batch 4
+N|u5_uma_r4_u2_f35|90|SEED0=7100 CARRIER_GHZ=3.5 bash exp/classical.sh u5_uma_r4_u2_f35 --base-config nrx_large_mu4.cfg --num-rx 4 --users 2 --channel UMa --systems baseline_lslin_lmmse,baseline_perf_csi_kbest,nrx --nrx-weights /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_mu4_u3n_weights --ebno 8,10,12,14 --slots 48 --batch 4
+N|u5_uma_r4_u3_f35|120|SEED0=7100 CARRIER_GHZ=3.5 bash exp/classical.sh u5_uma_r4_u3_f35 --base-config nrx_large_mu4.cfg --num-rx 4 --users 3 --channel UMa --systems baseline_lslin_lmmse,baseline_perf_csi_kbest,nrx --nrx-weights /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_mu4_u3n_weights --ebno 8,10,12,14 --slots 48 --batch 2
+N|u5_uma_r4_u4_f35|150|SEED0=7100 CARRIER_GHZ=3.5 bash exp/classical.sh u5_uma_r4_u4_f35 --base-config nrx_large_mu4.cfg --num-rx 4 --users 4 --channel UMa --systems baseline_lslin_lmmse,baseline_perf_csi_kbest,nrx --nrx-weights /pscratch/sd/s/sgkim/kcj/airan_recovery/models/nrx_large_mu4_u3n_weights --ebno 8,10,12,14 --slots 48 --batch 2
