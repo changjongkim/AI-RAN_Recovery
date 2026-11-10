@@ -5,7 +5,8 @@
 % TB (of this or another cell) at t_L1, and the recovery of this TB starts only at its latest start D - r and ends at D;
 % if it fails, the grant at D still reaches U_r = D + L, the latest uplink slot the operator allows.  So waiting delays
 % the retransmission of a TB that recovery does not decode by at most U_r - U_s.  Geometry follows the timing of
-% Section 5.1 (L1 result 1.4 ms after the slot, recovery 5.9 ms, DDDSU, grant lead 3.5 ms, D = 11.0 ms after the arrival); no value printed.
+% Section 5.1 (L1 result 1.4 ms after the slot, recovery 5.9 ms, DDDSU, grant lead 3.5 ms, D = 11.0 ms after the arrival); time starts at the uplink slot of the failed TB, so t_L1 = 1.9,
+% U_s = 7.5, D_0 = 4.0, D = 11.5 and U_r = 15.0 ms; no value printed.
 \documentclass[border=1pt]{standalone}
 \input{reverb_style}
 \newcommand{\tL}{\textit{t}\textsubscript{L1}}
@@ -20,7 +21,7 @@
   \node[rrow, minimum width=2.75cm, minimum height=0.32cm] at (1.375, -0.96) {Reverb: recovery fails};
   \node[rrow, minimum width=2.75cm, minimum height=0.46cm] at (1.375, -1.47) {Reverb: recovery fails\\[-1pt]after waiting for a GPU};
   \begin{scope}[xshift=3.2cm, x=0.63cm]
-    \def\tl{1.9} \def\tr{8.2} \def\us{7.5} \def\ur{15.0} \def\dd{11.0} \def\ls{4.7}
+    \def\tl{1.9} \def\tr{7.8} \def\us{7.5} \def\ur{15.0} \def\dd{11.5} \def\ls{5.6}
     \foreach \k in {-1,...,32} {
       \pgfmathsetmacro{\t}{0.5*\k}
       \pgfmathsetmacro{\m}{mod(\k+10, 5)}
@@ -31,27 +32,27 @@
     \node[txt, anchor=south east] at (0.5, 0.19) {Failed TB};
     \draw[black!65, line width=0.5pt, densely dashed] (\tl, -1.72) -- (\tl, 0.19);
     \node[txt, anchor=south] at (\tl, 0.19) {\tL};
-    \draw[black!65, line width=0.5pt, densely dashed] (\us - 4.0, -1.72) -- (\us - 4.0, 0.19);
-    \node[txt, anchor=south] at (\us - 4.0, 0.19) {\Dz};
+    \draw[black!65, line width=0.5pt, densely dashed] (\us - 3.5, -1.72) -- (\us - 3.5, 0.19);
+    \node[txt, anchor=south] at (\us - 3.5, 0.19) {\Dz};
     \draw[black!65, line width=0.5pt, densely dashed] (\dd, -1.72) -- (\dd, 0.19);
     \node[txt, anchor=south] at (\dd, 0.19) {\vD};
     \node[txt, anchor=south] at (\us + 0.25, 0.19) {\Us};
     \node[txt, anchor=south] at (\ur + 0.25, 0.19) {\Ur};
     % conventional: grant at the L1 result, retransmission in U_s
-    \draw[garr] (\tl, -0.48) -- (\us - 0.02, -0.48) node[pos=0.5, stxt, above=0.5pt] {Grant at the L1 result};
+    \draw[garr] (\tl, -0.48) -- (\us - 0.02, -0.48) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant at the L1 result};
     \rtx{\us}{-0.48}
     % D_0 = U_s - L: the last grant that still schedules U_s
     % the recovery fails: grant at its result, retransmission in the next uplink slot after the grant lead
-    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*6.3cm}, anchor=west] at (\tl, -0.96) {Recovery of this TB};
-    \draw[oarr] (\tr, -0.96) -- (12.48, -0.96) node[pos=0.5, stxt, above=0.5pt] {Grant at the result};
+    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*5.9cm}, anchor=west] at (\tl, -0.96) {Recovery of this TB};
+    \draw[oarr] (\tr, -0.96) -- (12.48, -0.96) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant at the result};
     \rtx{12.5}{-0.96}
     % the latest case: the GPU runs the recovery of an earlier TB, this recovery starts at D - r and ends at D
-    \node[cl, fill=white, pattern=north east lines, pattern color=black!35, minimum height=0.28cm, minimum width={0.63*2.8cm},
+    \node[cl, fill=white, pattern=north east lines, pattern color=black!35, minimum height=0.28cm, minimum width={0.63*3.7cm},
       anchor=west] at (\tl, -1.47) {};
     \node[stxt, fill=white, inner sep=0.5pt] at ({(\tl+\ls)/2}, -1.47) {Another TB};
-    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*6.3cm}, anchor=west] at (\ls, -1.47) {Recovery of this TB};
+    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*5.9cm}, anchor=west] at (\ls, -1.47) {Recovery of this TB};
     \node[stxt, anchor=north] at (\ls, -1.62) {\vD\,−\,\vr};
-    \draw[oarr] (\dd, -1.47) -- (\ur - 0.02, -1.47) node[pos=0.5, stxt, above=0.5pt] {Grant lead \vL};
+    \draw[oarr] (\dd, -1.47) -- (\ur - 0.02, -1.47) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant lead \vL};
     \rtx{\ur}{-1.47}
     % the bound
     \draw[dred, line width=0.6pt, {Latex[length=1.3mm]}-{Latex[length=1.3mm]}] (\us + 0.25, -1.88) -- (\ur + 0.25, -1.88);

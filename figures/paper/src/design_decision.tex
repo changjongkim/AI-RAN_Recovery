@@ -6,7 +6,8 @@
 % delivered earlier and U_s carries no retransmission of them.  B failed all ten code blocks and gets its grant at once,
 % as without Reverb, while its recovery runs in parallel.  Receiver Selector runs the NRx trained with interference for C
 % and the NRx trained without it for A.  Geometry follows the timing of Section 5.1 (L1 result 1.4 ms after the slot,
-% recovery 6.3 ms, DDDSU, grant lead 4 ms); no value is printed.
+% recovery path 5.9 ms, DDDSU, grant lead 3.5 ms; time starts at the uplink slot, so the L1 result is at 1.9 ms);
+% no value is printed.
 \documentclass[border=1pt]{standalone}
 \input{reverb_style}
 \newcommand{\Us}{\textit{U}\textsubscript{s}}
@@ -27,7 +28,7 @@
     \cbs{2.29}{-1.02-0.48*\k}{\f}{0.12}{0.2}
   }
   \begin{scope}[xshift=3.89cm, x=0.58cm]
-    \def\tl{1.9} \def\us{7.5} \def\tr{8.2} \def\dl{9.4}
+    \def\tl{1.9} \def\us{7.5} \def\tr{7.8} \def\dl{9.4}
     \foreach \k in {-1,...,19} {
       \pgfmathsetmacro{\t}{0.5*\k}
       \pgfmathsetmacro{\m}{mod(\k+10, 5)}
@@ -46,7 +47,7 @@
     \rtx{\us}{-0.5}
     \lone{-0.5}
     % Reverb, A: waits for its recovery, delivered earlier, no retransmission
-    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.58*6.3cm}, anchor=west] at (\tl, -1.02) {NRx trained without interference};
+    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.58*5.9cm}, anchor=west, font=\fontsize{5.6}{6.7}\selectfont] at (\tl, -1.02) {NRx trained without interference};
     \draw[dgreen, line width=0.8pt, {Latex[length=1.2mm]}-{Latex[length=1.2mm]}] (\tr + 0.05, -1.02) -- (\dl - 0.05, -1.02);
     % Reverb, B: grant at once as without Reverb, recovery in parallel
     \draw[oarr] (\tl, -1.44) -- (\us - 0.02, -1.44) node[pos=0.5, stxt, above=0.5pt] {Grant};
@@ -54,7 +55,7 @@
     \lone{-1.44}
     \draw[revline, line width=0.5pt, densely dashed, fill=nrxc!40] (\tl, -1.66) rectangle (\tr, -1.58);
     % Reverb, C: waits for its recovery with the NRx trained with interference
-    \node[cl, fill=nrxt, text=white, minimum height=0.28cm, minimum width={0.58*6.3cm}, anchor=west] at (\tl, -1.98) {NRx trained with interference};
+    \node[cl, fill=nrxt, text=white, minimum height=0.28cm, minimum width={0.58*5.9cm}, anchor=west, font=\fontsize{5.6}{6.7}\selectfont] at (\tl, -1.98) {NRx trained with interference};
     \draw[dgreen, line width=0.8pt, {Latex[length=1.2mm]}-{Latex[length=1.2mm]}] (\tr + 0.05, -1.98) -- (\dl - 0.05, -1.98);
   \end{scope}
   % why each TB is handled so, and what it costs

@@ -1,37 +1,57 @@
-% Figure (Section 2.2): one failed TB under asynchronous uplink HARQ, for the two TDD patterns of Figure 2(a).  Time
-% starts at the uplink slot of the first transmission; slots of 0.5 ms.  (1) first transmission, (2) the L1 result with
-% the CRC failure (CRC.indication to the L2 scheduler), (3) the grant that requests the retransmission, (4) the
-% retransmission in the first uplink slot after the scheduling lead time and the preparation time of the device.  The
-% example places (2) and (3) where the latency model of the evaluation places them (L1 result after 1.4 ms, 4 ms from the
-% request to the earliest retransmission); the figure prints no times, since both depend on the base station and the
-% TDD pattern.  The tinted band is the time the failed TB waits for its retransmission.
+% Figure (Section 2.2): when the retransmission of a failed TB happens under asynchronous uplink HARQ in DDDSU.  Time
+% starts at the uplink slot of the failed TB (slots of 0.5 ms), and the geometry follows the timing of Section 5.1: the
+% L1 result 1.4 ms after the samples arrive (1.9 ms after the slot starts) and the grant lead of 3.5 ms.  The uplink
+% slots at 2.5 and 5.0 ms start less than the grant lead after the L1 result and cannot carry the retransmission.
+% Top row: a grant sent from the L1 result to the latest grant for the slot at 7.5 ms (4.0 ms) schedules that slot, and
+% the L1 decodes the retransmission.  Bottom row: a later grant, which the standard allows, schedules the next uplink
+% slot at 10.0 ms, one uplink period later.  No value is printed, since the times depend on the base station and the
+% TDD pattern.
 \documentclass[border=1pt]{standalone}
 \input{reverb_style}
+\newcommand{\rtx}[2]{\draw[dred, line width=1.1pt, fill=ulc] (#1+0.04, #2-0.14) rectangle (#1+0.46, #2+0.14);}
+\newcommand{\lone}[2]{\node[cl, fill=l1c, minimum height=0.26cm, minimum width={0.76*1.4cm}, anchor=west] at (#1, #2) {L1};}
+\newcommand{\early}[2]{\draw[black!55, line width=0.5pt] (#1+0.06, #2-0.12) -- (#1+0.44, #2+0.12);}
 \begin{document}
 \begin{tikzpicture}[x=1cm, y=1cm]
-  \def\w{0.6}
-  \foreach \row/\name/\pat/\rtx in {
-      0/DDDSU/{U,D,D,D,S,U,D,D,D,S,U,D,D,D,S,U,D}/15,
-      1/DDDDDDDSUU/{U,U,D,D,D,D,D,D,D,S,U,U,D,D,D,D,D}/11} {
-    \pgfmathsetmacro{\y}{-1.12*\row}
-    \node[rowh, minimum width=2.25cm, minimum height=0.4cm] at (-1.25, \y) {\name};
-    \fill[waitc] (\w*2.8, \y-0.27) rectangle (\w*\rtx, \y+0.27);
-    \foreach \c [count=\i from 0] in \pat {
-      \if U\c\def\fc{ulc}\else\if S\c\def\fc{spc}\else\def\fc{white}\fi\fi
-      \node[cl, fill=\fc, minimum width=\w cm, minimum height=0.4cm] at (\w*\i+\w/2, \y) {\c};
+  \node[ctxrow, minimum width=2.75cm, minimum height=0.32cm] at (1.375, 0) {Uplink slots (DDDSU)};
+  \node[exrow, minimum width=2.75cm, minimum height=0.32cm] at (1.375, -0.5) {Grant without delay};
+  \node[exrow, minimum width=2.75cm, minimum height=0.32cm] at (1.375, -1.0) {Later grant};
+  \begin{scope}[xshift=3.0cm, x=0.76cm]
+    \def\tl{1.9} \def\dz{4.0} \def\us{7.5} \def\un{10.0}
+    \foreach \k in {0,...,25} {
+      \pgfmathsetmacro{\t}{0.5*\k}
+      \pgfmathsetmacro{\m}{mod(\k, 5)}
+      \ifdim \m pt = 0pt \def\c{ulc}\else\ifdim \m pt = 4pt \def\c{spc}\else\def\c{white}\fi\fi
+      \draw[black!55, line width=0.3pt, fill=\c] (\t, -0.16) rectangle (\t + 0.5, 0.16);
     }
-    \draw[dred, line width=1.3pt] (\w*\rtx+0.03, \y-0.17) rectangle (\w*\rtx+\w-0.03, \y+0.17);
-    \draw[dred, line width=1.1pt] (\w*2.8, \y-0.3) -- (\w*2.8, \y+0.3);
-    \node[num] at (\w/2, \y+0.46) {1};
-    \node[num] at (\w*2.8, \y+0.46) {2};
-    \node[num] at (\w*3.5, \y+0.46) {3};
-    \node[num] at (\w*\rtx+\w/2, \y+0.46) {4};
-    \draw[decorate, decoration={brace, amplitude=2.5pt}, black!70, line width=0.45pt]
-      (\w*3.5+0.24, \y+0.46) -- (\w*\rtx+\w/2-0.24, \y+0.46);
-    \node[ann, anchor=south] at ({(\w*3.5+\w*\rtx+\w/2)/2}, \y+0.53) {Scheduling lead and preparation};
-  }
-  \node[txt, anchor=north west] at (-2.37, -1.55) {\nm{1}\,Failed TB\enspace \nm{2}\,CRC result to L2\enspace
-    \nm{3}\,Grant\enspace \nm{4}\,Retransmission\quad\enspace \lgd{ulc}\,Uplink\enspace \lgd{spc}\,Special\enspace
-    \lgd{white}\,Downlink\enspace \lgd{waitc}\,Waiting time};
+    \draw[black, line width=1.1pt] (0, -0.16) rectangle (0.5, 0.16);
+    \early{2.5}{0} \early{5.0}{0}
+    \node[txt, anchor=south east] at (0.5, 0.19) {Failed TB};
+    \draw[black!65, line width=0.5pt, densely dashed] (\tl, -1.18) -- (\tl, 0.19);
+    \node[txt, anchor=south] at (\tl, 0.19) {L1 result};
+    \draw[black!65, line width=0.5pt, densely dashed] (\dz, -1.18) -- (\dz, 0.19);
+    \node[txt, anchor=south west] at (\dz - 0.1, 0.19) {Latest grant for this slot};
+    % grant from the L1 result to the latest grant: the retransmission uses the first uplink slot after the lead
+    \lone{0.5}{-0.5}
+    \node[cl, fill=exfill, draw=exline, minimum height=0.26cm, minimum width={0.76*2.1cm}, anchor=west] at (\tl, -0.5) {Grant window};
+    \draw[garr] (\dz, -0.5) -- (\us - 0.02, -0.5) node[pos=0.5, stxt, above=0.5pt] {Grant lead};
+    \rtx{\us}{-0.5}
+    \lone{\us + 0.5}{-0.5}
+    \node[txt, anchor=west] at (\us + 1.95, -0.5) {Decoded again};
+    % a later grant: the retransmission moves to the next uplink slot
+    \lone{0.5}{-1.0}
+    \draw[black!55, line width=0.5pt, densely dashed] (\tl, -1.0) -- (\dz, -1.0);
+    \node[cl, fill=exfill, draw=exline, minimum height=0.26cm, minimum width={0.76*2.5cm}, anchor=west] at (\dz, -1.0) {Grant window};
+    \draw[garr] (\dz + 2.5, -1.0) -- (\un - 0.02, -1.0) node[pos=0.5, stxt, above=0.5pt] {Grant lead};
+    \rtx{\un}{-1.0}
+    \lone{\un + 0.5}{-1.0}
+    \node[txt, anchor=west] at (\un + 1.95, -1.0) {Decoded again};
+    % the cost of the later grant
+    \draw[dred, line width=0.6pt, {Latex[length=1.3mm]}-{Latex[length=1.3mm]}] (\us + 0.25, -1.36) -- (\un + 0.25, -1.36);
+    \node[key, anchor=west] at (\un + 0.4, -1.36) {One uplink period later};
+  \end{scope}
+  \node[stxt, anchor=north west] at (0, -1.52) {\lgd{ulc}\,Uplink slot\enspace
+    \tikz[baseline=-0.6ex]{\draw[black!65, line width=0.35pt, fill=ulc] (0,-0.09) rectangle (0.24,0.09); \draw[black!55, line width=0.5pt] (0.03,-0.08) -- (0.21,0.08);}\,Uplink slot within the grant lead of the L1 result\enspace
+    \lgd{spc}\,Special slot\enspace \lgdrtx\,Retransmission of the TB};
 \end{tikzpicture}
 \end{document}
