@@ -70,10 +70,10 @@ def existing(names):
     return have
 
 
-def multiples(ax, bars_by_label, ours, top, fmt="{:.1f}×"):
+def multiples(ax, bars_by_label, ours, top, fmt="{:.1f}×", step=0.09):
     """Directly above each baseline bar, its value as a multiple of Reverb's bar in the same group; a label that would
     overlap the label to its left (bars of about the same height) moves up by one text line."""
-    pad, line = 0.02 * top, 0.09 * top
+    pad, line = 0.02 * top, step * top
     for j, r in enumerate(ours):
         y_prev = -np.inf
         for label, bs in bars_by_label.items():
@@ -307,9 +307,10 @@ def gpu():
             y = [conv / r["retx_per_100"] if key == "retx" else r["goodput_gain_la"] for r in rows]
             ax.plot([r["cells"] for r in rows], y, color=GPUS[label], linewidth=2.4, marker="o", markersize=5)
             # direct labels: one GPU right of its last point, four GPUs above its curve at 12 cells
-            if gpus == "one":
-                ax.text(rows[-1]["cells"] + 0.7, y[-1] + (0.0 if key == "retx" else -0.001), label, ha="left",
-                        va="center", fontsize=VALUE - 2.5, color=base.INK)
+            if gpus == "one":   # right of its last point (white box over the dotted line), or below the dotted line
+                ax.text(rows[-1]["cells"] + 0.7, y[-1] + 0.02 if key == "retx" else 0.995, label, ha="left",
+                        va="center" if key == "retx" else "top", fontsize=VALUE - 2.5, color=base.INK, zorder=5,
+                        bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
             else:
                 ya = y[[r["cells"] for r in rows].index(12)]
                 ax.text(12.4, ya + (0.12 if key == "retx" else 0.03), label, ha="left", va="bottom",
@@ -354,10 +355,11 @@ def pairing():
                   for s, k in (("Reverb", "ours"), ("AI-for-RAN", "ai_for_ran"), ("Conventional", "ai_and_ran"))}
         fig, ax = plt.subplots(figsize=PANEL)
         bs = grouped(ax, groups, series, SCHEME, width=0.27)
-        top = 24 if cell == "Macro Cell" else 20
-        multiples(ax, bs, series["Reverb"], top)
+        top = 24 if cell == "Macro Cell" else 22
+        multiples(ax, bs, series["Reverb"], top, step=0.12)   # stacked labels of bars of about the same height stay apart
         ax.axhline(series["Reverb"][0], color=REVERB, linewidth=1.4, linestyle=(0, (4, 3)), zorder=2)
         ax.set_ylim(0, top)
+        ax.set_yticks([0, 10, 20])
         ylabel(ax, Y_RETX)
         ax.tick_params(axis="x", labelsize=10.5)
         style(ax)
