@@ -16,8 +16,8 @@ the number above a baseline bar is its multiple of Reverb.  Every value is read 
                          10%) as a multiple of the conventional receiver, by SNR, macro and small cell (N6)
   eval_gpu_four, eval_gpu_one   failed TBs recovered before the deadline by cells per server, four GPUs and one GPU,
                          Reverb and the schedulers it is compared with (N16, S1)
-  eval_gpu_l1            L1 blocks past their deadline with four GPUs: no recovery, Reverb, two and four recoveries at
-                         once per GPU
+  eval_gpu_l1            late L1 results (TBs whose L1 result comes after the L1 deadline) with four GPUs: Conventional,
+                         Reverb, two and four recoveries at once per GPU
   eval_gpu_deadline      failed TBs recovered by the recovery deadline, one GPU with 4 cells and four GPUs with 16 cells
   eval_gpu_effect, eval_gpu_goodput   retransmission reduction and throughput under link adaptation by cells per server
                          with only the recoveries that finish on time (results/server_effect<suffix>.json)
@@ -33,7 +33,7 @@ the number above a baseline bar is its multiple of Reverb.  Every value is read 
                          recovery path, decoded failures, and recovered on time with four users on four GPUs (N35, N36)
   eval_iter_two          two users on four GPUs with 6 and 5 iterations: recovered on time by cells as a multiple of
                          eight iterations (N38)
-  eval_iter_tdd          late L1 results with DDSUU on four GPUs: Reverb with the fallback, without it, no recovery (N37)
+  eval_iter_tdd          late L1 results with DDSUU on four GPUs: Reverb with the fallback, without it, Conventional (N37)
   eval_effect_legend, eval_delay_legend, eval_gpu_legend, eval_rx_legend, eval_rx_bound_legend   legend strips (two rows of Figure 13)
 """
 import json
@@ -46,13 +46,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_paper_figures as base  # noqa: E402
 from make_paper_figures import plt, style, save, merged, runs, CELL, CONV, RX, GPUS, VALUE, LEGEND, PANEL, PANEL4, RES  # noqa: E402
+from make_paper_figures import (ylabel, TRUE, Y_RETX, Y_LOST, Y_DELIVERED, Y_DECODED, Y_RECOVERED, Y_REDUCTION,  # noqa: E402
+                                Y_LATE)
 
 REVERB = "#c4561d"
 SCHEME = {"Reverb": REVERB, "AI-for-RAN": RX["Real-Time NRx"], "Conventional": CONV}
 WAITS = {"Reverb, Full Wait": REVERB, "Reverb, Latency-Neutral": "#ee9b63", "Conventional": CONV}
-SCHED = {"Reverb": REVERB, "All TBs Before CRC": "#7b5ea7", "All TBs Before CRC, No Rejection": "#c9b8e6",
-         "No Rejection": "#3d5a80", "Two Recoveries per GPU": "#b23a6f", "Four Recoveries per GPU": "#e8a3c4",
-         "No Recovery": CONV}
+# the schemes of Section 5.6: Reverb, each with one choice of Recovery Scheduler changed, and Conventional (no recovery)
+SCHED = {"Reverb": REVERB, "All TBs Before CRC": "#7b5ea7", "All TBs Before CRC, Without Rejection": "#c9b8e6",
+         "Reverb Without Rejection": "#3d5a80", "Two Recoveries per GPU": "#b23a6f", "Four Recoveries per GPU": "#e8a3c4",
+         "Conventional": CONV}
 N16 = base.N16 or "d110_f35"
 ARRIVAL = "arrivalpred60arrivalmargin015"   # paper_numbers.ARRIVAL: the Reverb runs of Figure 14 (a)-(c)
 CARRIER = N16[N16.index("_"):] if "_" in N16 else ""
@@ -111,14 +114,14 @@ def effect():
         have = existing(runs(*names))
         st[g] = {s: merged(have, k) for s, k in (("Reverb", "ours"), ("AI-for-RAN", "ai_for_ran"),
                                                   ("Conventional", "ai_and_ran"))}
-    for key, name, ylab, top in (("resends_per_100", "eval_retx", "Per 100 TBs", 42),
-                                 ("residual_after_all_pct", "eval_lost", "TBs (%)", 6)):
+    for key, name, ylab, top in (("resends_per_100", "eval_retx", Y_RETX, 42),
+                                 ("residual_after_all_pct", "eval_lost", Y_LOST, 6)):
         fig, ax = plt.subplots(figsize=PANEL)
         series = {s: [st[g][s][key] for g in st] for s in SCHEME}
         bs = grouped(ax, list(st), series, SCHEME)
         multiples(ax, bs, series["Reverb"], top)
         ax.set_ylim(0, top)
-        ax.set_ylabel(ylab)
+        ylabel(ax, ylab)
         ax.tick_params(axis="x", labelsize=10.5)
         style(ax)
         save(fig, name)
@@ -138,7 +141,7 @@ def effect():
     ax.set_ylim(1, 3)
     ax.set_yticks([1, 2, 3])
     ax.set_xlabel("Speed (km/h)")
-    ax.set_ylabel("Reduction (×)")
+    ylabel(ax, Y_REDUCTION)
     style(ax, grid="both")
     save(fig, "eval_speed")
     entries = list(SCHEME.items()) + list(CELL.items())
@@ -176,13 +179,13 @@ def delay():
     ax.set_ylim(0, 100)
     ax.set_yticks([0, 50, 100])
     ax.set_xlabel("Delivery Time (ms)")
-    ax.set_ylabel("Failed TBs (%)", fontsize=13)
+    ylabel(ax, Y_DELIVERED)
     style(ax, grid="both")
     save(fig, "eval_delay_cdf")
 
     fig, ax = plt.subplots(figsize=PANEL4)
     order = ["Reverb, Full Wait", "First Transmission Only", "Reverb, Latency-Neutral", "Grant at L1 Result", "Conventional"]
-    names = ["Full Wait", "First Only", "Latency-Neutral", "Grant at L1", "Conventional"]
+    names = ["Full Wait", "First Transmission\nOnly", "Latency-Neutral", "Grant at\nL1 Result", "Conventional"]
     colors = {**WAITS, "Grant at L1 Result": GRANT_AT_L1, "First Transmission Only": "white"}
     vals = [res[k][1] for k in order]
     y = np.arange(len(order))[::-1]          # horizontal bars: the names stay readable at the panel size
@@ -191,10 +194,10 @@ def delay():
     for b, v in zip(bs, vals):
         ax.text(v + 0.5, b.get_y() + b.get_height() / 2, f"{v:.1f}", ha="left", va="center", fontsize=VALUE - 2)
     ax.set_yticks(y)
-    ax.set_yticklabels(names, fontsize=11)
+    ax.set_yticklabels(names, fontsize=10, linespacing=0.95)
     ax.set_xlim(0, 28)
     ax.set_xticks([0, 10, 20])
-    ax.set_xlabel("Per 100 TBs")
+    ax.set_xlabel("Retransmissions\nper 100 TBs", fontsize=11, linespacing=1.0)
     style(ax, grid="x")
     save(fig, "eval_delay_retx")
 
@@ -235,14 +238,15 @@ def gpu():
     rec, late = runtime_rows()
 
     def tag(policy, gpus, extra=""):
-        p = {"Reverb": "allb68", "All TBs Before CRC": "parab68", "All TBs Before CRC, No Rejection": "parb68",
-             "No Rejection": "allb68", "Two Recoveries per GPU": "allb68", "Four Recoveries per GPU": "allb68",
-             "No Recovery": "offb68"}[policy]
-        x = {"No Rejection": "admit0", "Two Recoveries per GPU": "l2", "Four Recoveries per GPU": "l4",
+        p = {"Reverb": "allb68", "All TBs Before CRC": "parab68", "All TBs Before CRC, Without Rejection": "parb68",
+             "Reverb Without Rejection": "allb68", "Two Recoveries per GPU": "allb68", "Four Recoveries per GPU": "allb68",
+             "Conventional": "offb68"}[policy]
+        x = {"Reverb Without Rejection": "admit0", "Two Recoveries per GPU": "l2", "Four Recoveries per GPU": "l4",
              "Reverb": ARRIVAL}.get(policy, "")      # Reverb: the rejection at the L1 result of Section 4.3
         return f"{p}{'g4' if gpus == 4 else ''}{N16}{x}"
 
-    shown = ["Reverb", "All TBs Before CRC", "All TBs Before CRC, No Rejection", "No Rejection", "Two Recoveries per GPU"]
+    shown = ["Reverb", "All TBs Before CRC", "All TBs Before CRC, Without Rejection", "Reverb Without Rejection",
+             "Two Recoveries per GPU"]
     for name, gpus, ticks in (("eval_gpu_four", 4, [4, 8, 12, 16, 20, 24]), ("eval_gpu_one", 1, [1, 2, 4, 6, 8])):
         fig, ax = plt.subplots(figsize=PANEL4)
         for label in reversed(shown):      # Reverb drawn last, on top
@@ -255,12 +259,12 @@ def gpu():
         ax.set_ylim(0, 55)
         ax.set_yticks([0, 25, 50])
         ax.set_xlabel("Cells per Server")
-        ax.set_ylabel("Recovered (%)", fontsize=13)
+        ylabel(ax, Y_RECOVERED)
         style(ax, grid="both")
         save(fig, name)
 
     fig, ax = plt.subplots(figsize=PANEL4)
-    for label in ("No Recovery", "Four Recoveries per GPU", "Two Recoveries per GPU", "Reverb"):
+    for label in ("Conventional", "Four Recoveries per GPU", "Two Recoveries per GPU", "Reverb"):
         r = late[tag(label, 4)]
         cells = sorted(r)
         ax.plot(cells, [max(r[c], 0.005) for c in cells], color=SCHED[label], linewidth=2.6 if label == "Reverb" else 2.0,
@@ -272,7 +276,7 @@ def gpu():
     ax.set_xticks([4, 8, 12, 16, 20, 24])
     ax.set_xlim(3.4, 24.6)
     ax.set_xlabel("Cells per Server")
-    ax.set_ylabel("Late L1 (%)", fontsize=13)
+    ylabel(ax, Y_LATE)
     style(ax, grid="both")
     save(fig, "eval_gpu_l1")
 
@@ -286,8 +290,8 @@ def gpu():
     ax.set_xlim(8.7, 13.3)
     ax.set_ylim(0, 30)
     ax.set_yticks([0, 10, 20, 30])
-    ax.set_xlabel("Deadline (ms)")
-    ax.set_ylabel("Recovered (%)", fontsize=13)
+    ax.set_xlabel("Recovery Deadline (ms)", fontsize=11.5)
+    ylabel(ax, Y_RECOVERED)
     style(ax, grid="both")
     save(fig, "eval_gpu_deadline")
 
@@ -295,7 +299,7 @@ def gpu():
     eff = json.load(open(os.path.join(RES, f"server_effect{base.SUFFIX}.json")))
     conv = eff["conventional"]["retx_per_100"]
     every = eff["rows"]["every_recovery"]
-    for name, key, ylab, ref in (("eval_gpu_effect", "retx", "Reduction (×)", conv / every["retx_per_100"]),
+    for name, key, ylab, ref in (("eval_gpu_effect", "retx", Y_REDUCTION, conv / every["retx_per_100"]),
                                  ("eval_gpu_goodput", "goodput", "Throughput (×)", every["goodput_gain_la"])):
         fig, ax = plt.subplots(figsize=PANEL4)
         for label, gpus in (("One GPU", "one"), ("Four GPUs", "four")):
@@ -317,11 +321,11 @@ def gpu():
         ax.set_ylim(0.9, 2.5 if key == "retx" else 1.4)
         ax.set_yticks([1.0, 1.5, 2.0, 2.5] if key == "retx" else [1.0, 1.1, 1.2, 1.3, 1.4])
         ax.set_xlabel("Cells per Server")
-        ax.set_ylabel(ylab, fontsize=13)
+        ylabel(ax, ylab)
         style(ax, grid="both")
         save(fig, name)
 
-    entries = [(k, SCHED[k]) for k in shown + ["Four Recoveries per GPU", "No Recovery"]]
+    entries = [(k, SCHED[k]) for k in shown + ["Four Recoveries per GPU", "Conventional"]]
     fig = plt.figure(figsize=(10.5, 1.0))
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, c in entries]
     fig.legend(handles, [k for k, _ in entries], loc="center", ncol=3, fontsize=LEGEND, borderpad=0.15,
@@ -354,13 +358,13 @@ def pairing():
         multiples(ax, bs, series["Reverb"], top)
         ax.axhline(series["Reverb"][0], color=REVERB, linewidth=1.4, linestyle=(0, (4, 3)), zorder=2)
         ax.set_ylim(0, top)
-        ax.set_ylabel("Per 100 TBs")
+        ylabel(ax, Y_RETX)
         ax.tick_params(axis="x", labelsize=10.5)
         style(ax)
         save(fig, name)
     base.legend("eval_pair_legend", list(SCHEME.items()), width=6.4)
 
-PLACE = {"Reverb": REVERB, "Reverb on AI-for-RAN": "#5b8c5a", "Real-Time NRx as Recovery": "#c99a2e",
+PLACE = {"Reverb": REVERB, "Reverb on AI-for-RAN": "#5b8c5a", "Reverb, Real-Time NRx as Recovery Receiver": "#c99a2e",
          "AI-for-RAN": RX["Real-Time NRx"], "Conventional": CONV}
 
 
@@ -371,7 +375,7 @@ def receivers():
     import paper_numbers as pn
     v, raw = pn.discussion()
     vals = {"Reverb": raw["large_recovery_retx_per_100"], "Reverb on AI-for-RAN": raw["combo_retx_per_100"],
-            "Real-Time NRx as Recovery": raw["small_recovery_retx_per_100"], "AI-for-RAN": raw["ai_for_ran_retx_per_100"],
+            "Reverb, Real-Time NRx as Recovery Receiver": raw["small_recovery_retx_per_100"], "AI-for-RAN": raw["ai_for_ran_retx_per_100"],
             "Conventional": raw["conventional_retx_per_100"]}
     fig, ax = plt.subplots(figsize=PANEL)
     bs = ax.bar(range(len(vals)), list(vals.values()), width=0.72, color=[PLACE[k] for k in vals], zorder=3)
@@ -380,7 +384,7 @@ def receivers():
         ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.5, txt, ha="center", va="bottom", fontsize=VALUE - 2.5)
     ax.set_xticks([])
     ax.set_ylim(0, 26)
-    ax.set_ylabel("Per 100 TBs")
+    ylabel(ax, Y_RETX)
     style(ax)
     save(fig, "eval_rx_retx")
 
@@ -391,11 +395,10 @@ def receivers():
     for b in bs:
         ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.4, f"{b.get_height():.1f}", ha="center", va="bottom", fontsize=VALUE - 1)
     ax.set_xticks(xs)
-    ax.set_xticklabels(["Conventional", "Real-Time\nNRx"], fontsize=10)
-    ax.set_xlabel("L1 Receiver", fontsize=12)
+    ax.set_xticklabels(["Reverb", "Reverb on\nAI-for-RAN"], fontsize=10)
     ax.set_xlim(-0.6, 2.0)
     ax.set_ylim(0, 25)
-    ax.set_ylabel("Per 100 TBs")
+    ylabel(ax, "Recovery Runs\nper 100 TBs")
     style(ax)
     save(fig, "eval_rx_runs")
 
@@ -404,22 +407,22 @@ def receivers():
     eight = json.load(open(os.path.join(RES, f"n4b_eval_s30_uma{base.SUFFIX}.json")))["recovers_pct_of_conventional_failures"]
     small = [json.load(open(os.path.join(RES, f"{n}.json"))) for n in existing(runs("n5_umi_v3", "n5_umi_more1", "n5_umi_more2"))]
     ws = np.array([r["fail_pct"]["baseline_lslin_lmmse"] * r["slots"] for r in small])
-    keys = {"K-Best": "baseline_lmmse_kbest", "Large NRx": "nrx", "True Channel": "baseline_perf_csi_kbest"}
+    keys = {"K-Best Detection": "baseline_lmmse_kbest", "Large NRx": "nrx", TRUE: "baseline_perf_csi_kbest"}
     mean = lambda rs, wt, k: float(np.dot(wt, [r["recovers_pct_of_conventional_failures"][k] for r in rs]) / wt.sum())
     groups = ["Macro,\n4 RX", "Small,\n4 RX", "Macro,\n8 RX"] if small else ["Macro,\n4 RX", "Macro,\n8 RX"]
     series = {k: [mean(four, w, s)] + ([mean(small, ws, s)] if small else []) + [eight[s]] for k, s in keys.items()}
     fig, ax = plt.subplots(figsize=PANEL)
-    colors = {"K-Best": RX["K-Best"], "Large NRx": RX["Large NRx"], "True Channel": "white"}
+    colors = {"K-Best Detection": RX["K-Best Detection"], "Large NRx": RX["Large NRx"], TRUE: "white"}
     out = grouped(ax, groups, series, colors, width=0.27)
     ax.tick_params(axis="x", labelsize=10.5)
-    for b in out["True Channel"]:
+    for b in out[TRUE]:
         b.set_hatch("////"); b.set_edgecolor(base.BOUND); b.set_linewidth(0.8)
     for label, bs in out.items():
         for b in bs:
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.0f}", ha="center", va="bottom", fontsize=VALUE - 3)
     ax.set_ylim(0, 100)
     ax.set_yticks([0, 50, 100])
-    ax.set_ylabel("Decoded (%)", fontsize=13)
+    ylabel(ax, Y_DECODED)
     style(ax)
     save(fig, "eval_rx_bound")
     # antennas and users (paper_numbers.USERS): the large NRx fine-tuned for one to four users against K-best detection
@@ -428,10 +431,10 @@ def receivers():
     for name, ant in (("eval_rx_users_four", "Four"), ("eval_rx_users_eight", "Eight")):
         rows = table[ant]
         us = sorted(rows)
-        series = {k: [rows[u][s] for u in us] for k, s in (("K-Best", "kbest"), ("Large NRx", "nrx"), ("True Channel", "true"))}
+        series = {k: [rows[u][s] for u in us] for k, s in (("K-Best Detection", "kbest"), ("Large NRx", "nrx"), (TRUE, "true"))}
         fig, ax = plt.subplots(figsize=PANEL)
         out = grouped(ax, [str(u) for u in us], series, colors, width=0.27)
-        for b in out["True Channel"]:
+        for b in out[TRUE]:
             b.set_hatch("////"); b.set_edgecolor(base.BOUND); b.set_linewidth(0.8)
         for label, bs in out.items():
             for b in bs:
@@ -440,15 +443,28 @@ def receivers():
         ax.set_ylim(0, 110)
         ax.set_yticks([0, 50, 100])
         ax.set_xlabel("Users per Slot")
-        ax.set_ylabel("Decoded (%)", fontsize=13)
+        ylabel(ax, Y_DECODED)
         style(ax)
         save(fig, name)
+    # two strips: the systems of (a) and (b) in two rows, and the receivers of (c)-(e) with the hatched bound
     items = list(PLACE.items())
-    base.legend("eval_rx_legend", items[:3], width=8.4)
-    base.legend("eval_rx_bound_legend", items[3:] + [("K-Best", RX["K-Best"]), ("Large NRx", RX["Large NRx"])], width=8.2)
+    strips = (("eval_rx_legend", [(k, plt.Rectangle((0, 0), 1, 1, color=c)) for k, c in items], 3, 0.72),
+              ("eval_rx_bound_legend", [(k, plt.Rectangle((0, 0), 1, 1, color=RX[k])) for k in ("K-Best Detection", "Large NRx")]
+               + [(TRUE, plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=base.BOUND, hatch="////", linewidth=0.8))],
+               3, 0.38))
+    for name, entries, ncol, height in strips:
+        fig = plt.figure(figsize=(10.4, height))
+        fig.legend([h for _, h in entries], [k for k, _ in entries], loc="center", ncol=ncol, fontsize=LEGEND,
+                   borderpad=0.15, columnspacing=1.6, handlelength=1.3, frameon=False)
+        for ext, kw in (("pdf", {"metadata": {"CreationDate": None, "ModDate": None}}),
+                        ("png", {"dpi": 220, "metadata": {"Software": None}})):
+            fig.savefig(os.path.join(base.OUT, f"{name}.{ext}"), **kw)
+        plt.close(fig)
+        print("wrote", name)
 
 
-AI_RATES = {"No AI": "#c4561d", "AI 4 Requests/s per GPU": "#e8955a", "AI 8 Requests/s per GPU": "#f3c9a4"}
+AI_RATES = {"Without AI": "#c4561d", "AI, 4 Requests per Second per GPU": "#e8955a",
+            "AI, 8 Requests per Second per GPU": "#f3c9a4"}
 
 
 def ai():
@@ -459,8 +475,8 @@ def ai():
     for name, g, cells in (("eval_ai_four", 4, [8, 16, 24]), ("eval_ai_one", 1, [1, 2, 4])):
         fig, ax = plt.subplots(figsize=PANEL4)
         base_tag = f"allb68{'g4' if g == 4 else ''}{N16}{ARRIVAL}"
-        ax.plot(cells, [rec[base_tag][c] for c in cells], color=AI_RATES["No AI"], linewidth=2.6, marker="o", markersize=5)
-        for label, rate in (("AI 4 Requests/s per GPU", 4), ("AI 8 Requests/s per GPU", 8)):
+        ax.plot(cells, [rec[base_tag][c] for c in cells], color=AI_RATES["Without AI"], linewidth=2.6, marker="o", markersize=5)
+        for label, rate in (("AI, 4 Requests per Second per GPU", 4), ("AI, 8 Requests per Second per GPU", 8)):
             ax.plot(cells, [n22[f"all_g{g}_r{rate}_c{c}"]["recovered_pct"] for c in cells], color=AI_RATES[label],
                     linewidth=2.2, marker="o", markersize=5)
         ax.set_xticks(cells)
@@ -468,12 +484,12 @@ def ai():
         ax.set_ylim(0, 50)
         ax.set_yticks([0, 25, 50])
         ax.set_xlabel("Cells per Server")
-        ax.set_ylabel("Recovered (%)", fontsize=13)
+        ylabel(ax, Y_RECOVERED)
         style(ax, grid="both")
         save(fig, name)
     fig, ax = plt.subplots(figsize=PANEL4)
     cells = [8, 16, 24]
-    for label, rate in (("AI 4 Requests/s per GPU", 4), ("AI 8 Requests/s per GPU", 8)):
+    for label, rate in (("AI, 4 Requests per Second per GPU", 4), ("AI, 8 Requests per Second per GPU", 8)):
         for pol, ls in (("all", "-"), ("off", (0, (4, 3)))):
             ax.plot(cells, [n22[f"{pol}_g4_r{rate}_c{c}"]["ai_within_slo_pct"] for c in cells], color=AI_RATES[label],
                     linewidth=2.2, linestyle=ls, marker="o" if pol == "all" else None, markersize=5)
@@ -482,7 +498,7 @@ def ai():
     ax.set_ylim(80, 101)
     ax.set_yticks([80, 90, 100])
     ax.set_xlabel("Cells per Server")
-    ax.set_ylabel("Within SLO (%)", fontsize=13)
+    ylabel(ax, "AI Requests\nwithin SLO (%)")
     style(ax, grid="both")
     save(fig, "eval_ai_slo")
     # N28: the MPS share of the AI process against the rejected AI requests with recovery, four GPUs and 24 cells
@@ -490,7 +506,7 @@ def ai():
     if "m80" in full.get("ai_share", {}):
         fig, ax = plt.subplots(figsize=PANEL4)
         shares = [60, 70, 80]
-        for label, rate in (("AI 4 Requests/s per GPU", 4), ("AI 8 Requests/s per GPU", 8)):
+        for label, rate in (("AI, 4 Requests per Second per GPU", 4), ("AI, 8 Requests per Second per GPU", 8)):
             k = f"all_g4_r{rate}_c24"
             vals = [n22[k]["ai_rejected_pct"]] + [full["ai_share"][f"m{m}"][k]["ai_rejected_pct"] for m in (70, 80)]
             ax.plot(shares, vals, color=AI_RATES[label], linewidth=2.2, marker="o", markersize=5)
@@ -498,11 +514,11 @@ def ai():
         ax.set_xlim(57, 83)
         ax.set_ylim(0, 10)
         ax.set_yticks([0, 5, 10])
-        ax.set_xlabel("MPS Share of AI (%)")
-        ax.set_ylabel("Rejected (%)", fontsize=13)
+        ax.set_xlabel("MPS Share of AI (%)", fontsize=13)
+        ylabel(ax, "Rejected AI\nRequests (%)")
         style(ax, grid="both")
         save(fig, "eval_ai_share")
-    base.legend("eval_ai_legend", list(AI_RATES.items()), width=9.6)
+    base.legend("eval_ai_legend", list(AI_RATES.items()), width=10.6)
 
 
 ICI = {   # bar label: (color, run structure)
@@ -555,7 +571,7 @@ def interference():
         ax.set_xticklabels([g for g, _ in groups])
         ax.set_xlim(-0.6, len(groups) - 0.4)
         ax.set_ylim(0, top)
-        ax.set_ylabel("Per 100 TBs")
+        ylabel(ax, Y_RETX)
         ax.tick_params(axis="x", labelsize=10.5)
         style(ax)
         save(fig, name)
@@ -580,7 +596,7 @@ def interference():
                     fontsize=VALUE - 3.5)
         ax.set_ylim(0, 3)
         ax.set_yticks([0, 1, 2, 3])
-        ax.set_ylabel("Reduction (×)", fontsize=13)
+        ylabel(ax, Y_REDUCTION)
         ax.set_xlabel("Slots with Interference", fontsize=11)
         ax.tick_params(axis="x", labelsize=9.5)
         style(ax)
@@ -614,7 +630,7 @@ def sensitivity():
     bs = grouped(ax, [g for g, _ in groups], series, SCHEME)
     multiples(ax, bs, series["Reverb"], 36)
     ax.set_ylim(0, 36)
-    ax.set_ylabel("Per 100 TBs")
+    ylabel(ax, Y_RETX)
     ax.tick_params(axis="x", labelsize=10.5)
     style(ax)
     save(fig, "eval_prb")
@@ -638,7 +654,7 @@ def sensitivity():
                     fontsize=VALUE - 3)
     ax.set_ylim(0, 110)
     ax.set_yticks([0, 50, 100])
-    ax.set_ylabel("Decoded (%)", fontsize=13)
+    ylabel(ax, Y_DECODED)
     ax.tick_params(axis="x", labelsize=10.5)
     style(ax)
     save(fig, "eval_users")
@@ -681,15 +697,15 @@ def network():
     ax.set_xticks([10, 15, 20])
     ax.set_ylim(1, 3.2)
     ax.set_yticks([1, 2, 3])
-    ax.set_xlabel("First Failure (%)")
-    ax.set_ylabel("Reduction (×)", fontsize=13)
+    ax.set_xlabel("Failed First\nTransmissions (%)", fontsize=12.5, linespacing=1.0)
+    ylabel(ax, Y_REDUCTION, 11.5)
     style(ax, grid="both")
     save(fig, "eval_net_ebno")
 
     e4 = json.load(open(os.path.join(RES, "e4_l1_deadline_recount.json")))
     th = [2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
     fig, ax = plt.subplots(figsize=PANEL4)
-    for label, key in (("No Recovery", "none"), ("Two Recoveries per GPU", "two"), ("Reverb", "reverb")):
+    for label, key in (("Conventional", "none"), ("Two Recoveries per GPU", "two"), ("Reverb", "reverb")):
         y = [max(max(r[f"late_pct_{t:g}"] for r in e4[key].values()), 0.005) for t in th]
         ax.plot(th, y, color=SCHED[label], linewidth=2.6 if label == "Reverb" else 2.0, marker="o", markersize=5)
     ax.set_yscale("log")
@@ -700,18 +716,18 @@ def network():
     ax.set_xticklabels(["2.5", "3", "4", "5"])
     ax.set_xlim(2.35, 5.15)
     ax.set_xlabel("L1 Deadline (ms)")
-    ax.set_ylabel("Late L1 (%)", fontsize=13)
+    ylabel(ax, Y_LATE)
     style(ax, grid="both")
     save(fig, "eval_net_l1")
     base.legend("eval_net_legend", [("Reverb, Full Wait", WAITS["Reverb, Full Wait"]),
                                     ("Reverb, Latency-Neutral", WAITS["Reverb, Latency-Neutral"]),
                                     ("AI-for-RAN", SCHEME["AI-for-RAN"])], width=8.6)
-    base.legend("eval_net_legend2", [("Two Recoveries per GPU", SCHED["Two Recoveries per GPU"]), ("No Recovery", CONV)], width=6.4)
+    base.legend("eval_net_legend2", [("Two Recoveries per GPU", SCHED["Two Recoveries per GPU"]), ("Conventional", CONV)], width=6.4)
 
 
 USER_COLORS = {"Three Users": "#86bfae", "Four Users": "#2e7d6b"}
 CELL_SHADES = {"4 Cells": "#2f4b6e", "8 Cells": "#5f86b5", "12 Cells": "#a9c1de"}
-TDD_COLORS = {"Reverb": REVERB, "Reverb Without Fallback": "#9a6fb0", "No Recovery": CONV}
+TDD_COLORS = {"Reverb": REVERB, "Reverb Without Fallback": "#9a6fb0", "Conventional": CONV}
 ITER_COLORS = {"Eight Iterations": "#6b4f2a", "Six Iterations": "#a87f4b", "Five Iterations": "#dbb98a"}
 
 
@@ -733,7 +749,7 @@ def iterations():
     ax.set_ylim(4, 12)
     ax.set_yticks([4, 8, 12])
     ax.set_xlabel("Iterations")
-    ax.set_ylabel("Path (ms)", fontsize=13)
+    ylabel(ax, "Recovery\nPath (ms)")
     style(ax, grid="both")
     save(fig, "eval_iter_path")
     fig, ax = plt.subplots(figsize=PANEL4)
@@ -744,7 +760,7 @@ def iterations():
     ax.set_ylim(0, 50)
     ax.set_yticks([0, 25, 50])
     ax.set_xlabel("Iterations")
-    ax.set_ylabel("Decoded (%)", fontsize=13)
+    ylabel(ax, Y_DECODED)
     style(ax, grid="both")
     save(fig, "eval_iter_decoded")
     fig, ax = plt.subplots(figsize=PANEL4)
@@ -755,7 +771,7 @@ def iterations():
     ax.set_ylim(0, 6)
     ax.set_yticks([0, 3, 6])
     ax.set_xlabel("Iterations")
-    ax.set_ylabel("Recovered (%)", fontsize=13)
+    ylabel(ax, Y_RECOVERED)
     style(ax, grid="both")
     save(fig, "eval_iter_server")
     base.legend("eval_iter_legend", list(USER_COLORS.items()) + list(CELL_SHADES.items()), width=10.0)
@@ -767,7 +783,7 @@ def iterations():
     late = lambda k, c: 100.0 - float(np.mean([r["l1_on_time_pct"] for r in t[k][c].values()]))
     series = {"Reverb": [late("low_priority_slice" if c == "4" else "l1_only", c) for c in cells],
               "Reverb Without Fallback": [late("same_priority", c) for c in cells],
-              "No Recovery": [late("l1_only", c) for c in cells]}
+              "Conventional": [late("l1_only", c) for c in cells]}
     fig, ax = plt.subplots(figsize=PANEL4)
     grouped(ax, cells, series, TDD_COLORS, width=0.26)
     ax.set_yscale("log")
@@ -775,7 +791,7 @@ def iterations():
     ax.set_yticks([0.01, 0.1, 1, 10, 100])
     ax.set_yticklabels(["0.01", "0.1", "1", "10", "100"])
     ax.set_xlabel("Cells per Server")
-    ax.set_ylabel("Late L1 (%)", fontsize=13)
+    ylabel(ax, Y_LATE)
     style(ax)
     save(fig, "eval_iter_tdd")
     base.legend("eval_iter_legend2", list(TDD_COLORS.items()), width=8.6)
@@ -793,7 +809,7 @@ def iterations():
     ax.set_ylim(0.8, 1.3)
     ax.set_yticks([0.8, 1.0, 1.2])
     ax.set_xlabel("Cells per Server")
-    ax.set_ylabel("Recovered (×)", fontsize=13)
+    ylabel(ax, "Failed TBs\nRecovered (\u00d7)")
     style(ax, grid="both")
     save(fig, "eval_iter_two")
     base.legend("eval_iter_legend3", list(ITER_COLORS.items()), width=8.0)

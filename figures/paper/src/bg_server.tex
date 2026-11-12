@@ -14,7 +14,7 @@
   % header row and row names
   \node[th, minimum width=2.0cm, anchor=north west, fill=white, draw=none] at (0, 0) {};
   \foreach \x/\w/\t in {2.0/3.6/{Received Samples}, 5.6/3.7/{Time of a Slot},
-                        9.3/4.5/{TB with a CRC Failure}} {
+                        9.3/4.5/{Failed TB}} {
     \node[th, minimum width=\w cm, anchor=north west] at (\x, 0) {\t};
   }
   \foreach \r/\t in {0/{Dedicated\\Hardware}, 1/{AI-RAN\\Server}} {

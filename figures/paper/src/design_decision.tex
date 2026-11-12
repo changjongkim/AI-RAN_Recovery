@@ -59,10 +59,10 @@
     \draw[dgreen, line width=0.8pt, {Latex[length=1.2mm]}-{Latex[length=1.2mm]}] (\tr + 0.05, -1.98) -- (\dl - 0.05, -1.98);
   \end{scope}
   % why each TB is handled so, and what it costs
-  \note{-0.5}{CRC fails: grant at once}{A, B, C are sent again in \Us}{black}
-  \note{-1.02}{2 of 10 blocks failed (≤ \vK): wait}{✓ Earlier, no retransmission}{dgreen}
-  \note{-1.5}{10 of 10 blocks failed (> \vK): grant}{Sent again, recovered in parallel}{black}
-  \note{-1.98}{Cell with interference: trained NRx}{✓ Earlier, no retransmission}{dgreen}
+  \note{-0.5}{CRC fails: grant at once}{A, B, C are retransmitted in \Us}{black}
+  \note{-1.02}{2 of 10 code blocks failed (≤ \vK): wait}{✓ Earlier, no retransmission}{dgreen}
+  \note{-1.5}{10 of 10 code blocks failed (> \vK): grant}{Retransmitted, recovered in parallel}{black}
+  \note{-1.98}{Cell with interference ≥ \vth}{✓ Earlier, no retransmission}{dgreen}
   \node[stxt, anchor=north west] at (0, -2.3) {\lgdrtx\,Retransmission in \Us\enspace \lgd{l1c}\,L1 decodes the retransmission\enspace
     \tikz[baseline=-0.6ex, x=1cm]{\draw[revline, line width=0.5pt, densely dashed, fill=nrxc!40] (0,-0.06) rectangle (0.3,0.06);}\,Recovery in parallel\enspace
     \tikz[baseline=-0.6ex]\draw[dgreen, line width=0.8pt, {Latex[length=1.1mm]}-{Latex[length=1.1mm]}] (0,0) -- (0.4,0);\,Earlier delivery};

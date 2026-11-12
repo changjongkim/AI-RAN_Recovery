@@ -43,14 +43,14 @@
     \rtx{\us}{-0.48}
     % D_0 = U_s - L: the last grant that still schedules U_s
     % the recovery fails: grant at its result, retransmission in the next uplink slot after the grant lead
-    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*5.9cm}, anchor=west] at (\tl, -0.96) {Recovery of this TB};
-    \draw[oarr] (\tr, -0.96) -- (12.48, -0.96) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant at the result};
+    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*5.9cm}, anchor=west] at (\tl, -0.96) {Recovery of the TB};
+    \draw[oarr] (\tr, -0.96) -- (12.48, -0.96) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant at the recovery result};
     \rtx{12.5}{-0.96}
     % the latest case: the GPU runs the recovery of an earlier TB, this recovery starts at D - r and ends at D
     \node[cl, fill=white, pattern=north east lines, pattern color=black!35, minimum height=0.28cm, minimum width={0.63*3.7cm},
       anchor=west] at (\tl, -1.47) {};
-    \node[stxt, fill=white, inner sep=0.5pt] at ({(\tl+\ls)/2}, -1.47) {Another TB};
-    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*5.9cm}, anchor=west] at (\ls, -1.47) {Recovery of this TB};
+    \node[stxt, fill=white, inner sep=0.5pt] at ({(\tl+\ls)/2}, -1.47) {Earlier TB};
+    \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*5.9cm}, anchor=west] at (\ls, -1.47) {Recovery of the TB};
     \node[stxt, anchor=north] at (\ls, -1.62) {\vD\,−\,\vr};
     \draw[oarr] (\dd, -1.47) -- (\ur - 0.02, -1.47) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant lead \vL};
     \rtx{\ur}{-1.47}

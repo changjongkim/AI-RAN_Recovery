@@ -81,6 +81,21 @@ def legend(name, entries, width=None):
     print("wrote", name)
 
 
+# One name per quantity in every panel and in the text (2026-11-11 terminology pass): the y labels name what is
+# counted, and two lines keep them within the 1.85 in canvas.
+Y_RETX = "Retransmissions\nper 100 TBs"
+Y_LOST = "Lost TBs (%)"
+Y_DELIVERED = "Failed TBs\nDelivered (%)"
+Y_DECODED = "Failed TBs\nDecoded (%)"
+Y_RECOVERED = "Failed TBs\nRecovered (%)"
+Y_REDUCTION = "Retransmission\nReduction (\u00d7)"
+Y_LATE = "Late L1\nResults (%)"
+
+
+def ylabel(ax, text, size=12.5):
+    ax.set_ylabel(text, fontsize=size, linespacing=1.0)
+
+
 def pairs():
     """For N receive antennas and i.i.d. Rayleigh channels, the squared correlation of two users' channels,
     |h1^H h2|^2 / (|h1|^2 |h2|^2), follows Beta(1, N-1).  Its CDF in the correlation x is 1 - (1 - x^2)^(N-1).
@@ -122,14 +137,15 @@ RES = os.path.join(ROOT, "results")
 SUFFIX = os.environ.get("RESULT_SUFFIX", "")
 N16 = os.environ.get("N16_SUFFIX", "")   # "d110_f35": GPU runtime at the 11.0 ms deadline, 3.5 GHz slots
 CELL = {"Macro Cell": "#2b6cb0", "Small Cell": "#9ec5ea"}
-RX = {"More Iterations": "#dedcd3", "Iterative": "#c2bfb2", "K-Best": "#a39f8f", "Real-Time NRx": "#f3c27a",
-      "Large NRx": "#e07b39"}
+RX = {"More LDPC Iterations": "#dedcd3", "Iterative Detection and Decoding": "#c2bfb2", "K-Best Detection": "#a39f8f",
+      "Real-Time NRx": "#f3c27a", "Large NRx": "#e07b39"}
+TRUE = "K-Best Detection, True Channel"   # the hatched bar: an upper bound
 CONV = "#6b685c"                       # the conventional receiver (cuPHY)
 BOUND = "#8c897b"                      # receivers with the true channel: an upper bound
 GPUS = {"One GPU": "#9a9a92", "Four GPUs": "#2f8f6f"}
 NRX = {"NRx Trained without Interference": "#e07b39", "NRx Trained with Interference": "#8a3d0f"}
 L1_MEDIAN_MS = 1.4                     # median cuPHY run time per slot, the Timing class of src/analysis/paper_numbers.py
-WAIT = {"Retransmission Only": "#6b685c", "Wait for Recovery": "#c4561d"}
+WAIT = {"Conventional": "#6b685c", "Wait for Every Recovery": "#c4561d"}
 
 
 def runs(*names):
@@ -199,13 +215,13 @@ CONDITIONS = {   # macro cell runs, small cell runs (each list: runs of one cond
 
 def motivation_failures():
     st = {c: (merged(runs(*m)), merged(runs(*s))) for c, (m, s) in CONDITIONS.items()}
-    for key, name, ylab, top in (("resends_per_100", "mot_retx", "Per 100 TBs", 35),
-                                 ("residual_after_all_pct", "mot_lost", "TBs (%)", 5)):
+    for key, name, ylab, top in (("resends_per_100", "mot_retx", Y_RETX, 35),
+                                 ("residual_after_all_pct", "mot_lost", Y_LOST, 5)):
         fig, ax = plt.subplots(figsize=PANEL)
         bars(ax, list(st), {"Macro Cell": [st[c][0][key] for c in st], "Small Cell": [st[c][1][key] for c in st]}, CELL,
              values=False)
         ax.set_ylim(0, top)
-        ax.set_ylabel(ylab)
+        ylabel(ax, ylab)
         ax.tick_params(axis="x", labelsize=10.5)
         style(ax)
         save(fig, name)
@@ -233,14 +249,14 @@ def motivation_redecode():
     names = runs("n5_uma_v3", "n5_uma_more1", "n5_uma_more2", "n5_uma_more3")
     reps = [json.load(open(os.path.join(RES, f"{n}.json"))) for n in names]
     fails = np.array([r["fail_pct"]["baseline_lslin_lmmse"] * r["slots"] for r in reps])   # weight: failed TBs
-    keys = {"More Iterations": "baseline_lslin_lmmse@50", "Iterative": "lslin_idd3", "K-Best": "baseline_lmmse_kbest",
-            "Real-Time NRx": "nrx_rt", "Large NRx": "nrx"}
+    keys = {"More LDPC Iterations": "baseline_lslin_lmmse@50", "Iterative Detection and Decoding": "lslin_idd3",
+            "K-Best Detection": "baseline_lmmse_kbest", "Real-Time NRx": "nrx_rt", "Large NRx": "nrx"}
     vals = {k: float(np.dot(fails, [r["recovers_pct_of_conventional_failures"][s] for r in reps]) / fails.sum())
             for k, s in keys.items()}
     bound = float(np.dot(fails, [r["recovers_pct_of_conventional_failures"]["baseline_perf_csi_kbest"] for r in reps]) / fails.sum())
-    fig, ax = plt.subplots(figsize=PANEL4)
+    fig, ax = plt.subplots(figsize=(2 * PANEL4[0], PANEL4[1]))   # two panels wide: the receiver names in full
     # the receivers, and K-best detection with the true channel (an upper bound) as a hatched last bar
-    vals["True Channel"] = bound
+    vals[TRUE] = bound
     y = np.arange(len(vals))[::-1]
     colors = [RX[k] for k in vals if k in RX] + ["white"]
     bs = ax.barh(y, list(vals.values()), height=0.62, color=colors, zorder=3)
@@ -251,7 +267,7 @@ def motivation_redecode():
     ax.set_yticklabels(list(vals), fontsize=11.5)
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 50, 100])
-    ax.set_xlabel("Decoded (%)")
+    ax.set_xlabel("Failed TBs Decoded (%)")
     style(ax, grid="x")
     save(fig, "mot_receivers")
 
@@ -261,7 +277,7 @@ def motivation_redecode():
                                     for n in (2, 4, 8)] for c in CELL}, CELL, fmt="{:.0f}")
     ax.set_ylim(0, 100)
     ax.set_yticks([0, 50, 100])
-    ax.set_ylabel("Decoded (%)", fontsize=13)
+    ylabel(ax, Y_DECODED)
     ax.set_xlabel("Receive Antennas")
     style(ax)
     save(fig, "mot_estimate")
@@ -270,7 +286,7 @@ def motivation_redecode():
     one = {k: next(r for r in lanes[k] if r["lanes"] == 1)["latency_ms_mean"] for k in ("small", "large")}
     t = {"L1\n(cuPHY)": (L1_MEDIAN_MS, CONV), "Real-Time\nNRx": (one["small"], RX["Real-Time NRx"]),
          "Large\nNRx": (one["large"], RX["Large NRx"])}
-    fig, ax = plt.subplots(figsize=PANEL4)
+    fig, ax = plt.subplots(figsize=PANEL)   # (c) and (d) share the second row of Figure 4
     bs = ax.bar(range(len(t)), [v for v, _ in t.values()], width=0.55, color=[c for _, c in t.values()], zorder=3)
     for b, (v, _) in zip(bs, t.values()):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.1, f"{v:.1f}", ha="center", va="bottom", fontsize=VALUE)
@@ -285,14 +301,14 @@ def motivation_redecode():
     # failed TB (MotGpuTimePerSlot)
     share = slot_fail_share(runs("n3_uma_v3_cb", "n3_uma_v3_more"))
     path = Timing.path       # the whole recovery path occupies the GPU, not only the NRx inference
-    t = {"L1": (L1_MEDIAN_MS, CONV), "Every\nSlot": (path, "#f6c9a6"),
-         "Failed\nSlots": (share * path, RX["Large NRx"])}
-    fig, ax = plt.subplots(figsize=PANEL4)
+    t = {"L1\n(cuPHY)": (L1_MEDIAN_MS, CONV), "Recovery,\nEvery Slot": (path, "#f6c9a6"),
+         "Recovery,\nFailed Slots": (share * path, RX["Large NRx"])}
+    fig, ax = plt.subplots(figsize=PANEL)
     bs = ax.bar(range(len(t)), [v for v, _ in t.values()], width=0.55, color=[c for _, c in t.values()], zorder=3)
     for b, (v, _) in zip(bs, t.values()):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.1, f"{v:.1f}", ha="center", va="bottom", fontsize=VALUE)
     ax.set_xticks(range(len(t)))
-    ax.set_xticklabels(list(t), fontsize=11)
+    ax.set_xticklabels(list(t), fontsize=10)
     ax.set_ylim(0, 6.6)   # the Every Slot bar (5.7 ms) and its label stay inside (5.4 cut it before 2026-11-08)
     ax.set_ylabel("Time (ms)")
     style(ax)
@@ -308,7 +324,7 @@ def motivation_redecode():
     bars(ax, ["1-3", "4-6", "7-9", "All 10"], series, CELL, fmt="{:.0f}")
     ax.set_ylim(0, 118)
     ax.set_yticks([0, 50, 100])
-    ax.set_ylabel("Recovered (%)", fontsize=13)
+    ylabel(ax, Y_DECODED)
     ax.set_xlabel("Failed Code Blocks of a TB")
     style(ax)
     save(fig, "mot_codeblocks")
@@ -344,7 +360,7 @@ def motivation_delay():
     sep = [None] + [g[f"sep_c{t}"] for t in range(1, total)]
     both = [None] + [g[f"sep_c{t}"] | g[f"nrx_c{t}"] for t in range(1, total)]
     fig, ax = plt.subplots(figsize=PANEL)
-    for label, pol, steps in (("Retransmission Only", "harq_only", sep), ("Wait for Recovery", "wait", both)):
+    for label, pol, steps in (("Conventional", "harq_only", sep), ("Wait for Every Recovery", "wait", both)):
         done, _ = simulate(conv, rec, steps, None, pol, "DDDSU", Timing, l1_steps=sep)
         d = np.sort(done[~conv])
         x = np.concatenate([[0], np.repeat(d[np.isfinite(d)], 2), [55]])
@@ -355,7 +371,7 @@ def motivation_delay():
     ax.set_ylim(0, 100)
     ax.set_yticks([0, 50, 100])
     ax.set_xlabel("Delivery Time (ms)")
-    ax.set_ylabel("Failed TBs (%)", fontsize=13.5)
+    ylabel(ax, Y_DELIVERED, 13)
     style(ax, grid="both")
     save(fig, "mot_delay")
 
@@ -375,7 +391,7 @@ def motivation_server():
     ax.set_ylim(0, 55)
     ax.set_yticks([0, 25, 50])
     ax.set_xlabel("Cells per Server")
-    ax.set_ylabel("Recovered (%)", fontsize=13)
+    ylabel(ax, Y_RECOVERED)
     style(ax, grid="both")
     save(fig, "mot_gpu")
 
@@ -405,7 +421,7 @@ def motivation_server():
         ax.text(b.get_x() + b.get_width() / 2, r["latency_ms_mean"] + 0.4, f"{r['latency_ms_mean']:.1f}",
                 ha="center", va="bottom", fontsize=VALUE)
     ax.set_xticks([r["lanes"] for r in lanes])
-    ax.set_xlabel("Runs at Once")
+    ax.set_xlabel("Concurrent Runs")
     ax.set_ylim(0, 25)
     ax.set_ylabel("Time (ms)")
     style(ax)
@@ -418,7 +434,7 @@ def motivation_server():
         ax.text(b.get_x() + b.get_width() / 2, r["runs_per_s"] + 6, f"{r['runs_per_s']:.0f}", ha="center", va="bottom",
                 fontsize=VALUE)
     ax.set_xticks([r["lanes"] for r in lanes])
-    ax.set_xlabel("Runs at Once")
+    ax.set_xlabel("Concurrent Runs")
     ax.set_ylim(0, 300)
     ax.set_yticks([0, 100, 200, 300])
     ax.set_ylabel("Runs per Second", fontsize=11.5)
@@ -441,7 +457,7 @@ def motivation_server():
         ax.set_ylim(1, 3)
         ax.set_yticks([1, 2, 3])
         ax.set_xlabel("Interference (dB)")
-        ax.set_ylabel("Reduction (\u00d7)")
+        ylabel(ax, Y_REDUCTION)
         style(ax, grid="both")
         save(fig, name)
     legend("mot_gpu_legend", list(GPUS.items()))

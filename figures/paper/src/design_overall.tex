@@ -38,7 +38,7 @@
   \tbc{2.5}{-1.36}{B}
   \draw[arr] (3.05, -1.36) -- (3.35, -1.36);
   \node[txt, anchor=west] at (3.38, -1.36) {Grant at once};
-  \node[ann, font=\tabsize\itshape] at (3.675, -1.86) {Wait if ≤ \vK\ blocks failed};
+  \node[ann, font=\tabsize\itshape, align=center] at (3.675, -1.9) {Wait if ≤ \vK\ of the\\[-1.5pt]code blocks failed};
   % selector (x0 = 5.25): interference of the cell against theta
   \node[txt, anchor=west] at (5.36, -1.0) {A, B};
   \draw[black!60, line width=0.35pt, fill=black!25] (5.98, -1.07) rectangle (6.45, -0.93);
@@ -46,7 +46,7 @@
   \draw[black!60, line width=0.35pt, fill=black!25] (5.98, -1.43) rectangle (7.1, -1.29);
   \draw[black, line width=0.7pt, densely dashed] (6.75, -0.86) -- (6.75, -1.5);
   \node[stxt, anchor=north] at (6.75, -1.5) {\vth};
-  \node[ann, font=\tabsize\itshape] at (6.725, -1.86) {Trained NRx if ≥ \vth};
+  \node[ann, font=\tabsize\itshape, align=center] at (6.725, -1.9) {Interference ≥ \vth: NRx\\[-1.5pt]trained with interference};
   \draw[arr] (7.2, -1.0) -- (7.45, -1.0);
   \draw[arr] (7.2, -1.36) -- (7.45, -1.36);
   \node[cl, fill=nrxc, minimum width=0.45cm, minimum height=0.26cm] at (7.72, -1.0) {NRx};
@@ -102,7 +102,7 @@
   % ------------------------------------------------------------------ paths between the tiers
   \node[barrow, minimum height=0.4cm, shape border rotate=270] at (0.925, -2.47) {};
   \node[num] at (0.55, -2.47) {1};
-  \node[txt, anchor=west] at (1.12, -2.47) {Keep the samples};
+  \node[txt, anchor=west] at (1.12, -2.47) {Store the samples};
   \node[txt] at (6.45, -2.47) {\tikz[baseline=-0.6ex]{\draw[exline, fill=exfill, line width=0.6pt] (0,-0.1) rectangle (0.3,0.1);}\,Exists without Reverb\qquad
     \tikz[baseline=-0.6ex]{\draw[revline, fill=revfill, line width=0.8pt] (0,-0.1) rectangle (0.3,0.1);}\,Added by Reverb};
   \node[barrow, minimum height=0.4cm, shape border rotate=270] at (9.775, -2.47) {};
