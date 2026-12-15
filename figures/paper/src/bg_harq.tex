@@ -50,7 +50,8 @@
     \draw[dred, line width=0.6pt, {Latex[length=1.3mm]}-{Latex[length=1.3mm]}] (\us + 0.25, -1.36) -- (\un + 0.25, -1.36);
     \node[key, anchor=west] at (\un + 0.4, -1.36) {One uplink period later};
   \end{scope}
-  \node[stxt, anchor=north west] at (0, -1.52) {\lgd{ulc}\,Uplink slot\enspace
+  % legend: top center of the figure
+  \node[lgdtop] at ([yshift=3pt]current bounding box.north) {\lgd{ulc}\,Uplink slot\enspace
     \tikz[baseline=-0.6ex]{\draw[black!65, line width=0.35pt, fill=ulc] (0,-0.09) rectangle (0.24,0.09); \draw[black!55, line width=0.5pt] (0.03,-0.08) -- (0.21,0.08);}\,Uplink slot within the grant lead of the L1 result\enspace
     \lgd{spc}\,Special slot\enspace \lgdrtx\,Retransmission of the TB};
 \end{tikzpicture}

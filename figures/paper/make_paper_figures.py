@@ -43,6 +43,7 @@ ANT = {2: "#9cc3ea", 4: "#4f8fd6", 8: "#1f4e96"}
 INK, MUTED, GRID, AXIS = "#0b0b0b", "#52514e", "#e1e0d9", "#c3c2b7"
 PANEL = (3.4, 1.85)
 PANEL4 = (2.6, 1.85)                   # four panels in a row of the text width (scale 0.51)
+ROW4 = 2.05                            # height of the one-row figures of the motivation
 VALUE, LEGEND = 12, 14
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 14, "font.weight": "normal",
@@ -70,6 +71,14 @@ def save(fig, name):
     print("wrote", name)
 
 
+def inner_legend(ax, entries, loc="upper center", ncol=None, size=11, **kw):
+    """The legend of one panel inside its axes (colored squares).  A strip above the figure is only for a legend that every
+    panel of the figure uses (user, 2026-12-14)."""
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, c in entries]
+    ax.legend(handles, [k for k, _ in entries], loc=loc, ncol=ncol or len(entries), fontsize=size, frameon=False, borderpad=0.1,
+              borderaxespad=0.15, handlelength=0.9, handleheight=0.9, handletextpad=0.4, columnspacing=0.9, labelspacing=0.25, **kw)
+
+
 def legend(name, entries, width=None):
     fig = plt.figure(figsize=(width or 1.9 * len(entries) + 0.6, 0.38))
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, c in entries]
@@ -93,7 +102,7 @@ Y_LATE = "Late L1\nResults (%)"
 
 
 def ylabel(ax, text, size=12.5):
-    ax.set_ylabel(text, fontsize=size, linespacing=1.0)
+    ax.set_ylabel(text, fontsize=size, linespacing=1.15)
 
 
 def pairs():
@@ -143,11 +152,7 @@ TRUE = "K-Best Detection, True Channel"   # the hatched bar: an upper bound
 CONV = "#6b685c"                       # the conventional receiver (cuPHY)
 BOUND = "#8c897b"                      # receivers with the true channel: an upper bound
 GPUS = {"One GPU": "#9a9a92", "Four GPUs": "#2f8f6f"}
-NRX = {"NRx Trained without Interference": "#e07b39", "NRx Trained with Interference": "#8a3d0f"}
 L1_MEDIAN_MS = 1.4                     # median cuPHY run time per slot, the Timing class of src/analysis/paper_numbers.py
-WAIT = {"Conventional": "#6b685c", "Wait for Every Recovery": "#c4561d"}
-
-
 def runs(*names):
     return [n + SUFFIX for n in names]
 
@@ -157,38 +162,6 @@ def merged(names, structure="ai_and_ran"):
     rows = [json.load(open(os.path.join(RES, f"{n}.json")))["all"][structure] for n in names]
     w = np.array([r["tbs"] for r in rows], float)
     return {k: float(np.dot(w, [r[k] for r in rows]) / w.sum()) for k in ("resends_per_100", "residual_after_all_pct")}
-
-
-def traces(names):
-    corr, conv, rec, cb = [], [], [], []
-    for n in names:
-        for f in sorted(glob.glob(os.path.join(RES, n, "c*.npz")), key=lambda f: int(re.search(r"c(\d+)\.npz$", f).group(1))):
-            z = np.load(f)
-            u = z["conv_t0"].shape[1]
-            corr.append(np.repeat(z["corr"][:, 0], u))
-            conv.append(z["conv_t0"].reshape(-1))
-            rec.append(z["nrx_c0"].reshape(-1))
-            cb.append(z["cbfail_t0"].reshape(-1))
-    return [np.concatenate(x) for x in (corr, conv, rec, cb)]
-
-
-def slot_fail_share(names):
-    """Share of the uplink slots with at least one failed TB (MotSlotsWithFailure of src/analysis/paper_numbers.py)."""
-    fails = []
-    for n in names:
-        for f in sorted(glob.glob(os.path.join(RES, n, "c*.npz"))):
-            fails.append(~np.load(f)["conv_t0"].all(axis=1))
-    return float(np.concatenate(fails).mean())
-
-
-def antennas(cell, num_rx):
-    """Result of the receive-antenna runs: macro cells p1_uma_ant<n>, small cells p1_ant<n>_v3 (2.14 GHz side-pool
-    items) or p1_umi_ant<n>_f35 (3.5 GHz)."""
-    if cell == "Macro Cell":
-        name = f"p1_uma_ant{num_rx}" + SUFFIX
-    else:
-        name = f"p1_ant{num_rx}_v3" if not SUFFIX else f"p1_umi_ant{num_rx}" + SUFFIX
-    return json.load(open(os.path.join(RES, f"{name}.json")))
 
 
 def bars(ax, groups, series, colors, fmt="{:.1f}", values=True, width=0.38):
@@ -204,133 +177,6 @@ def bars(ax, groups, series, colors, fmt="{:.1f}", values=True, width=0.38):
     ax.set_xticklabels(groups)
 
 
-CONDITIONS = {   # macro cell runs, small cell runs (each list: runs of one condition, different seeds)
-    "3\nkm/h": (("n3_uma_v3_cb", "n3_uma_v3_more"), ("n1_umi_v3_cb",)),
-    "30\nkm/h": (("n3_uma_v30", "n3_uma_v30_more"), ("n1_umi_v30",)),
-    "120\nkm/h": (("n3_uma_v120", "n3_uma_v120_more"), ("n3_umi_v120",)),
-    "Direct\nPath": (("n3_uma_los_v3", "n3_uma_los_more"), ("p1_umi_los_v3", "p1_umi_los_more")),
-    "Blocked\nPath": (("n3_uma_nlos_v3", "n3_uma_nlos_more"), ("p1_umi_nlos_v3", "p1_umi_nlos_more")),
-}
-
-
-def motivation_failures():
-    st = {c: (merged(runs(*m)), merged(runs(*s))) for c, (m, s) in CONDITIONS.items()}
-    for key, name, ylab, top in (("resends_per_100", "mot_retx", Y_RETX, 35),
-                                 ("residual_after_all_pct", "mot_lost", Y_LOST, 5)):
-        fig, ax = plt.subplots(figsize=PANEL)
-        bars(ax, list(st), {"Macro Cell": [st[c][0][key] for c in st], "Small Cell": [st[c][1][key] for c in st]}, CELL,
-             values=False)
-        ax.set_ylim(0, top)
-        ylabel(ax, ylab)
-        ax.tick_params(axis="x", labelsize=10.5)
-        style(ax)
-        save(fig, name)
-    edges = [0.0, 0.2, 0.4, 0.6, 0.8, 1.01]
-    fig, ax = plt.subplots(figsize=PANEL)
-    series = {}
-    for label, names in (("Macro Cell", runs("n3_uma_v3_cb", "n3_uma_v3_more")), ("Small Cell", runs("n1_umi_v3_cb"))):
-        corr, conv, _, _ = traces(names)
-        series[label] = [100 * (~conv[(corr >= lo) & (corr < hi)]).mean() for lo, hi in zip(edges[:-1], edges[1:])]
-    for i, (label, vals) in enumerate(series.items()):
-        x = np.arange(5) * 0.2 + 0.1 + (i - 0.5) * 0.08
-        ax.bar(x, vals, width=0.075, color=CELL[label], zorder=3)
-    ax.set_xlim(0, 1)
-    ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_xticklabels(["", "0.2", "0.4", "0.6", "0.8", "1"])
-    ax.set_ylim(0, 35)
-    ax.set_ylabel("Failed TBs (%)", fontsize=13.5)
-    ax.set_xlabel("Correlation of Two Users")
-    style(ax)
-    save(fig, "mot_corr")
-    legend("mot_fail_legend", list(CELL.items()))
-
-
-def motivation_redecode():
-    names = runs("n5_uma_v3", "n5_uma_more1", "n5_uma_more2", "n5_uma_more3")
-    reps = [json.load(open(os.path.join(RES, f"{n}.json"))) for n in names]
-    fails = np.array([r["fail_pct"]["baseline_lslin_lmmse"] * r["slots"] for r in reps])   # weight: failed TBs
-    keys = {"More LDPC Iterations": "baseline_lslin_lmmse@50", "Iterative Detection and Decoding": "lslin_idd3",
-            "K-Best Detection": "baseline_lmmse_kbest", "Real-Time NRx": "nrx_rt", "Large NRx": "nrx"}
-    vals = {k: float(np.dot(fails, [r["recovers_pct_of_conventional_failures"][s] for r in reps]) / fails.sum())
-            for k, s in keys.items()}
-    bound = float(np.dot(fails, [r["recovers_pct_of_conventional_failures"]["baseline_perf_csi_kbest"] for r in reps]) / fails.sum())
-    fig, ax = plt.subplots(figsize=(2 * PANEL4[0], PANEL4[1]))   # two panels wide: the receiver names in full
-    # the receivers, and K-best detection with the true channel (an upper bound) as a hatched last bar
-    vals[TRUE] = bound
-    y = np.arange(len(vals))[::-1]
-    colors = [RX[k] for k in vals if k in RX] + ["white"]
-    bs = ax.barh(y, list(vals.values()), height=0.62, color=colors, zorder=3)
-    bs[-1].set_hatch("////"); bs[-1].set_edgecolor(BOUND); bs[-1].set_linewidth(0.8)
-    for b, v in zip(bs, vals.values()):
-        ax.text(v + 1.5, b.get_y() + b.get_height() / 2, f"{v:.0f}", ha="left", va="center", fontsize=VALUE)
-    ax.set_yticks(y)
-    ax.set_yticklabels(list(vals), fontsize=11.5)
-    ax.set_xlim(0, 100)
-    ax.set_xticks([0, 50, 100])
-    ax.set_xlabel("Failed TBs Decoded (%)")
-    style(ax, grid="x")
-    save(fig, "mot_receivers")
-
-    # (b) the failed TBs of the LMMSE estimate that K-best detection decodes with the true channel, by receive antennas
-    fig, ax = plt.subplots(figsize=PANEL4)
-    bars(ax, ["2", "4", "8"], {c: [antennas(c, n)["recovers_pct_of_conventional_failures"]["baseline_perf_csi_kbest"]
-                                    for n in (2, 4, 8)] for c in CELL}, CELL, fmt="{:.0f}")
-    ax.set_ylim(0, 100)
-    ax.set_yticks([0, 50, 100])
-    ylabel(ax, Y_DECODED)
-    ax.set_xlabel("Receive Antennas")
-    style(ax)
-    save(fig, "mot_estimate")
-
-    lanes = json.load(open(os.path.join(RES, "n13_lanes.json")))
-    one = {k: next(r for r in lanes[k] if r["lanes"] == 1)["latency_ms_mean"] for k in ("small", "large")}
-    t = {"L1\n(cuPHY)": (L1_MEDIAN_MS, CONV), "Real-Time\nNRx": (one["small"], RX["Real-Time NRx"]),
-         "Large\nNRx": (one["large"], RX["Large NRx"])}
-    fig, ax = plt.subplots(figsize=PANEL)   # (c) and (d) share the second row of Figure 4
-    bs = ax.bar(range(len(t)), [v for v, _ in t.values()], width=0.55, color=[c for _, c in t.values()], zorder=3)
-    for b, (v, _) in zip(bs, t.values()):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.1, f"{v:.1f}", ha="center", va="bottom", fontsize=VALUE)
-    ax.set_xticks(range(len(t)))
-    ax.set_xticklabels(list(t), fontsize=11)
-    ax.set_ylim(0, 5.4)
-    ax.set_ylabel("Time (ms)")
-    style(ax)
-    save(fig, "mot_runtime")
-
-    # (d) GPU time per uplink slot of a macro cell: the L1, the large NRx for every slot, and only for the slots with a
-    # failed TB (MotGpuTimePerSlot)
-    share = slot_fail_share(runs("n3_uma_v3_cb", "n3_uma_v3_more"))
-    path = Timing.path       # the whole recovery path occupies the GPU, not only the NRx inference
-    t = {"L1\n(cuPHY)": (L1_MEDIAN_MS, CONV), "Recovery,\nEvery Slot": (path, "#f6c9a6"),
-         "Recovery,\nFailed Slots": (share * path, RX["Large NRx"])}
-    fig, ax = plt.subplots(figsize=PANEL)
-    bs = ax.bar(range(len(t)), [v for v, _ in t.values()], width=0.55, color=[c for _, c in t.values()], zorder=3)
-    for b, (v, _) in zip(bs, t.values()):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.1, f"{v:.1f}", ha="center", va="bottom", fontsize=VALUE)
-    ax.set_xticks(range(len(t)))
-    ax.set_xticklabels(list(t), fontsize=10)
-    ax.set_ylim(0, 6.6)   # the Every Slot bar (5.7 ms) and its label stay inside (5.4 cut it before 2026-11-08)
-    ax.set_ylabel("Time (ms)")
-    style(ax)
-    save(fig, "mot_gputime")
-
-    fig, ax = plt.subplots(figsize=PANEL)
-    series = {}
-    for label, names in (("Macro Cell", runs("n3_uma_v3_cb", "n3_uma_v3_more")), ("Small Cell", runs("n1_umi_v3_cb"))):
-        _, conv, rec, cb = traces(names)
-        f = ~conv
-        groups = [(1, 3), (4, 6), (7, 9), (10, 10)]
-        series[label] = [100 * (rec[f & (cb >= lo) & (cb <= hi)]).mean() for lo, hi in groups]
-    bars(ax, ["1-3", "4-6", "7-9", "All 10"], series, CELL, fmt="{:.0f}")
-    ax.set_ylim(0, 118)
-    ax.set_yticks([0, 50, 100])
-    ylabel(ax, Y_DECODED)
-    ax.set_xlabel("Failed Code Blocks of a TB")
-    style(ax)
-    save(fig, "mot_codeblocks")
-    legend("mot_time_legend", list(WAIT.items()) + list(CELL.items()), width=9.4)
-
-
 import sys as _sys  # noqa: E402
 _sys.path.insert(0, os.path.join(ROOT, "src", "analysis"))
 import recovery_path  # noqa: E402
@@ -342,131 +188,5 @@ class Timing:          # the timing of src/analysis/paper_numbers.py (Evaluation
     path = recovery_path.stats(N16)["p50_ms"]           # measured recovery path, median (GPU time of one recovery)
 
 
-def motivation_delay():
-    """CDF of the delivery time of the failed TBs of a macro cell, without recovery and waiting for every recovery."""
-    import sys
-    sys.path.insert(0, os.path.join(ROOT, "src", "sim"))
-    from harq_latency import simulate
-    good, total = {}, None
-    for n in runs("n3_uma_v3_cb", "n3_uma_v3_more"):
-        for f in sorted(glob.glob(os.path.join(RES, n, "c*.npz")), key=lambda f: int(re.search(r"c(\d+)\.npz$", f).group(1))):
-            z = np.load(f)
-            total = int(z["total"])
-            for k in z.files:
-                if k.startswith(("conv_", "sep_", "nrx_")):
-                    good.setdefault(k, []).append(z[k].reshape(-1))
-    g = {k: np.concatenate(v) for k, v in good.items()}
-    conv, rec = g["conv_t0"], g["nrx_c0"]
-    sep = [None] + [g[f"sep_c{t}"] for t in range(1, total)]
-    both = [None] + [g[f"sep_c{t}"] | g[f"nrx_c{t}"] for t in range(1, total)]
-    fig, ax = plt.subplots(figsize=PANEL)
-    for label, pol, steps in (("Conventional", "harq_only", sep), ("Wait for Every Recovery", "wait", both)):
-        done, _ = simulate(conv, rec, steps, None, pol, "DDDSU", Timing, l1_steps=sep)
-        d = np.sort(done[~conv])
-        x = np.concatenate([[0], np.repeat(d[np.isfinite(d)], 2), [55]])
-        y = np.concatenate([[0, 0], np.repeat(np.arange(1, np.isfinite(d).sum() + 1) / d.size * 100, 2)])[:x.size]
-        ax.plot(x, y, color=WAIT[label], linewidth=2.4)
-    ax.set_xlim(0, 50)   # the last retransmissions end near 45 ms (40 cut the tail before 2026-11-08)
-    ax.set_xticks([0, 10, 20, 30, 40, 50])
-    ax.set_ylim(0, 100)
-    ax.set_yticks([0, 50, 100])
-    ax.set_xlabel("Delivery Time (ms)")
-    ylabel(ax, Y_DELIVERED, 13)
-    style(ax, grid="both")
-    save(fig, "mot_delay")
-
-
-def motivation_server():
-    rows = {}
-    for line in open(os.path.join(RES, "n16_summary.txt")):
-        f = line.split()
-        if len(f) >= 10 and f[0] in ("allb68" + N16, "allb68g4" + N16):
-            rows.setdefault(f[0], {}).setdefault(int(f[2]), []).append(float(f[9]))
-    fig, ax = plt.subplots(figsize=PANEL4)
-    for label, pol in (("One GPU", "allb68" + N16), ("Four GPUs", "allb68g4" + N16)):
-        cells = sorted(rows[pol])
-        ax.plot(cells, [np.mean(rows[pol][c]) for c in cells], color=GPUS[label], linewidth=2.4, marker="o", markersize=6)
-    ax.set_xlim(0, 25)
-    ax.set_xticks([1, 4, 8, 12, 16, 20, 24])
-    ax.set_ylim(0, 55)
-    ax.set_yticks([0, 25, 50])
-    ax.set_xlabel("Cells per Server")
-    ylabel(ax, Y_RECOVERED)
-    style(ax, grid="both")
-    save(fig, "mot_gpu")
-
-    lanes = json.load(open(os.path.join(RES, "n13_lanes.json")))["large"]
-    lanes = [r for r in lanes if r["lanes"] <= 4]
-    # (b) GPUs the recoveries of the cells of a server need: slots with a failed TB times the run time, per slot period
-    share = slot_fail_share(runs("n3_uma_v3_cb", "n3_uma_v3_more"))
-    cells = np.arange(1, 25)
-    fig, ax = plt.subplots(figsize=PANEL4)
-    ax.plot(cells, cells * share * Timing.path / 2.5, color=RX["Large NRx"], linewidth=2.4)
-    for label, cap in (("One GPU", 1), ("Four GPUs", 4)):
-        ax.axhline(cap, color=GPUS[label], linestyle=(0, (4, 3)), linewidth=1.6, zorder=2)
-        ax.text(24.5, cap + 0.25, label, ha="right", va="bottom", fontsize=VALUE - 1, color=GPUS[label])
-    ax.set_xlim(0, 25)
-    ax.set_xticks([1, 8, 16, 24])
-    ax.set_ylim(0, 14)   # the line reaches 12.9 GPUs at 24 cells (10 cut it before 2026-11-08)
-    ax.set_yticks([0, 4, 8, 12])
-    ax.set_xlabel("Cells per Server")
-    ax.set_ylabel("GPUs Needed", fontsize=13)
-    style(ax, grid="x")
-    save(fig, "mot_demand")
-
-    fig, ax = plt.subplots(figsize=PANEL4)
-    bs = ax.bar([r["lanes"] for r in lanes], [r["latency_ms_mean"] for r in lanes], width=0.55,
-                color=RX["Large NRx"], zorder=3)
-    for b, r in zip(bs, lanes):
-        ax.text(b.get_x() + b.get_width() / 2, r["latency_ms_mean"] + 0.4, f"{r['latency_ms_mean']:.1f}",
-                ha="center", va="bottom", fontsize=VALUE)
-    ax.set_xticks([r["lanes"] for r in lanes])
-    ax.set_xlabel("Concurrent Runs")
-    ax.set_ylim(0, 25)
-    ax.set_ylabel("Time (ms)")
-    style(ax)
-    save(fig, "mot_lanes")
-
-    # (d) runs per second of one GPU with one to four runs at once
-    fig, ax = plt.subplots(figsize=PANEL4)
-    bs = ax.bar([r["lanes"] for r in lanes], [r["runs_per_s"] for r in lanes], width=0.55, color=RX["Large NRx"], zorder=3)
-    for b, r in zip(bs, lanes):
-        ax.text(b.get_x() + b.get_width() / 2, r["runs_per_s"] + 6, f"{r['runs_per_s']:.0f}", ha="center", va="bottom",
-                fontsize=VALUE)
-    ax.set_xticks([r["lanes"] for r in lanes])
-    ax.set_xlabel("Concurrent Runs")
-    ax.set_ylim(0, 300)
-    ax.set_yticks([0, 100, 200, 300])
-    ax.set_ylabel("Runs per Second", fontsize=11.5)
-    style(ax)
-    save(fig, "mot_throughput")
-
-    for cell, name in (("uma", "mot_interference"), ("umi", "mot_interference_small")):
-        inr = [0, 3, 6, 10]
-        pub = runs(f"irc_{cell}_v3", f"ici_{cell}_inr3", f"ici_{cell}_inr6", f"ici_{cell}_inr10")
-        ici = runs(f"ici_{cell}_v3_iciaware", f"ici_{cell}_inr3_iciaware", f"ici_{cell}_inr6_iciaware",
-                   f"ici_{cell}_inr10_iciaware")
-        fig, ax = plt.subplots(figsize=PANEL)
-        for label, names in (("NRx Trained without Interference", pub), ("NRx Trained with Interference", ici)):
-            y = [merged([n])["resends_per_100"] / merged([n], "ours")["resends_per_100"] for n in names]
-            ax.plot(inr, y, color=NRX[label], linewidth=2.4, marker="o", markersize=6)
-            ax.text(inr[-1] + 0.4, y[-1], f"{y[-1]:.1f}\u00d7", va="center", fontsize=VALUE, color=INK)
-        ax.set_xlim(-1.4, 12)
-        ax.set_xticks(inr)
-        ax.set_xticklabels(["None"] + [str(x) for x in inr[1:]])   # the first point has no users of neighbor cells
-        ax.set_ylim(1, 3)
-        ax.set_yticks([1, 2, 3])
-        ax.set_xlabel("Interference (dB)")
-        ylabel(ax, Y_REDUCTION)
-        style(ax, grid="both")
-        save(fig, name)
-    legend("mot_gpu_legend", list(GPUS.items()))
-    legend("mot_interference_legend", list(NRX.items()), width=8.0)
-
-
 if __name__ == "__main__":
-    pairs()
-    motivation_failures()
-    motivation_redecode()
-    motivation_delay()
-    motivation_server()
+    pairs()               # Section 3: make_mot_figures.py, Section 5: make_eval_figures.py

@@ -1,23 +1,23 @@
-% Figure (Section 4.3): rejection at the L1 result on one GPU.  A recovery decodes one slot of one cell (all
-% failed TBs of that slot): recoveries 1 and 2 are slot 0 of cells 1 and 2, recovery 3 slot 1 and recovery 4 slot 2 of cell 1.  Each TB can start its recovery from its L1 result until its latest start time
-% D - r and must finish by its deadline D (11.0 ms after the samples of its slot arrive, 11.5 ms after the slot starts; the run time is drawn as the 4.3 ms of the network
-% alone to keep the example short).  In arrival order without rejection, recovery 3 starts after its latest start, runs past
-% its deadline and occupies the GPU, so recovery 4 also ends past its deadline: 2 of 4 in time.  At the L1 result of
-% recovery 3, recovery 2 will run past the latest start of recovery 3, so Reverb rejects recovery 3 at once (the grants
-% go out before D0) and runs recovery 4: 3 of 4 in time.  With the same deadline rule
-% in every cell, the deadline order equals the arrival order; the difference is the rejection.  No value is printed.
+% Figure 9 (Section 4.4): the rejection and the order of the queue on one GPU, one change per row (review of 2026-12-14).  A recovery
+% decodes one slot of one cell (all failed TBs of that slot): recoveries 1-3 are slot 0 of cells 1-3, whose L1 results arrive
+% together, recovery 4 is slot 1 of cell 1 and recovery 5 slot 2 of cell 2.  Expected decoded TBs of each recovery from its L1 result:
+% example values of the measured cases (all code blocks of one TB failed 0.4, some failed 1.0, both TBs failed 1.3).  Each recovery can
+% start from its L1 result until its latest start D - r and must end by D (11.0 ms after the samples of its slot arrive, 11.5 ms after
+% the slot starts; the run time is drawn as 4.3 ms, the inference alone, to keep the example short).
+% Row 1, arrival: 1 and 2 in time (1.7 TBs), 3-5 past their deadlines.  Row 2, with the rejection: 3 and 4 would start after their
+% latest start and are rejected, 5 ends in time (1, 2, 5: 2.7 TBs).  Row 3, Reverb: 2 and 3 first, 1 and 4 rejected (2, 3, 5: 3.3 TBs).
 \documentclass[border=1pt]{standalone}
 \input{reverb_style}
 \begin{document}
 \begin{tikzpicture}[x=1cm, y=1cm]
-  \foreach \y/\t in {0/{Cells 1, 2: slot 0}, -0.3/{Cell 1: slot 1}, -0.6/{Cell 1: slot 2}} {
+  \foreach \y/\t in {0/{Cells 1-3: slot 0}, -0.3/{Cell 1: slot 1}, -0.6/{Cell 2: slot 2}} {
     \node[ctxrow, minimum width=2.3cm, minimum height=0.24cm] at (1.15, \y) {\t};
   }
-  \node[exrow, minimum width=2.3cm, minimum height=0.44cm] at (1.15, -1.2) {Without rejection\\[-1pt]2 of 4 in time};
-  \node[rrow, minimum width=2.3cm, minimum height=0.44cm] at (1.15, -1.7) {Reverb\\[-1pt]3 of 4 in time};
-  \begin{scope}[xshift=2.45cm, x=0.585cm]
+  \node[exrow, minimum width=2.3cm, minimum height=0.34cm] at (1.15, -1.13) {Order of arrival};
+  \node[exrow, minimum width=2.3cm, minimum height=0.34cm] at (1.15, -1.55) {With rejection};
+  \node[rrow, minimum width=2.3cm, minimum height=0.34cm] at (1.15, -1.97) {Reverb};
+  \begin{scope}[xshift=2.45cm, x=0.5cm]
     \def\r{4.3}
-    % the window of each TB: from its L1 result it can start until D - r, and it must end by D
     \foreach \y/\a/\s/\d in {0/1.9/7.2/11.5, -0.3/4.4/9.7/14.0, -0.6/6.9/12.2/16.5} {
       \draw[black!45, line width=0.5pt] (\a, \y) -- (\d, \y);
       \fill[black!18] (\a, \y-0.065) rectangle (\s, \y+0.065);
@@ -25,26 +25,35 @@
       \draw[dred, line width=0.9pt, densely dashed] (\s, \y-0.1) -- (\s, \y+0.1);
       \draw[dred, line width=1.1pt] (\d, \y-0.1) -- (\d, \y+0.1);
     }
+    % expected decoded TBs of every recovery, to the right of the windows
+    \node[stxt, anchor=west] at (11.9, 0) {Expected decoded TBs \textit{V}:\enspace\textbf{1:}\,0.4\enspace \textbf{2:}\,1.3\enspace \textbf{3:}\,1.0};
+    \node[stxt, anchor=west] at (14.4, -0.3) {\textbf{4:}\,0.4};
+    \node[stxt, anchor=west] at (16.9, -0.6) {\textbf{5:}\,1.0};
     \newcommand{\job}[3]{% start, lane y, label
-      \node[cl, fill=nrxc, minimum width={0.585*\r cm - 0.04cm}, minimum height=0.3cm, anchor=west] at (#1 + 0.035, #2) {#3};}
-    % arrival order without rejection
-    \node[key, font=\tabsize\itshape, anchor=west] at (10.0, -0.88) {Recovery 3 starts after the latest start and occupies the GPU};
-    \job{1.9}{-1.2}{1} \job{6.2}{-1.2}{2} \job{10.5}{-1.2}{3} \job{14.8}{-1.2}{}
-    \fill[pattern=north east lines, pattern color=dred] (14.0, -1.35) rectangle (14.8, -1.05);
-    \fill[pattern=north east lines, pattern color=dred] (16.5, -1.35) rectangle (19.1, -1.05);
-    \draw[dred, line width=1.1pt] (14.0, -1.38) -- (14.0, -1.02) (16.5, -1.38) -- (16.5, -1.02);
-    \node[txt] at (15.65, -1.2) {4};
-    % Reverb: recovery 3 rejected at its L1 result (recovery 2 runs past its latest start), recovery 4 in time
-    \job{1.9}{-1.7}{1} \job{6.2}{-1.7}{2} \job{10.5}{-1.7}{4}
-    \node[stxt, text=dgreen, anchor=west] at (14.95, -1.7) {✓ Recovery 4 ends before \vD};
-    \node[key, font=\tabsize, anchor=east] at (4.33, -0.3) {✗};
-    \node[key, font=\tabsize\itshape, anchor=west] at (4.3, -2.02) {✗ Recovery 3 rejected at its L1 result, since recovery 2 runs past its latest start: grants at once};
+      \node[cl, fill=nrxc, minimum width={0.5*\r cm - 0.04cm}, minimum height=0.3cm, anchor=west] at (#1 + 0.035, #2) {#3};}
+    % order of arrival without rejection: 1 and 2 in time, 3-5 past the deadline
+    \job{1.9}{-1.13}{1} \job{6.2}{-1.13}{2} \job{10.5}{-1.13}{} \job{14.8}{-1.13}{}
+    \fill[pattern=north east lines, pattern color=dred] (11.5, -1.28) rectangle (14.8, -0.98);
+    \fill[pattern=north east lines, pattern color=dred] (14.84, -1.28) rectangle (19.1, -0.98);
+    \draw[dred, line width=1.1pt] (11.5, -1.31) -- (11.5, -0.95);
+    \node[txt] at (11.0, -1.13) {3};
+    \node[txt, fill=white, inner sep=1pt] at (16.95, -1.13) {4};
+    \node[stxt, anchor=west] at (19.35, -1.13) {1.7 TBs in time};
+    % with the rejection: 1, 2, 5; 3 and 4 rejected
+    \job{1.9}{-1.55}{1} \job{6.2}{-1.55}{2} \job{10.5}{-1.55}{5}
+    \node[stxt, text=dred, anchor=west] at (14.95, -1.55) {✗ 3, 4 rejected};
+    \node[stxt, anchor=west] at (19.35, -1.55) {2.7 TBs in time};
+    % Reverb: 2, 3, 5; 1 and 4 rejected at their L1 results
+    \job{1.9}{-1.97}{2} \job{6.2}{-1.97}{3} \job{10.5}{-1.97}{5}
+    \node[stxt, text=dred, anchor=west] at (14.95, -1.97) {✗ 1, 4 rejected};
+    \node[stxt, text=dgreen, anchor=west] at (19.35, -1.97) {3.3 TBs in time};
   \end{scope}
-  \node[stxt, anchor=north west] at (0, -2.2) {\tikz[baseline=-0.6ex]{\fill[black] (0,0) circle (0.045);}\,L1 result\enspace
+  % legend: top center of the figure
+  \node[lgdtop] at ([yshift=3pt]current bounding box.north) {\tikz[baseline=-0.6ex]{\fill[black] (0,0) circle (0.045);}\,L1 result\enspace
     \tikz[baseline=-0.6ex]{\fill[black!18] (0,-0.065) rectangle (0.3,0.065);}\,Can start\enspace
     \tikz[baseline=-0.6ex]\draw[dred, line width=0.9pt, densely dashed] (0,-0.1) -- (0,0.1);\,Latest start \vD\,−\,\vr\enspace
     \tikz[baseline=-0.6ex]\draw[dred, line width=1.1pt] (0,-0.1) -- (0,0.1);\,Deadline \vD\enspace
-    \lgd{nrxc}\,Recovery (run time \vr)\enspace
+    \lgd{nrxc}\,Recovery\enspace
     \tikz[baseline=-0.6ex]\fill[pattern=north east lines, pattern color=dred] (0,-0.09) rectangle (0.24,0.09);\,Past the deadline};
 \end{tikzpicture}
 \end{document}

@@ -9,7 +9,7 @@ the number above a baseline bar is its multiple of Reverb.  Every value is read 
                          recovery), AI-for-RAN and the conventional receiver; macro cell, blocked and direct path of the
                          macro cell, small cell (N3, N1)
   eval_speed             retransmission reduction of Reverb at 3, 30 and 120 km/h, macro and small cell
-  eval_delay_cdf         delivery time of the failed TBs of a macro cell: conventional, Reverb with Latency-Neutral and
+  eval_delay_cdf         delivery time of the failed TBs of a macro cell: conventional, Reverb with Selective Wait and
                          with Full Wait (src/sim/harq_latency.py, the timing of src/analysis/paper_numbers.py)
   eval_delay_retx        retransmissions per 100 TBs of the same three
   eval_la, eval_la_small throughput of Reverb and AI-for-RAN under outer-loop link adaptation (target block error rate
@@ -33,11 +33,12 @@ the number above a baseline bar is its multiple of Reverb.  Every value is read 
                          recovery path, decoded failures, and recovered on time with four users on four GPUs (N35, N36)
   eval_iter_two          two users on four GPUs with 6 and 5 iterations: recovered on time by cells as a multiple of
                          eight iterations (N38)
-  eval_iter_tdd          late L1 results with DDSUU on four GPUs: Reverb with the fallback, without it, Conventional (N37)
+  eval_iter_tdd          late L1 results with DDSUU on four GPUs: Reverb, the recoveries at the priority of the L1, Conventional (N37)
   eval_effect_legend, eval_delay_legend, eval_gpu_legend, eval_rx_legend, eval_rx_bound_legend   legend strips (two rows of Figure 13)
 """
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -46,12 +47,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_paper_figures as base  # noqa: E402
 from make_paper_figures import plt, style, save, merged, runs, CELL, CONV, RX, GPUS, VALUE, LEGEND, PANEL, PANEL4, RES  # noqa: E402
+from make_paper_figures import inner_legend, ROW4  # noqa: E402
 from make_paper_figures import (ylabel, TRUE, Y_RETX, Y_LOST, Y_DELIVERED, Y_DECODED, Y_RECOVERED, Y_REDUCTION,  # noqa: E402
                                 Y_LATE)
 
 REVERB = "#c4561d"
 SCHEME = {"Reverb": REVERB, "AI-for-RAN": RX["Real-Time NRx"], "Conventional": CONV}
-WAITS = {"Reverb, Full Wait": REVERB, "Reverb, Latency-Neutral": "#ee9b63", "Conventional": CONV}
+WAITS = {"Reverb, Full Wait": REVERB, "Reverb, Selective Wait": "#ee9b63", "Conventional": CONV}
 # the schemes of Section 5.6: Reverb, each with one choice of Recovery Scheduler changed, and Conventional (no recovery)
 SCHED = {"Reverb": REVERB, "All TBs Before CRC": "#7b5ea7", "All TBs Before CRC, Without Rejection": "#c9b8e6",
          "Reverb Without Rejection": "#3d5a80", "Two Recoveries per GPU": "#b23a6f", "Four Recoveries per GPU": "#e8a3c4",
@@ -98,12 +100,12 @@ def grouped(ax, groups, series, colors, width=0.3):
 
 
 EFFECT = {   # condition: runs of the condition (different seeds)
-    "Macro\nCell": ("n3_uma_v3_cb", "n3_uma_v3_more"),
+    "Macro\nCell": ("e2_uma_base",),
     "Blocked\nPath": ("n3_uma_nlos_v3", "n3_uma_nlos_more"),
     "Direct\nPath": ("n3_uma_los_v3", "n3_uma_los_more"),
     "Small\nCell": ("n1_umi_v3_cb",),
 }
-SPEED = {"3": (("n3_uma_v3_cb", "n3_uma_v3_more"), ("n1_umi_v3_cb",)),
+SPEED = {"3": (("e2_uma_base",), ("n1_umi_v3_cb",)),
          "30": (("n3_uma_v30", "n3_uma_v30_more"), ("n1_umi_v30",)),
          "120": (("n3_uma_v120", "n3_uma_v120_more"), ("n3_umi_v120",))}
 
@@ -148,7 +150,6 @@ def effect():
     base.legend("eval_effect_legend", entries, width=9.6)
 
 
-GRANT_AT_L1 = "#d9b38c"   # the same recoveries of Reverb with the grant at the L1 result (no Recovery Gate)
 
 
 def delay():
@@ -157,18 +158,15 @@ def delay():
     from harq_latency import simulate
     conv, rec, steps, conv_steps, cand = pn.load_traces(pn.MACRO_SETS)
     res = {}
-    for label, pol in (("Conventional", "harq_only"), ("Reverb, Latency-Neutral", "select_cb5"),
+    for label, pol in (("Conventional", "harq_only"), ("Reverb, Selective Wait", "select_cb5"),
                        ("Reverb, Full Wait", "wait")):
         done, tx = simulate(conv, rec, conv_steps if pol == "harq_only" else steps, cand, pol, "DDDSU", pn.Timing, l1_steps=conv_steps)
         res[label] = (done[~conv], 100.0 * (tx - 1).sum() / len(tx))
-    # the same recoveries without Recovery Gate: every failed TB receives the grant at the L1 result (Section 5.2)
-    done, tx = simulate(conv, rec, steps, cand, "parallel", "DDDSU", pn.Timing, l1_steps=conv_steps)
-    res["Grant at L1 Result"] = (done[~conv], 100.0 * (tx - 1).sum() / len(tx))
     # Full Wait without the recovery of retransmissions: only the first transmission is recovered (Section 5.4)
     done, tx = simulate(conv, rec, conv_steps, cand, "wait", "DDDSU", pn.Timing, l1_steps=conv_steps)
     res["First Transmission Only"] = (done[~conv], 100.0 * (tx - 1).sum() / len(tx))
     fig, ax = plt.subplots(figsize=PANEL4)
-    for label in ("Conventional", "Reverb, Latency-Neutral", "Reverb, Full Wait"):
+    for label in ("Conventional", "Reverb, Selective Wait", "Reverb, Full Wait"):
         d = np.sort(res[label][0])
         fin = np.isfinite(d)
         x = np.concatenate([[0], np.repeat(d[fin], 2), [55]])
@@ -183,26 +181,27 @@ def delay():
     style(ax, grid="both")
     save(fig, "eval_delay_cdf")
 
-    fig, ax = plt.subplots(figsize=PANEL4)
-    order = ["Reverb, Full Wait", "First Transmission Only", "Reverb, Latency-Neutral", "Grant at L1 Result", "Conventional"]
-    names = ["Full Wait", "First Transmission\nOnly", "Latency-Neutral", "Grant at\nL1 Result", "Conventional"]
-    colors = {**WAITS, "Grant at L1 Result": GRANT_AT_L1, "First Transmission Only": "white"}
-    vals = [res[k][1] for k in order]
-    y = np.arange(len(order))[::-1]          # horizontal bars: the names stay readable at the panel size
-    bs = ax.barh(y, vals, height=0.66, color=[colors[k] for k in order], zorder=3)
-    bs[1].set_hatch("////"); bs[1].set_edgecolor(WAITS["Reverb, Full Wait"]); bs[1].set_linewidth(0.9)
-    for b, v in zip(bs, vals):
-        ax.text(v + 0.5, b.get_y() + b.get_height() / 2, f"{v:.1f}", ha="left", va="center", fontsize=VALUE - 2)
-    ax.set_yticks(y)
-    ax.set_yticklabels(names, fontsize=10, linespacing=0.95)
-    ax.set_xlim(0, 28)
-    ax.set_xticks([0, 10, 20])
-    ax.set_xlabel("Retransmissions\nper 100 TBs", fontsize=11, linespacing=1.0)
-    style(ax, grid="x")
+    # retransmissions against the mean delivery time for every limit K of failed code blocks (results/mot/design.json); the
+    # grant at the L1 result is Figure 4(a) (make_mot_figures.py, grant)
+    design = json.load(open(os.path.join(RES, "mot", "design.json")))
+    fig, ax = plt.subplots(figsize=(3.6, ROW4))
+    for cell, color, label in (("macro", CELL["Macro Cell"], "Macro"), ("small", CELL["Small Cell"], "Small")):
+        t = design[cell]["threshold"]
+        x, y = [t[str(k)]["mean_ms"] for k in range(11)], [t[str(k)]["retx_per_100"] for k in range(11)]
+        ax.plot(x, y, color=color, linewidth=2.0, marker="o", markersize=3.5, zorder=3)
+        for k, mk in ((5, "s"), (10, "D")):
+            ax.plot(x[k], y[k], color=color, marker=mk, markersize=8, markeredgecolor=base.INK, markeredgewidth=0.9, zorder=4)
+        c = design[cell]["grant"]["conventional"]
+        ax.plot(c["mean_ms"], c["retx_per_100"], color=color, marker="^", markersize=8, markeredgecolor=base.INK, markeredgewidth=0.9, linestyle="none", zorder=4)
+    ax.set_xlim(8.5, 15.6); ax.set_xticks([9, 11, 13, 15]); ax.set_ylim(6, 31); ax.set_yticks([10, 15, 20]); ax.tick_params(labelsize=12)
+    ax.set_xlabel("Mean Delivery Time (ms)", fontsize=12.5); ylabel(ax, Y_RETX, 11.5); style(ax, grid="both")
+    mark = lambda m: plt.Line2D([], [], color="white", marker=m, markersize=7, markeredgecolor=base.INK, linestyle="none")
+    ax.legend([plt.Rectangle((0, 0), 1, 1, color=CELL["Macro Cell"]), plt.Rectangle((0, 0), 1, 1, color=CELL["Small Cell"]), mark("^"), mark("s"), mark("D")],
+              ["Macro", "Small", "Conventional", "Selective Wait", "Full Wait"], loc="upper center", ncol=3, fontsize=9.5, frameon=False, borderpad=0.1,
+              borderaxespad=0.1, handlelength=0.9, handletextpad=0.35, columnspacing=0.7, labelspacing=0.25)
     save(fig, "eval_delay_retx")
 
     for name, run in (("eval_la", "n6_uma_v3"), ("eval_la_small", "n6_umi_v3")):
-        import json
         olla = json.load(open(os.path.join(RES, f"{run}{base.SUFFIX}_olla.json")))["results"]
         snr = sorted({int(float(k.split("_")[0][3:])) for k in olla})
         fig, ax = plt.subplots(figsize=PANEL4)
@@ -379,30 +378,19 @@ def receivers():
     vals = {"Reverb": raw["large_recovery_retx_per_100"], "Reverb on AI-for-RAN": raw["combo_retx_per_100"],
             "Reverb, Real-Time NRx as Recovery Receiver": raw["small_recovery_retx_per_100"], "AI-for-RAN": raw["ai_for_ran_retx_per_100"],
             "Conventional": raw["conventional_retx_per_100"]}
-    fig, ax = plt.subplots(figsize=PANEL)
-    bs = ax.bar(range(len(vals)), list(vals.values()), width=0.72, color=[PLACE[k] for k in vals], zorder=3)
+    names = {"Reverb": "Reverb", "Reverb on AI-for-RAN": "Reverb on AI-for-RAN", "Reverb, Real-Time NRx as Recovery Receiver": "Reverb, Real-Time NRx",
+             "AI-for-RAN": "AI-for-RAN", "Conventional": "Conventional"}
+    fig, ax = plt.subplots(figsize=(4.0, ROW4))
+    y = np.arange(len(vals))[::-1]
+    bs = ax.barh(y, list(vals.values()), height=0.62, color=[PLACE[k] for k in vals], zorder=3)
     for i, (k, b) in enumerate(zip(vals, bs)):
-        txt = f"{b.get_height():.1f}" if i == 0 else f"{b.get_height() / vals['Reverb']:.1f}×"
-        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.5, txt, ha="center", va="bottom", fontsize=VALUE - 2.5)
-    ax.set_xticks([])
-    ax.set_ylim(0, 26)
-    ylabel(ax, Y_RETX)
-    style(ax)
+        txt = f"{b.get_width():.1f}" + ("" if i == 0 else f" ({b.get_width() / vals['Reverb']:.1f}×)")
+        ax.text(b.get_width() + 0.5, b.get_y() + b.get_height() / 2, txt, ha="left", va="center", fontsize=VALUE - 1)
+    ax.set_yticks(y); ax.set_yticklabels([names[k] for k in vals], fontsize=10.5)
+    ax.set_xlim(0, 37); ax.set_xticks([0, 10, 20, 30]); ax.tick_params(axis="x", labelsize=12)
+    ax.set_xlabel("Retransmissions per 100 TBs", fontsize=12); ax.xaxis.set_label_coords(0.28, -0.2)
+    style(ax, grid="x")
     save(fig, "eval_rx_retx")
-
-    fig, ax = plt.subplots(figsize=PANEL)
-    runs_ = {"Reverb": raw["recovery_runs_per_100_conv_l1"], "Reverb on AI-for-RAN": raw["recovery_runs_per_100_small_l1"]}
-    xs = [0, 1.4]
-    bs = ax.bar(xs, list(runs_.values()), width=0.62, color=[PLACE[k] for k in runs_], zorder=3)
-    for b in bs:
-        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.4, f"{b.get_height():.1f}", ha="center", va="bottom", fontsize=VALUE - 1)
-    ax.set_xticks(xs)
-    ax.set_xticklabels(["Reverb", "Reverb on\nAI-for-RAN"], fontsize=10)
-    ax.set_xlim(-0.6, 2.0)
-    ax.set_ylim(0, 25)
-    ylabel(ax, "Recovery Runs\nper 100 TBs")
-    style(ax)
-    save(fig, "eval_rx_runs")
 
     four = [json.load(open(os.path.join(RES, f"{n}.json"))) for n in runs("n5_uma_v3", "n5_uma_more1", "n5_uma_more2", "n5_uma_more3")]
     w = np.array([r["fail_pct"]["baseline_lslin_lmmse"] * r["slots"] for r in four])
@@ -413,7 +401,7 @@ def receivers():
     mean = lambda rs, wt, k: float(np.dot(wt, [r["recovers_pct_of_conventional_failures"][k] for r in rs]) / wt.sum())
     groups = ["Macro,\n4 RX", "Small,\n4 RX", "Macro,\n8 RX"] if small else ["Macro,\n4 RX", "Macro,\n8 RX"]
     series = {k: [mean(four, w, s)] + ([mean(small, ws, s)] if small else []) + [eight[s]] for k, s in keys.items()}
-    fig, ax = plt.subplots(figsize=PANEL)
+    fig, ax = plt.subplots(figsize=(3.6, ROW4))
     colors = {"K-Best Detection": RX["K-Best Detection"], "Large NRx": RX["Large NRx"], TRUE: "white"}
     out = grouped(ax, groups, series, colors, width=0.27)
     ax.tick_params(axis="x", labelsize=10.5)
@@ -422,9 +410,13 @@ def receivers():
     for label, bs in out.items():
         for b in bs:
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.0f}", ha="center", va="bottom", fontsize=VALUE - 3)
-    ax.set_ylim(0, 100)
-    ax.set_yticks([0, 50, 100])
-    ylabel(ax, Y_DECODED)
+    ax.set_ylim(0, 122)
+    ax.set_yticks([0, 50, 100]); ax.tick_params(axis="y", labelsize=12)
+    ylabel(ax, Y_DECODED, 11.5)
+    hs = [plt.Rectangle((0, 0), 1, 1, color=colors[k]) for k in ("K-Best Detection", "Large NRx")]
+    hs.append(plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=base.BOUND, hatch="////", linewidth=0.8))
+    ax.legend(hs, ["K-Best", "Large NRx", "True Channel"], loc="upper center", ncol=3, fontsize=10, frameon=False, borderpad=0.1, borderaxespad=0.1,
+              handlelength=0.9, handleheight=0.9, handletextpad=0.35, columnspacing=0.7)
     style(ax)
     save(fig, "eval_rx_bound")
     # antennas and users (paper_numbers.USERS): the large NRx fine-tuned for one to four users against K-best detection
@@ -448,6 +440,22 @@ def receivers():
         ylabel(ax, Y_DECODED)
         style(ax)
         save(fig, name)
+    # failed first transmissions of 1-4 users per slot at the same Eb/No (U5, 8-14 dB, four antennas): the part that a recovery
+    # with the large NRx decodes and the part that is retransmitted
+    same = pn.users_same_snr(rows_only=True)
+    fig, ax = plt.subplots(figsize=(2.9, ROW4))
+    us = sorted(same)
+    saved = [same[u]["saved"] for u in us]
+    rest = [same[u]["fail"] - same[u]["saved"] for u in us]
+    ax.bar(range(len(us)), rest, width=0.6, color="#d8d5cc", zorder=3)
+    ax.bar(range(len(us)), saved, width=0.6, bottom=rest, color=RX["Large NRx"], zorder=3)
+    for i, u in enumerate(us):
+        ax.text(i, same[u]["fail"] + 1.0, f"{same[u]['saved']:.1f}", ha="center", va="bottom", fontsize=VALUE - 1)
+    ax.set_xticks(range(len(us))); ax.set_xticklabels([str(u) for u in us])
+    ax.set_ylim(0, 62); ax.set_yticks([0, 20, 40]); ax.tick_params(labelsize=12)
+    ax.set_xlabel("Users per Slot", fontsize=12); ylabel(ax, "Failed TBs\nper 100 TBs", 11.5); style(ax)
+    inner_legend(ax, [("Recovered", RX["Large NRx"]), ("Retransmitted", "#d8d5cc")], loc="upper left", ncol=1, size=10.5)
+    save(fig, "eval_rx_same_snr")
     # two strips: the systems of (a) and (b) in two rows, and the receivers of (c)-(e) with the hatched bound
     items = list(PLACE.items())
     strips = (("eval_rx_legend", [(k, plt.Rectangle((0, 0), 1, 1, color=c)) for k, c in items], 3, 0.72),
@@ -624,7 +632,7 @@ def sensitivity():
     """Retransmissions per 100 TBs with 273, 106 and 52 resource blocks (N3, N21), and the failed TBs of the LMMSE
     receiver that K-best detection decodes with the LMMSE estimate and with the true channel, by receive antennas and
     users (N5 with four seeds for 4 antennas and 2 users, U1 for the others)."""
-    groups = [("273\nPRBs", ("n3_uma_v3_cb", "n3_uma_v3_more")), ("106\nPRBs", ("n21_uma_p106_v3",)), ("52\nPRBs", ("n21_uma_p52_v3",))]
+    groups = [("273\nPRBs", ("e2_uma_base",)), ("106\nPRBs", ("n21_uma_p106_v3",)), ("52\nPRBs", ("n21_uma_p52_v3",))]
     st = {g: {s: merged(existing(runs(*n)), k) for s, k in (("Reverb", "ours"), ("AI-for-RAN", "ai_for_ran"),
                                                          ("Conventional", "ai_and_ran"))} for g, n in groups}
     fig, ax = plt.subplots(figsize=PANEL)
@@ -663,6 +671,221 @@ def sensitivity():
     base.legend("eval_sens_legend", list(SCHEME.items()) + list(SENS_RX.items()), width=10.4)
 
 
+# ---- the closed-loop runs (E1, src/runtime/harq): L1, recoveries, grants, retransmissions and link adaptation in one run
+SERVER = {"Reverb, Full Wait": ("full", REVERB), "Reverb, Selective Wait": ("select", "#ee9b63"), "Simple Execution": ("simple", "#7fa7d1"), "Grant at L1 Result": ("granted", "#b79b7c"),
+          "AI-for-RAN": ("ai_for_ran", RX["Real-Time NRx"]), "Conventional": ("conventional", CONV)}
+# Section 5.5: each panel changes one choice of Recovery Scheduler in the same closed-loop runs (tag of runs.py, color)
+CHOICES = {"eval_sched_order": {"Reverb": ("", REVERB), "Order of Arrival": ("fifo", "#9a9a92"), "Latest Start First": ("latest", "#8a6d3b"), "Fixed GPU per Cell": ("local", "#4f8a8b")},
+           "eval_sched_reject": {"Reverb": ("", REVERB), "Reject at Latest Start": ("latereject", "#7fa7d1")},
+           "eval_sched_start": {"Reverb": ("", REVERB), "Without Overlap": ("nopipe", "#e8a37c"), "Two Inferences": ("two", "#b23a6f"), "Without Rejection": ("noreject", "#3d5a80")}}
+MIXED = {"Reverb": ("mixit5rate", REVERB), "Expected TBs Alone": ("mixit5", "#e8a37c"), "Latest Start": ("mixit5latest", "#8a6d3b"), "Deadline": ("mixit5deadline", "#4f8a8b"), "Arrival": ("mixit5arrival", "#9a9a92")}
+
+
+CDF_CELLS = 8
+
+
+def closed_loop_rows(name="macro"):
+    return json.load(open(os.path.join(RES, "e1", f"summary_{name}.json")))
+
+
+def scheme_row(rows, scheme, server):
+    """The row of a scheme at the iteration count that the profile chose for the server ("g4c8"), Section 4.2."""
+    profile = json.load(open(os.path.join(RES, "e1", "profile.json")))
+    g, c = server[1:].split("c")
+    return rows.get(scheme) or rows.get(f"{scheme}_{profile['g' + g][c]}")
+
+
+def closed_loop():
+    rows = closed_loop_rows()
+    cells = sorted(int(k[3:]) for k in rows if re.fullmatch(r"g4c\d+", k))
+    # Simple Execution: Section 3.3 (eight iterations, order of arrival, no overlap, the same rejection), tag nopipelatest
+    get = lambda c, s: rows.get(f"g4c{c}_nopipelatest", {}).get("full_it8") if s == "simple" else scheme_row(rows[f"g4c{c}"], s, f"g4c{c}")
+    for name, key, ylab, lim, ticks in (("eval_server_retx", "retx_per_100", Y_RETX, (0, 24), [0, 10, 20]),
+                                        ("eval_server_lost", "lost_pct", Y_LOST, (0, 3), [0, 1, 2, 3])):
+        fig, ax = plt.subplots(figsize=PANEL4)
+        for label, (s, color) in reversed(SERVER.items()):
+            # a scheme whose L1 falls behind (every L1 result late) has no meaningful counts: AI-for-RAN from two cells per GPU
+            pts = [(c, get(c, s)[key]["mean"]) for c in cells if get(c, s) and get(c, s)["l1_late_pct"]["mean"] < 50]
+            if pts:
+                ax.plot(*zip(*pts), color=color, linewidth=2.6 if s == "full" else 2.0, marker="o", markersize=5, zorder=4 if s == "full" else 3)
+        ax.set_xticks(cells); ax.set_xlim(cells[0] - 0.8, cells[-1] + 0.8)
+        ax.set_ylim(*lim); ax.set_yticks(ticks)
+        ax.set_xlabel("Cells per Server"); ylabel(ax, ylab, 11); style(ax, grid="both")
+        save(fig, name)
+    fig, ax = plt.subplots(figsize=PANEL4)
+    for label, (s, color) in reversed(SERVER.items()):
+        if s in ("select", "granted"):
+            continue
+        pts = [(c, max(get(c, s)["l1_late_pct"]["mean"], 0.005)) for c in cells if get(c, s)]
+        ax.plot(*zip(*pts), color=color, linewidth=2.6 if s == "full" else 2.0, marker="o", markersize=5, zorder=4 if s == "full" else 3)
+    ax.set_yscale("log"); ax.set_ylim(0.005, 130)
+    ax.set_yticks([0.01, 0.1, 1, 10, 100]); ax.set_yticklabels(["0.01", "0.1", "1", "10", "100"])
+    ax.set_xticks(cells); ax.set_xlim(cells[0] - 0.8, cells[-1] + 0.8)
+    ax.set_xlabel("Cells per Server"); ylabel(ax, Y_LATE, 11); style(ax, grid="both")
+    save(fig, "eval_server_l1")
+    shown = [(k, c) for k, (s, c) in SERVER.items() if sum(bool(get(x, s)) for x in cells) >= 2]
+    if len(shown) <= 5:
+        base.legend("eval_server_legend", shown, width=2.15 * len(shown))
+    else:                                                    # six schemes: two rows
+        fig = plt.figure(figsize=(7.6, 0.66))
+        n = -(-len(shown) // 2)
+        order = [shown[i] for c in range(n) for i in (c, c + n) if i < len(shown)]          # matplotlib fills the columns first
+        fig.legend([plt.Rectangle((0, 0), 1, 1, color=c) for _, c in order], [k for k, _ in order], loc="center", ncol=n, fontsize=LEGEND,
+                   borderpad=0.1, columnspacing=1.6, handlelength=1.3, labelspacing=0.3)
+        save_legend = {"CreationDate": None, "ModDate": None}
+        fig.savefig(os.path.join(base.OUT, "eval_server_legend.pdf"), metadata=save_legend); fig.savefig(os.path.join(base.OUT, "eval_server_legend.png"), dpi=220)
+        plt.close(fig); print("wrote eval_server_legend (two rows)")
+
+    # delivery time of the failed TBs on the server with CDF_CELLS cells (three runs of each scheme)
+    sys.path.insert(0, os.path.join(base.ROOT, "src", "analysis"))
+    from e1_delivery import delivery
+    fig, ax = plt.subplots(figsize=PANEL4)
+    at = np.arange(0, 50.01, 0.05)
+    for label, (s, color) in reversed(SERVER.items()):
+        if s == "ai_for_ran" or not get(CDF_CELLS, s):
+            continue
+        d = delivery("macro", 4, CDF_CELLS, *(("full_it8", "_nopipelatest") if s == "simple" else (s,)))
+        ax.plot(at, np.searchsorted(d, at, side="right") / len(d) * 100, color=color, linewidth=2.2)
+    ax.set_xlim(0, 50); ax.set_xticks([0, 10, 20, 30, 40, 50]); ax.set_ylim(0, 100); ax.set_yticks([0, 50, 100])
+    ax.set_xlabel("Delivery Time (ms)", fontsize=13); ylabel(ax, Y_DELIVERED, 11); style(ax, grid="both")
+    save(fig, "eval_server_cdf")
+
+
+def save_top(fig, name):
+    """save() with room above the axes for the legend of top_legend()."""
+    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.80))
+    fig.savefig(os.path.join(base.OUT, f"{name}.pdf"), metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(os.path.join(base.OUT, f"{name}.png"), dpi=220, metadata={"Software": None})
+    plt.close(fig)
+    print("wrote", name)
+
+
+def top_legend(ax, entries, ncol=2, size=9.5):
+    """Legend of one panel at the top center of its figure, above the axes (Figure 12, user 2026-12-14: the legends inside the
+    panels were cramped)."""
+    handles = [plt.Line2D([0], [0], color=c, linewidth=2.6 if k == "Reverb" else 2.0, marker="o", markersize=4.2) for k, c in entries]
+    ax.figure.legend(handles, [k for k, _ in entries], loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=ncol, fontsize=size, frameon=False,
+                     borderpad=0.1, borderaxespad=0.1, handlelength=1.2, handletextpad=0.35, columnspacing=0.8, labelspacing=0.25)
+
+
+def partial_load():
+    """Section 5.3: every cell active in half of the uplink periods in bursts (8 periods on average), against full load
+    (harq_rt.py activity, tag a50b).  (a) retransmission reduction over the average number of active cells, (b) failed TBs
+    recovered in time with half load.  Reads the run results directly (results/e1/macro_*.json)."""
+    import glob as _g
+    E1 = os.path.join(RES, "e1")
+    prof = json.load(open(os.path.join(E1, "profile.json")))["g4"]
+    prof_h = json.load(open(os.path.join(E1, "profile_macro_a50b.json")))["g4"]
+
+    def mean(pattern, key):
+        v = [json.load(open(f))["summary"][key] for f in sorted(_g.glob(os.path.join(E1, pattern)))]
+        return sum(v) / len(v) if v else None
+    full_cells, half_cells = [4, 8, 12, 16, 20, 24], [8, 16, 24, 32, 48]
+    series = {}
+    for label, cells, load, tag, eng in (("Reverb, Full Load", full_cells, 1.0, "", lambda c: prof[str(c)]),
+                                         ("Reverb, Half Load", half_cells, 0.5, "_a50b", lambda c: prof_h[str(c)]),
+                                         ("Simple Execution, Full Load", full_cells, 1.0, "_nopipelatest", lambda c: "it8"),
+                                         ("Simple Execution, Half Load", half_cells, 0.5, "_nopipelatest_a50b", lambda c: "it8")):
+        pts = []
+        for c in cells:
+            conv = mean(f"macro_conventional_g4c{c}{'_a50b' if load < 1 else ''}_s[123].json", "retx_per_100")
+            ours = mean(f"macro_full_{eng(c)}_g4c{c}{tag}_s[123].json", "retx_per_100")
+            rec = mean(f"macro_full_{eng(c)}_g4c{c}{tag}_s[123].json", "recovered_pct")
+            if conv and ours:
+                pts.append((c * load, conv / ours, c, rec))
+        series[label] = pts
+    color = {"Reverb, Full Load": REVERB, "Reverb, Half Load": REVERB, "Simple Execution, Full Load": "#7fa7d1",
+             "Simple Execution, Half Load": "#7fa7d1"}
+    fig, ax = plt.subplots(figsize=(3.3, ROW4 + 0.5))
+    for label, pts in reversed(list(series.items())):
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=color[label], linewidth=2.6 if label.startswith("Reverb") else 2.0,
+                linestyle="-" if "Full" in label else (0, (3, 1.5)), marker="o" if "Full" in label else "s", markersize=4.5)
+    ax.axhline(1, color=CONV, linewidth=1.4, linestyle=(0, (4, 3)), zorder=2)
+    ax.set_xticks([4, 8, 12, 16, 20, 24]); ax.set_xlim(2.8, 25); ax.set_ylim(0.8, 2.5); ax.set_yticks([1, 1.5, 2]); ax.tick_params(labelsize=12)
+    ax.set_xlabel("Active Cells per Server", fontsize=12.5); ylabel(ax, Y_REDUCTION, 11.5); style(ax, grid="both")
+    top_legend(ax, [("Reverb", REVERB), ("Simple Execution", "#7fa7d1")], ncol=2, size=9.5)
+    save_top(fig, "eval_load_reduction")
+    fig, ax = plt.subplots(figsize=(3.3, ROW4 + 0.5))
+    for label in ("Simple Execution, Half Load", "Reverb, Half Load"):
+        pts = series[label]
+        ax.plot([p[2] for p in pts], [p[3] for p in pts], color=color[label], linewidth=2.6 if label.startswith("Reverb") else 2.0, marker="s", markersize=4.5)
+    ax.set_xticks(half_cells); ax.set_xlim(5, 51); ax.set_ylim(0, 60); ax.set_yticks([0, 20, 40]); ax.tick_params(labelsize=12)
+    ax.set_xlabel("Cells per Server, Half Load", fontsize=12.5); ylabel(ax, "Failed TBs Recovered\nin Time (%)", 11.5); style(ax, grid="both")
+    top_legend(ax, [("Reverb", REVERB), ("Simple Execution", "#7fa7d1")], ncol=2, size=9.5)
+    save_top(fig, "eval_load_recovered")
+    for k, pts in series.items():
+        print(k, [(round(x, 1), round(y, 2), c, None if r is None else round(r, 1)) for x, y, c, r in pts])
+
+
+def scheduler():
+    """Section 5.5: retransmission reduction against Conventional with one choice of Recovery Scheduler changed, the orders on
+    servers whose cells use eight and five iterations, and one GPU against four at the same cells per GPU.  Runs that have not
+    finished are left out with a message."""
+    rows = closed_loop_rows()
+    cells = [4, 8, 12, 16, 20, 24]
+
+    def panel(name, series, xs, xlabel, size=(3.3, ROW4 + 0.5), **kw):
+        fig, ax = plt.subplots(figsize=size)
+        for label, color, pts in reversed(series):
+            if len(pts) < 2:
+                print("  not yet:", name, label)
+                continue
+            ax.plot(*zip(*pts), color=color, linewidth=2.6 if label == "Reverb" else 2.0, marker="o", markersize=4.5, zorder=4 if label == "Reverb" else 3)
+        ax.axhline(1, color=CONV, linewidth=1.4, linestyle=(0, (4, 3)), zorder=2)
+        ax.set_xticks(xs); ax.set_xlim(xs[0] - 0.05 * xs[-1], xs[-1] * 1.04); ax.set_ylim(0.8, 2.5); ax.set_yticks([1, 1.5, 2]); ax.tick_params(labelsize=12)
+        ax.set_xlabel(xlabel, fontsize=12.5); ylabel(ax, Y_REDUCTION, 11.5); style(ax, grid="both")
+        top_legend(ax, [(k, c) for k, c, pts in series if len(pts) >= 2], ncol=2)
+        save_top(fig, name)
+
+    def cut(c, tag):
+        r = scheme_row(rows.get(f"g4c{c}" + (f"_{tag}" if tag else ""), {}), "full", f"g4c{c}")
+        return r["retx_cut"] if r and "retx_cut" in r else None
+    # the rejection changes when the grant of a rejected TB leaves: its panel shows the failed TBs delivered within 10 ms
+    def soon(c, tag):
+        x = scheme_row(rows.get(f"g4c{c}" + (f"_{tag}" if tag else ""), {}), "full", f"g4c{c}")
+        return x["delivered_pct_of_failed"]["10"] if x and "delivered_pct_of_failed" in x else None
+    fig, ax = plt.subplots(figsize=(3.3, ROW4 + 0.5))
+    for label, (tag, color) in reversed(CHOICES["eval_sched_reject"].items()):
+        pts = [(c, soon(c, tag)) for c in cells if soon(c, tag) is not None]
+        if len(pts) < 2:
+            print("  not yet: eval_sched_reject", label)
+            continue
+        ax.plot(*zip(*pts), color=color, linewidth=2.6 if label == "Reverb" else 2.0, marker="o", markersize=4.5, zorder=4 if label == "Reverb" else 3)
+    ax.set_xticks(cells); ax.set_xlim(2.8, 25); ax.set_ylim(0, 80); ax.set_yticks([0, 25, 50, 75]); ax.tick_params(labelsize=12)
+    ax.set_xlabel("Cells per Server", fontsize=12.5); ylabel(ax, "Delivered within\n10 ms (%)", 11.5); style(ax, grid="both")
+    top_legend(ax, [(k, c) for k, (_, c) in CHOICES["eval_sched_reject"].items()], ncol=1)
+    save_top(fig, "eval_sched_reject")
+    for name, choices in CHOICES.items():
+        if name == "eval_sched_reject":
+            continue
+        panel(name, [(k, color, [(c, cut(c, tag)) for c in cells if cut(c, tag)]) for k, (tag, color) in choices.items()], cells, "Cells per Server")
+    mix = lambda c, tag: rows.get(f"g4c{c}_{tag}", {}).get("full_it8", {}).get("retx_cut")
+    panel("eval_sched_mixed", [(k, color, [(c, mix(c, tag)) for c in (8, 16, 24) if mix(c, tag)]) for k, (tag, color) in MIXED.items()], [8, 16, 24], "Cells per Server", ncol=2)
+    one = sorted(int(k[3:]) for k in rows if re.fullmatch(r"g1c\d+", k))
+    size = {g: [(c / g, scheme_row(rows[f"g{g}c{c}"], "full", f"g{g}c{c}")["retx_cut"]) for c in cs if scheme_row(rows[f"g{g}c{c}"], "full", f"g{g}c{c}")]
+            for g, cs in ((1, one), (4, cells))} if one else {}
+    if size:
+        panel("eval_sched_one", [("Four GPUs", GPUS["Four GPUs"], size[4]), ("One GPU", GPUS["One GPU"], size[1])], [1, 2, 4, 6, 8], "Cells per GPU")
+
+
+def closed_loop_la():
+    """Throughput under closed-loop link adaptation (target 10%) on four GPUs, as a multiple of Conventional, by SNR."""
+    rows = closed_loop_rows("la")
+    snr = sorted({int(float(re.search(r"snr([\d.]+)", k).group(1))) for k in rows})
+    fig, ax = plt.subplots(figsize=PANEL4)
+    shades = {4: REVERB, 8: "#e0874f", 16: "#f0b48d"}
+    for c, color in reversed(shades.items()):
+        y = [scheme_row(rows[f"g4c{c}_snr{x}t0.1"], "full", f"g4c{c}")["goodput_gain"]["mean"] for x in snr]
+        ax.plot(snr, y, color=color, linewidth=2.4, marker="o", markersize=5)
+        ax.text(snr[-1] + 0.4, y[-1], f"{c}", ha="left", va="center", fontsize=VALUE - 1.5, color=base.INK)
+    y = [rows[f"g4c4_snr{x}t0.1"]["ai_for_ran"]["goodput_gain"]["mean"] for x in snr]
+    ax.plot(snr, y, color=RX["Real-Time NRx"], linewidth=2.0, marker="o", markersize=5)
+    ax.axhline(1, color=CONV, linewidth=1.6, linestyle=(0, (4, 3)), zorder=2)
+    ax.set_xticks(snr); ax.set_xlim(snr[0] - 0.8, snr[-1] + 2.2); ax.set_ylim(0.9, 1.6); ax.set_yticks([1.0, 1.2, 1.4, 1.6])
+    ax.set_xlabel("SNR (dB)"); ax.set_ylabel("Throughput (×)", fontsize=13); style(ax, grid="both")
+    save(fig, "eval_server_thr")
+
+
 def network():
     """Section 5.9, network settings (paper_numbers.sensitivity, docs/plan_setup_and_sensitivity.md): throughput under
     outer-loop link adaptation for each target block error rate (E5, results/n6_uma_v3h_q_f35_olla.json, MCS 5-16, mean and range
@@ -693,7 +916,7 @@ def network():
     ts = json.load(open(os.path.join(RES, "e2e3e6_timing_sweeps.json")))["e6_point"]
     pts = sorted(ts.values(), key=lambda r: r["first_fail_pct"])
     fig, ax = plt.subplots(figsize=PANEL4)
-    for label, key in (("Reverb, Full Wait", "wait"), ("Reverb, Latency-Neutral", "select_cb5")):
+    for label, key in (("Reverb, Full Wait", "wait"), ("Reverb, Selective Wait", "select_cb5")):
         ax.plot([r["first_fail_pct"] for r in pts], [r[key]["cut"] for r in pts], color=WAITS[label], linewidth=2.4, marker="o", markersize=5)
     ax.set_xlim(9, 20)
     ax.set_xticks([10, 15, 20])
@@ -722,110 +945,69 @@ def network():
     style(ax, grid="both")
     save(fig, "eval_net_l1")
     base.legend("eval_net_legend", [("Reverb, Full Wait", WAITS["Reverb, Full Wait"]),
-                                    ("Reverb, Latency-Neutral", WAITS["Reverb, Latency-Neutral"]),
+                                    ("Reverb, Selective Wait", WAITS["Reverb, Selective Wait"]),
                                     ("AI-for-RAN", SCHEME["AI-for-RAN"])], width=8.6)
     base.legend("eval_net_legend2", [("Two Recoveries per GPU", SCHED["Two Recoveries per GPU"]), ("Conventional", CONV)], width=6.4)
 
 
-USER_COLORS = {"Three Users": "#86bfae", "Four Users": "#2e7d6b"}
-CELL_SHADES = {"4 Cells": "#2f4b6e", "8 Cells": "#5f86b5", "12 Cells": "#a9c1de"}
-TDD_COLORS = {"Reverb": REVERB, "Reverb Without Fallback": "#9a6fb0", "Conventional": CONV}
+TDD_COLORS = {"Reverb": REVERB, "Same Priority": "#9a6fb0", "Conventional": CONV}
 ITER_COLORS = {"Eight Iterations": "#6b4f2a", "Six Iterations": "#a87f4b", "Five Iterations": "#dbb98a"}
 
 
 def iterations():
-    """N35/N36 (results/n36/summary.json): the large NRx fine-tuned for four users with 4-8 iterations, three and four
-    users per slot.  The recovery path in the runtime with one cell on one GPU (99th percentile) against the time from
-    the L1 result to the recovery deadline (dashed, paper_numbers.Timing), the failed TBs of the conventional receiver
-    that the NRx decodes on the 256 slots of each user count, and the failed TBs recovered on time with four users on
-    four GPUs at 4, 8 and 12 cells (the rejection of each run assumes the path of its iterations)."""
-    import paper_numbers as pn
-    s = json.load(open(os.path.join(RES, "n36", "summary.json")))
-    its = [4, 5, 6, 7, 8]
-    fig, ax = plt.subplots(figsize=PANEL4)
-    for label, n in (("Three Users", 3), ("Four Users", 4)):
-        ax.plot(its, [s[f"u{n}_it{i}"]["path_p99_ms"] for i in its], color=USER_COLORS[label], linewidth=2.4,
-                marker="o", markersize=5, zorder=3)
-    ax.axhline(pn.Timing.deadline - pn.Timing.l1, color=CONV, linewidth=1.6, linestyle=(0, (4, 3)), zorder=2)
-    ax.set_xticks(its)
-    ax.set_ylim(4, 12)
-    ax.set_yticks([4, 8, 12])
-    ax.set_xlabel("Iterations")
-    ylabel(ax, "Recovery\nPath (ms)")
-    style(ax, grid="both")
-    save(fig, "eval_iter_path")
-    fig, ax = plt.subplots(figsize=PANEL4)
-    for label, n in (("Three Users", 3), ("Four Users", 4)):
-        ax.plot(its, [s[f"u{n}_it{i}"]["rescued_pct"] for i in its], color=USER_COLORS[label], linewidth=2.4,
-                marker="o", markersize=5)
-    ax.set_xticks(its)
-    ax.set_ylim(0, 50)
-    ax.set_yticks([0, 25, 50])
-    ax.set_xlabel("Iterations")
-    ylabel(ax, Y_DECODED)
-    style(ax, grid="both")
-    save(fig, "eval_iter_decoded")
-    fig, ax = plt.subplots(figsize=PANEL4)
-    for label, c in (("4 Cells", "4"), ("8 Cells", "8"), ("12 Cells", "12")):
-        ax.plot(its, [s[f"u4_it{i}"]["load"][c]["recovered_pct"] for i in its], color=CELL_SHADES[label], linewidth=2.4,
-                marker="o", markersize=5)
-    ax.set_xticks(its)
-    ax.set_ylim(0, 6)
-    ax.set_yticks([0, 3, 6])
-    ax.set_xlabel("Iterations")
-    ylabel(ax, Y_RECOVERED)
-    style(ax, grid="both")
-    save(fig, "eval_iter_server")
-    base.legend("eval_iter_legend", list(USER_COLORS.items()) + list(CELL_SHADES.items()), width=10.0)
+    """Section 5.6, after Figure 6 of Section 3 (run time, decoded share and load by iterations): the iteration count that
+    Receiver Selector chooses against one fixed count, in the closed-loop runs.  (a) two users (set macro), (b) four users (set u4,
+    exp/e4_closed.sh), (c) late L1 results with DDSUU (n37)."""
+    macro = closed_loop_rows()
+    profile = {"macro": json.load(open(os.path.join(RES, "e1", "profile.json")))["g4"]}
+    f4 = os.path.join(RES, "e1", "profile_u4m14.json")
+    sets = [("eval_iter_two", macro, profile["macro"], "8", (0, 33))]
+    if os.path.exists(f4) and os.path.exists(os.path.join(RES, "e1", "summary_u4m14.json")):
+        sets.append(("eval_iter_four", closed_loop_rows("u4m14"), json.load(open(f4))["g4"], "6", None))
+    for name, rows, chosen, fixed, lim in sets:
+        cells = [c for c in sorted(int(k[3:]) for k in rows if re.fullmatch(r"g4c\d+", k)) if str(c) in chosen]
+        val = lambda c, key: rows[f"g4c{c}"].get(key, {}).get("retx_per_100", {}).get("mean")
+        series = [("Conventional", CONV, [val(c, "conventional") for c in cells]),
+                  (f"{fixed} Iterations", ITER_COLORS["Eight Iterations"], [val(c, f"full_it{fixed}") for c in cells]),
+                  ("5 Iterations", ITER_COLORS["Five Iterations"], [val(c, "full_it5") for c in cells]),
+                  ("Reverb", REVERB, [val(c, f"full_{chosen[str(c)]}") for c in cells])]
+        fig, ax = plt.subplots(figsize=(3.4, ROW4))
+        for label, color, y in series:
+            pts = [(c, v) for c, v in zip(cells, y) if v is not None]
+            ax.plot(*zip(*pts), color=color, linewidth=2.6 if label == "Reverb" else 2.0, marker="o", markersize=5, zorder=4 if label == "Reverb" else 3)
+        top = lim[1] if lim else 1.35 * max(v for _, _, y in series for v in y if v is not None)
+        ax.set_xticks(cells); ax.set_xlim(cells[0] - 0.8, cells[-1] + 0.8); ax.set_ylim(0, top)
+        ax.set_yticks([0, 10, 20] if top < 35 else [0, 20, 40, 60][: int(top // 20) + 1])
+        ax.set_xlabel("Cells per Server"); ylabel(ax, Y_RETX, 11.5); style(ax, grid="both")
+        inner_legend(ax, [(k, c) for k, c, _ in series], size=10, ncol=2)
+        save(fig, name)
     # DDSUU (N31/N34/N37, results/n37/summary.json): late L1 results on four GPUs by cells, mean over the seeds of each
-    # density; Reverb with the fallback of Section 4.3 (lower priority on the SMs the L1 leaves with one cell per GPU, no
+    # density; Reverb as in Section 4.4 (lower priority on the SMs the L1 leaves with one cell per GPU, no
     # recovery with more), Reverb at the same priority as the L1, and no recovery
     t = json.load(open(os.path.join(RES, "n37", "summary.json")))
     cells = ["4", "8", "12"]
     late = lambda k, c: 100.0 - float(np.mean([r["l1_on_time_pct"] for r in t[k][c].values()]))
     series = {"Reverb": [late("low_priority_slice" if c == "4" else "l1_only", c) for c in cells],
-              "Reverb Without Fallback": [late("same_priority", c) for c in cells],
+              "Same Priority": [late("same_priority", c) for c in cells],
               "Conventional": [late("l1_only", c) for c in cells]}
-    fig, ax = plt.subplots(figsize=PANEL4)
-    grouped(ax, cells, series, TDD_COLORS, width=0.26)
-    ax.set_yscale("log")
-    ax.set_ylim(0.01, 100)
-    ax.set_yticks([0.01, 0.1, 1, 10, 100])
-    ax.set_yticklabels(["0.01", "0.1", "1", "10", "100"])
-    ax.set_xlabel("Cells per Server")
-    ylabel(ax, Y_LATE)
-    style(ax)
+    fig, ax = plt.subplots(figsize=(3.4, ROW4))
+    bars = grouped(ax, cells, series, TDD_COLORS, width=0.26)
+    for c, bar in zip(cells, bars["Reverb"]):              # review of Reverb (7): mark the cells per GPU without a recovery
+        if c != "4":
+            ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() * 1.6, "off", ha="center", va="bottom", fontsize=9.5, zorder=5)
+    ax.set_yscale("log"); ax.set_ylim(0.01, 2e4)
+    ax.set_yticks([0.01, 0.1, 1, 10, 100]); ax.set_yticklabels(["0.01", "0.1", "1", "10", "100"]); ax.minorticks_off(); ax.tick_params(labelsize=12)
+    ax.set_xlabel("Cells per Server"); ylabel(ax, Y_LATE, 11.5); style(ax)
+    inner_legend(ax, [("Reverb", TDD_COLORS["Reverb"]), ("Conventional", TDD_COLORS["Conventional"]), ("Same Priority", TDD_COLORS["Same Priority"])], size=9.5, ncol=2, loc="upper left")
     save(fig, "eval_iter_tdd")
-    base.legend("eval_iter_legend2", list(TDD_COLORS.items()), width=8.6)
-    # two users on the server of Figure 14 with 6 and 5 iterations (N38, results/n38/summary.json): failed TBs recovered
-    # on time by cells as a multiple of eight iterations (dashed), mean over seeds 1-3, each count with its own bound
-    t2 = json.load(open(os.path.join(RES, "n38", "summary.json")))
-    cells2 = [4, 8, 12, 16, 20, 24]
-    fig, ax = plt.subplots(figsize=PANEL4)
-    base8 = [t2["8"]["load"][str(c)]["recovered_pct"] for c in cells2]
-    for label, it in (("Six Iterations", "6"), ("Five Iterations", "5")):
-        ax.plot(cells2, [t2[it]["load"][str(c)]["recovered_pct"] / b for c, b in zip(cells2, base8)],
-                color=ITER_COLORS[label], linewidth=2.4, marker="o", markersize=5, zorder=3)
-    ax.axhline(1, color=ITER_COLORS["Eight Iterations"], linewidth=1.6, linestyle=(0, (4, 3)), zorder=2)
-    ax.set_xticks([4, 8, 12, 16, 20, 24])
-    ax.set_ylim(0.8, 1.3)
-    ax.set_yticks([0.8, 1.0, 1.2])
-    ax.set_xlabel("Cells per Server")
-    ylabel(ax, "Failed TBs\nRecovered (\u00d7)")
-    style(ax, grid="both")
-    save(fig, "eval_iter_two")
-    base.legend("eval_iter_legend3", list(ITER_COLORS.items()), width=8.0)
 
 
 if __name__ == "__main__":
     os.chdir(base.ROOT)      # paper_numbers.py reads results/ and src/sim relative to the repository root
-    effect()
-    delay()
-    pairing()
-    gpu()
-    ai()
-    interference()
-    sensitivity()
-    receivers()
-    network()
-    iterations()
+    import sys as _s
+    # the panels of Section 5 (2026-12-14); gpu(), ai(), pairing(), network(), sensitivity() drew panels of earlier versions
+    for f in _s.argv[1:] or ("effect", "delay", "receivers", "closed_loop", "closed_loop_la", "partial_load", "scheduler", "iterations", "interference"):
+        if f == "closed_loop_la" and not os.path.exists(os.path.join(RES, "e1", "summary_la.json")):
+            print("not yet: closed_loop_la")
+            continue
+        globals()[f]()

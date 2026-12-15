@@ -1,6 +1,7 @@
 % Figure (Section 4.1, a): the architecture of Reverb in an AI-RAN server and the procedure for a failed TB.  Gray: what
 % exists without Reverb (L1, L2 scheduler, the GPUs of the server); orange: what Reverb adds (its three
-% components and the paths they open).  Running example: failed TBs A and B of cell 1 and C of cell 2.
+% components and the paths they open).  Running example: failed TBs A and B of one slot of cell 1 and C of cell 2.  The grant is
+% decided per TB, a recovery runs per slot: the slot of A and B is one recovery although B does not wait.
 % (1) the received samples of a slot with a failed TB stay in GPU memory; (2) Recovery Gate: A and C failed at most K
 % code blocks and wait for their recovery, B failed all ten and gets its grant at once; (3) Receiver Selector: cell 2 has
 % interference at least theta and uses the NRx trained with interference, cell 1 the NRx trained without it (published);
@@ -25,7 +26,7 @@
   % ------------------------------------------------------------------ Reverb
   \draw[rev] (2.1, 0) rectangle (11.35, -2.25);
   \node[ptitle, anchor=north west] at (2.16, -0.05) {Reverb};
-  \node[key, font=\tabsize\itshape, anchor=north east] at (11.27, -0.08) {Only for TBs whose CRC failed};
+  \node[key, font=\tabsize\itshape, anchor=north east] at (11.27, -0.08) {Only for slots with a failed TB};
   \foreach \x/\t/\n in {2.2/Recovery Gate/2, 5.25/Receiver Selector/3, 8.3/Recovery Scheduler/4} {
     \draw[card] (\x, -0.4) rectangle (\x+2.95, -2.15);
     \node[num] at (\x+0.2, -0.6) {\n};
@@ -38,7 +39,7 @@
   \tbc{2.5}{-1.36}{B}
   \draw[arr] (3.05, -1.36) -- (3.35, -1.36);
   \node[txt, anchor=west] at (3.38, -1.36) {Grant at once};
-  \node[ann, font=\tabsize\itshape, align=center] at (3.675, -1.9) {Wait if ≤ \vK\ of the\\[-1.5pt]code blocks failed};
+  \node[ann, font=\tabsize\itshape, align=center] at (3.675, -1.9) {Per TB: wait if the failed\\[-1.5pt]share of code blocks ≤ \vK};
   % selector (x0 = 5.25): interference of the cell against theta
   \node[txt, anchor=west] at (5.36, -1.0) {A, B};
   \draw[black!60, line width=0.35pt, fill=black!25] (5.98, -1.07) rectangle (6.45, -0.93);
@@ -46,17 +47,18 @@
   \draw[black!60, line width=0.35pt, fill=black!25] (5.98, -1.43) rectangle (7.1, -1.29);
   \draw[black, line width=0.7pt, densely dashed] (6.75, -0.86) -- (6.75, -1.5);
   \node[stxt, anchor=north] at (6.75, -1.5) {\vth};
-  \node[ann, font=\tabsize\itshape, align=center] at (6.725, -1.9) {Interference ≥ \vth: NRx\\[-1.5pt]trained with interference};
+  \node[ann, font=\tabsize\itshape, align=center] at (6.725, -1.9) {Per slot: NRx and\\[-1.5pt]iterations};
   \draw[arr] (7.2, -1.0) -- (7.45, -1.0);
   \draw[arr] (7.2, -1.36) -- (7.45, -1.36);
   \node[cl, fill=nrxc, minimum width=0.45cm, minimum height=0.26cm] at (7.72, -1.0) {NRx};
   \node[cl, fill=nrxt, text=white, minimum width=0.45cm, minimum height=0.26cm] at (7.72, -1.36) {NRx};
   % scheduler (x0 = 8.3): one recovery per free GPU, rejection when the start is after the latest start
-  \tbc{8.6}{-1.0}{A} \tbc{8.92}{-1.0}{C} \tbc{9.24}{-1.0}{B}
-  \draw[arr] (9.45, -1.0) -- (9.75, -1.0);
+  \draw[black!65, line width=0.35pt, fill=white] (8.44, -1.13) rectangle (9.02, -0.87); \node[font=\tabsize] at (8.73, -1.0) {A, B};
+  \draw[black!65, line width=0.35pt, fill=white] (9.1, -1.13) rectangle (9.4, -0.87); \node[font=\tabsize] at (9.25, -1.0) {C};
+  \draw[arr] (9.47, -1.0) -- (9.75, -1.0);
   \node[txt, anchor=west] at (9.78, -1.0) {Free GPU};
-  \node[txt] at (9.775, -1.36) {One recovery per GPU};
-  \node[ann, font=\tabsize\itshape] at (9.775, -1.86) {Reject if start > \vD\,−\,\vr};
+  \node[txt, align=center] at (9.775, -1.4) {Most avoided\\[-1.5pt]retransmissions first};
+  \node[ann, font=\tabsize\itshape, align=center] at (9.775, -1.95) {One inference per GPU,\\[-1.5pt]reject if predicted late};
   % ------------------------------------------------------------------ L2 (existing): hold, grant, deliver
   \draw[existing] (11.65, 0) rectangle (13.9, -2.25);
   \node[ctitle] at (12.775, -0.22) {L2 Scheduler};
@@ -80,35 +82,36 @@
   % ------------------------------------------------------------------ AI-RAN server (existing)
   \draw[existing] (0, -2.7) rectangle (13.9, -4.35);
   \node[ptitle, anchor=north west] at (0.06, -2.74) {AI-RAN Server};
-  \node[gtxt, font=\tabsize, anchor=north east] at (13.82, -2.79) {\lgd{l1c}\,L1\enspace
-    \lgd{nrxc}\,NRx trained without interference\enspace \lgd{nrxt}\,NRx trained with interference};
+  
   \draw[draw=exline, fill=white, line width=0.5pt] (0.1, -3.08) rectangle (1.85, -4.25);
   \node[ctitle] at (0.975, -3.25) {GPU Memory};
   \foreach \i in {0,...,5} { \foreach \j in {0,1} {
     \draw[black!60, line width=0.3pt, fill=sampc] (0.22+0.255*\i, -3.42-0.17*\j) rectangle (0.44+0.255*\i, -3.57-0.17*\j);
   } }
-  \node[gtxt, font=\tabsize] at (0.975, -3.99) {Samples of\\[-1pt]failed TBs};
-  \foreach \g/\y/\rc/\tc/\t/\rs in {1/-3.3/nrxc/black/A/7.95, 2/-3.74/nrxt/white/C/9.5} {
+  \node[gtxt, font=\tabsize] at (0.975, -3.99) {Samples of slots\\[-1pt]with a failed TB};
+  \foreach \g/\y/\rc/\tc/\t/\rs in {1/-3.3/nrxc/black/{Slot of A, B}/7.95, 2/-3.74/nrxt/white/{Slot of C}/9.5} {
     \node[exrow, minimum width=0.8cm, minimum height=0.32cm] at (2.45, \y) {GPU \g};
     \draw[black!55, line width=0.35pt, fill=white] (2.95, \y-0.16) rectangle (13.8, \y+0.16);
     % to scale: an uplink slot every 1.55 cm, a recovery about two and a half slot periods long, interrupted by the L1
     \draw[black!55, line width=0.35pt, fill=\rc] (\rs, \y-0.16) rectangle (\rs+3.9, \y+0.16);
-    \node[txt, text=\tc] at (\rs+0.6, \y) {\t};
+    \node[txt, text=\tc, font=\fontsize{5.6}{6.7}\selectfont] at (\rs+0.6, \y) {\t};
     \foreach \s in {2.95, 4.5, 6.05, 7.6, 9.15, 10.7, 12.25} { \draw[black!55, line width=0.35pt, fill=l1c] (\s, \y-0.16) rectangle (\s+0.35, \y+0.16); }
   }
   % (5) decode again from the stored samples
   \draw[oarr, densely dashed] (1.85, -4.1) -- (10.1, -4.1) -- (10.1, -3.92);
-  \node[fill=exfill, inner sep=1pt, anchor=west] at (2.3, -4.1) {\nm{5}\,\textit{Decode again from the stored samples}};
+  \node[fill=exfill, inner sep=1pt, anchor=west] at (2.3, -4.1) {\nm{5}\,\textit{Decode the slot again from the retained samples}};
   % ------------------------------------------------------------------ paths between the tiers
   \node[barrow, minimum height=0.4cm, shape border rotate=270] at (0.925, -2.47) {};
   \node[num] at (0.55, -2.47) {1};
-  \node[txt, anchor=west] at (1.12, -2.47) {Store the samples};
-  \node[txt] at (6.45, -2.47) {\tikz[baseline=-0.6ex]{\draw[exline, fill=exfill, line width=0.6pt] (0,-0.1) rectangle (0.3,0.1);}\,Exists without Reverb\qquad
-    \tikz[baseline=-0.6ex]{\draw[revline, fill=revfill, line width=0.8pt] (0,-0.1) rectangle (0.3,0.1);}\,Added by Reverb};
+  \node[txt, anchor=west] at (1.12, -2.47) {Retain the samples};
   \node[barrow, minimum height=0.4cm, shape border rotate=270] at (9.775, -2.47) {};
   \node[txt, anchor=west] at (9.97, -2.47) {Place};
   \node[barrow, minimum height=0.4cm, shape border rotate=90] at (12.775, -2.47) {};
   \node[txt, anchor=east] at (12.58, -2.47) {Result};
   \node[num] at (13.12, -2.47) {6};
+  % legend: top center of the figure
+  \node[lgdtop] at ([yshift=3pt]current bounding box.north) {\lgd{l1c}\,L1\enspace
+    \lgd{nrxc}\,NRx trained without interference\enspace \lgd{nrxt}\,NRx trained with interference\enspace \tikz[baseline=-0.6ex]{\draw[exline, fill=exfill, line width=0.6pt] (0,-0.1) rectangle (0.3,0.1);}\,Exists without Reverb\enspace
+    \tikz[baseline=-0.6ex]{\draw[revline, fill=revfill, line width=0.8pt] (0,-0.1) rectangle (0.3,0.1);}\,Added by Reverb};
 \end{tikzpicture}
 \end{document}

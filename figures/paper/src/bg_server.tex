@@ -1,46 +1,47 @@
-% Figure (Section 2.4): what a base station has when the CRC of a TB fails, on dedicated hardware and on an AI-RAN
+% Figure (Section 2.3): what a base station has when the CRC of a TB fails, on dedicated hardware and on an AI-RAN
 % server.  Purpose-built baseband hardware runs the L1 on accelerators for its pipelined functions, without the overheads
-% of data movement and kernel invocation of a GPU (Ericsson Technology Review 2026, p. 4), so its L1 is drawn shorter and
-% it also has idle time; it keeps only the combined LLRs of a failed TB for HARQ (DPDK bbdev, Lee et al. TCOM'15).  On
-% an AI-RAN server the fronthaul data is copied directly to GPU memory (NVIDIA cuPHY Components), and the GPU runs AI
-% inference in the time the L1 leaves (the RAN peaks at 40% of one GPU in an NVIDIA proof of concept).  The lengths of
-% the bars are illustrative: the difference shown is what the idle time can run, not which L1 ends first.  Both request a retransmission for the
-% failed TB: the figure shows the state before Reverb (no component of Reverb appears before the design section).
+% of data movement and kernel invocation of a GPU (Ericsson Technology Review 2026, p. 4), so its L1 takes a smaller part
+% of the capacity; the rest is idle, since the accelerators have fixed functions.  It stores only the combined LLRs of a
+% failed TB for HARQ (DPDK bbdev, Lee et al. TCOM'15).  On an AI-RAN server the fronthaul data is copied directly to GPU
+% memory (NVIDIA cuPHY Components), and the capacity the L1 leaves is programmable: it runs AI inference or stays idle
+% (the RAN uses at most 40% of one GPU in an NVIDIA proof of concept, which divides the GPU by MIG).  The bars show
+% shares of the compute capacity, not the time of a slot (2026-12-14: the L1 takes longer than one slot of 0.5 ms), and
+% their lengths are illustrative.  Both request a retransmission for the failed TB: the state before Reverb.
+% Thin gray lines and gray row names as in Figures 1, 7 and 8 (2026-12-14, the blue table header removed).
 \documentclass[border=1pt]{standalone}
 \input{reverb_style}
 \begin{document}
 \begin{tikzpicture}[x=1cm, y=1cm]
-  \def\rh{0.72}
-  % header row and row names
-  \node[th, minimum width=2.0cm, anchor=north west, fill=white, draw=none] at (0, 0) {};
-  \foreach \x/\w/\t in {2.0/3.6/{Received Samples}, 5.6/3.7/{Time of a Slot},
-                        9.3/4.5/{Failed TB}} {
-    \node[th, minimum width=\w cm, anchor=north west] at (\x, 0) {\t};
-  }
+  \def\rh{0.80}
+  \def\xa{2.20} \def\xb{5.40} \def\xc{9.80} \def\xe{13.85}
+  % column names
+  \node[txt] at ({(\xa+\xb)/2}, -0.02) {Received Samples};
+  \node[txt] at ({(\xb+\xc)/2}, -0.02) {Compute Capacity};
+  \node[txt] at ({(\xc+\xe)/2}, -0.02) {Failed TB};
   \foreach \r/\t in {0/{Dedicated\\Hardware}, 1/{AI-RAN\\Server}} {
-    \pgfmathsetmacro{\y}{-0.36-\rh*\r}
-    \node[rowh, minimum width=2.0cm, minimum height=\rh cm, anchor=north west] at (0, \y) {\t};
-    \foreach \x/\w in {2.0/3.6, 5.6/3.7, 9.3/4.5} {
-      \draw[black, line width=0.4pt, fill=white] (\x, \y) rectangle (\x+\w, \y-\rh);
-    }
+    \pgfmathsetmacro{\y}{-0.62-\rh*\r}
+    \node[exrow, minimum width=2.0cm, minimum height=0.66cm] at (1.0, \y) {\t};
+    \draw[exline, line width=0.5pt] (\xa, \y-0.33) rectangle (\xe, \y+0.33);
+    \foreach \x in {\xb, \xc} { \draw[exline, line width=0.5pt] (\x, \y-0.33) -- (\x, \y+0.33); }
     % received samples: a grid of resource elements
     \foreach \i in {0,...,5} { \foreach \j in {0,1} {
-      \draw[black!65, line width=0.3pt, fill=sampc] (2.2+0.24*\i, \y-0.17-0.2*\j) rectangle (2.42+0.24*\i, \y-0.35-0.2*\j);
+      \draw[black!65, line width=0.3pt, fill=sampc] (\xa+0.18+0.24*\i, \y+0.19-0.2*\j) rectangle (\xa+0.40+0.24*\i, \y+0.01-0.2*\j);
     } }
-    % the failed TB and its retransmission request
-    \cbs{9.5}{\y-\rh/2}{3}{0.12}{0.26}
-    \draw[arr] (10.8, \y-\rh/2) -- (11.25, \y-\rh/2);
-    \draw[dred, line width=1.1pt, fill=ulc] (11.33, \y-\rh/2-0.13) rectangle (11.6, \y-\rh/2+0.13);
-    \node[txt, anchor=west] at (11.65, \y-\rh/2) {Retransmission};
+    % the failed TB with its code blocks, and the retransmission request
+    \cbs{\xc+0.18}{\y+0.08}{3}{0.12}{0.24}
+    \node[stxt, anchor=north] at (\xc+0.77, \y-0.07) {Code blocks};
+    \draw[arr] (\xc+1.48, \y+0.08) -- (\xc+1.83, \y+0.08);
+    \draw[dred, line width=1.1pt, fill=ulc] (\xc+1.92, \y-0.05) rectangle (\xc+2.18, \y+0.21);
+    \node[txt, anchor=west] at (\xc+2.23, \y+0.08) {Retransmission};
   }
-  % dedicated hardware: the samples are gone, only LLRs remain; the purpose-built L1 ends early and the rest is idle
-  \draw[dred, line width=1.2pt] (2.12, -0.47) -- (3.72, -1.0) (2.12, -1.0) -- (3.72, -0.47);
-  \node[txt, anchor=west] at (3.85, -0.72) {LLRs only};
-  \node[cl, fill=l1c, minimum width=1.1cm, minimum height=0.36cm, anchor=west] at (5.8, -0.72) {L1};
-  \node[cl, draw=black!45, dashed, fill=white, minimum width=2.2cm, minimum height=0.36cm, anchor=west] at (6.9, -0.72) {Idle};
-  % AI-RAN server: the samples stay in GPU memory; the GPU L1 (with its overheads) leaves time to AI inference
-  \node[txt, anchor=west] at (3.85, -1.44) {In GPU\\[-1pt]memory};
-  \node[cl, fill=l1c, minimum width=1.5cm, minimum height=0.36cm, anchor=west] at (5.8, -1.44) {L1};
-  \node[cl, fill=aic, minimum width=1.8cm, minimum height=0.36cm, anchor=west] at (7.3, -1.44) {AI inference};
+  % dedicated hardware: only the LLRs remain, and the capacity beside the L1 has a fixed function
+  \draw[dred, line width=1.0pt] (\xa+0.10, -0.38) -- (\xa+1.70, -0.86) (\xa+0.10, -0.86) -- (\xa+1.70, -0.38);
+  \node[txt, anchor=west] at (\xa+1.85, -0.62) {LLRs only};
+  \node[cl, fill=l1c, minimum width=1.05cm, minimum height=0.36cm, anchor=west] at (\xb+0.15, -0.62) {L1};
+  \node[cl, draw=black!45, dashed, fill=white, minimum width=3.05cm, minimum height=0.36cm, anchor=west] at (\xb+1.20, -0.62) {Idle (fixed-function)};
+  % AI-RAN server: the samples are in GPU memory, and the capacity beside the L1 is programmable
+  \node[txt, anchor=west] at (\xa+1.85, -1.42) {In GPU\\[-1pt]memory};
+  \node[cl, fill=l1c, minimum width=1.45cm, minimum height=0.36cm, anchor=west] at (\xb+0.15, -1.42) {L1};
+  \node[cl, fill=aic, minimum width=2.65cm, minimum height=0.36cm, anchor=west] at (\xb+1.60, -1.42) {Programmable (AI / idle)};
 \end{tikzpicture}
 \end{document}

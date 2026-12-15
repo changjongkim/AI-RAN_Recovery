@@ -21,7 +21,7 @@
 \newcommand{\figsize}{\fontsize{6.3}{7.6}\selectfont}
 \newcommand{\tabsize}{\fontsize{6}{7.2}\selectfont}
 % Symbols of the text in the text font (no math font in the figures).
-\newcommand{\vK}{\textit{K}}
+\newcommand{\vK}{\textit{κ}}                       % share of failed code blocks up to which a TB waits
 \newcommand{\vth}{\textit{θ}}
 \newcommand{\vD}{\textit{D}}
 \newcommand{\vr}{\textit{r}}
@@ -55,6 +55,7 @@
   txt/.style={font=\figsize, inner sep=1pt, align=center},
   gtxt/.style={font=\figsize, inner sep=1pt, align=center},
   stxt/.style={font=\tabsize, inner sep=1pt, align=center},
+  lgdtop/.style={font=\fontsize{7}{8.4}\selectfont, inner sep=1pt, align=center, anchor=south},   % legend: top center, one size above the labels
   ann/.style={font=\figsize\itshape, inner sep=1pt, align=center},
   key/.style={font=\figsize\itshape, text=dred, inner sep=1pt, align=center},
   th/.style={draw=black, fill=thblue, text=white, font=\tabsize, inner sep=0pt, line width=0.4pt,

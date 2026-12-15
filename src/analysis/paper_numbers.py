@@ -8,7 +8,7 @@ scripts/update_numbers.sh; a rerun must reproduce the file byte for byte.
 
 Macros (value, source):
   \\RetxCutFullWait     retransmissions per 100 TBs, conventional receiver only / Reverb waiting for every recovery,
-                       macro cell, the 20,480 TBs of n3_uma_v3_cb + n3_uma_v3_more (results/n3_uma_v3_all.json)
+                       macro cell, the 20,480 TBs of e2_uma_base (src/analysis/e2_base.py)
   \\RetxCutNoDelay      the same with the latency-neutral rule (at the first transmission wait only when at most 5 of
                        10 code blocks failed, wait at every retransmission), from the latency simulation
                        (src/sim/harq_latency.py, DDDSU, L1 1.4 ms, recovery path measured, recovery deadline 11.0 ms,
@@ -50,7 +50,7 @@ sys.path.insert(0, "src/sim")
 from harq_latency import simulate, uplink_times  # noqa: E402
 
 OUT = os.environ.get("PAPER_NUMBERS_OUT", "results/paper")   # another folder to compare without replacing
-MACRO_SETS = ["n3_uma_v3_cb", "n3_uma_v3_more"]
+MACRO_SETS = ["e2_uma_base"]
 
 
 class Timing:
@@ -93,7 +93,7 @@ def per_slot(names):
 def motivation(lat):
     """Macros of the Motivational Evaluation, from the same results as the panels of figures/paper/make_paper_figures.py."""
     v = {}
-    macro, small = ["n3_uma_v3_cb", "n3_uma_v3_more"], ["n1_umi_v3_cb"]
+    macro, small = ["e2_uma_base"], ["n1_umi_v3_cb"]
     for tag, names in (("Macro", macro), ("Small", small)):
         corr, conv, rec, cb, slot_fail = per_slot(names)
         f = ~conv
@@ -106,7 +106,7 @@ def motivation(lat):
         if tag == "Macro":
             v["MotAllCbShare"] = (100 * (f & (cb == 10)).sum() / f.sum(), 0)
             v["MotSlotsWithFailure"] = (100 * slot_fail.mean(), 0)
-    conds = {"": (["n3_uma_v3_cb", "n3_uma_v3_more"], ["n1_umi_v3_cb"]),
+    conds = {"": (["e2_uma_base"], ["n1_umi_v3_cb"]),
              "Direct": (["n3_uma_los_v3", "n3_uma_los_more"], ["p1_umi_los_v3", "p1_umi_los_more"]),
              "Blocked": (["n3_uma_nlos_v3", "n3_uma_nlos_more"], ["p1_umi_nlos_v3", "p1_umi_nlos_more"])}
     for c, (m, s) in conds.items():
@@ -204,7 +204,6 @@ def delivered_share(done, fail, at):
 def latency_policies():
     conv, rec, steps, conv_steps, cand = load_traces(MACRO_SETS)
     fail = ~conv
-    first_rec = rec & (Timing.l1 + Timing.run <= Timing.deadline)
     out, dones = {}, {}
     for pol in ("harq_only", "wait", "select_cb5"):
         done, tx = simulate(conv, rec, conv_steps if pol == "harq_only" else steps, cand, pol, "DDDSU", Timing, l1_steps=conv_steps)
@@ -237,7 +236,7 @@ def latency_policies():
                 while hi + 1 < len(at) and diff[hi + 1] > 1e-9: hi += 1
                 out[pol]["ahead_inside_max_pp"] = float(diff[i])
                 out[pol]["ahead_inside_from_ms"], out[pol]["ahead_inside_to_ms"] = float(at[lo]), float(at[hi + 1])
-        pair = fail & ~first_rec & np.isfinite(d0) & np.isfinite(d)   # the same TBs under both policies
+        pair = fail & np.isfinite(d0) & np.isfinite(d)   # the failed TBs delivered under both policies (2026-12-14: before, without those the first recovery decodes)
         out[pol]["p99_paired_ms"] = float(np.percentile(d[pair], 99))
         out[pol]["p99_paired_conventional_ms"] = float(np.percentile(d0[pair], 99))
     # after the L1 fails retransmission k (and every transmission before it): the share the NRx of the combined buffer
@@ -279,9 +278,9 @@ def latency_policies():
 
 
 EVAL_EFFECT = {   # condition: runs (different seeds), as figures/paper/make_eval_figures.py
-    "Macro": ["n3_uma_v3_cb", "n3_uma_v3_more"], "Blocked": ["n3_uma_nlos_v3", "n3_uma_nlos_more"],
+    "Macro": ["e2_uma_base"], "Blocked": ["n3_uma_nlos_v3", "n3_uma_nlos_more"],
     "Direct": ["n3_uma_los_v3", "n3_uma_los_more"], "Small": ["n1_umi_v3_cb"]}
-EVAL_SPEED = {3: (["n3_uma_v3_cb", "n3_uma_v3_more"], ["n1_umi_v3_cb"]), 30: (["n3_uma_v30", "n3_uma_v30_more"], ["n1_umi_v30"]),
+EVAL_SPEED = {3: (["e2_uma_base"], ["n1_umi_v3_cb"]), 30: (["n3_uma_v30", "n3_uma_v30_more"], ["n1_umi_v30"]),
               120: (["n3_uma_v120", "n3_uma_v120_more"], ["n3_umi_v120"])}
 
 
@@ -554,7 +553,7 @@ def evaluation_more():
     cuts = [x[0] for k, x in v.items() if k.startswith("EvalIci") and k.endswith("Cut") and not k.endswith(("IrcCut", "PubCut"))]
     v["EvalIciCutLow"], v["EvalIciCutHigh"] = (min(cuts), 1), (max(cuts), 1)
     # resource blocks: 273 (macro traces), 106 and 52 PRBs, users at 3 km/h
-    for name, n in (("Full", ["n3_uma_v3_cb", "n3_uma_v3_more"]), ("Half", ["n21_uma_p106_v3"]), ("Fifth", ["n21_uma_p52_v3"])):
+    for name, n in (("Full", ["e2_uma_base"]), ("Half", ["n21_uma_p106_v3"]), ("Fifth", ["n21_uma_p52_v3"])):
         c, o, a = stats(n), stats(n, "ours"), stats(n, "ai_for_ran")
         v[f"EvalPrb{name}Conv"] = (c["resends_per_100"], 1)
         v[f"EvalPrb{name}Reverb"] = (o["resends_per_100"], 1)
@@ -715,7 +714,7 @@ def users_table():
     return out
 
 
-def users_same_snr():
+def users_same_snr(rows_only=False):
     """Section 5.3 (2026-11-08 audit, U5): one to four users per slot at the same Eb/No points (8-14 dB), four RX, MCS 14,
     the LMMSE receiver, the large NRx fine-tuned for one to four users (u3n) and K-best with the true channel, the first
     transmission of every TB (results/u5_uma_r4_u<n>_f35/g*.npz): failed TBs, the share of them each receiver decodes, and
@@ -733,6 +732,8 @@ def users_same_snr():
         rows[u] = {"fail": 100.0 * fail.mean(), "nrx": 100.0 * (fail & n).sum() / fail.sum(),
                    "true": 100.0 * (fail & t).sum() / fail.sum(), "saved": 100.0 * (fail & n).mean(), "ebno": sorted(set(p.tolist()))}
     assert all(r["ebno"] == rows[1]["ebno"] for r in rows.values())   # the same Eb/No points for every user count
+    if rows_only:
+        return rows
     names = {1: "One", 2: "Two", 3: "Three", 4: "Four"}
     for u, r in rows.items():
         v[f"EvalSameSnrFail{names[u]}"], v[f"EvalSameSnrSaved{names[u]}"] = (r["fail"], 1), (r["saved"], 1)
@@ -1117,7 +1118,7 @@ def sensitivity():
 
 
 def main():
-    allstats = json.load(open(f"results/n3_uma_v3_all{SUFFIX}.json"))["all"]
+    allstats = json.load(open(f"results/e2_uma_base{SUFFIX}.json"))["all"]
     lat = latency_policies()
     olla = json.load(open(f"results/n6_uma_v3{SUFFIX}_olla.json"))["results"]
     snr = sorted({float(k.split("_")[0][3:]) for k in olla})
@@ -1181,8 +1182,17 @@ def main():
     avoided = values["EvalRetxConvMacro"][0] - values["EvalRetxReverbMacro"][0]
     values["CostGpuPerHundred"] = (runs * PATH["p50_ms"], 0)
     values["CostRetxAvoided"] = (avoided, 1)
+    values["EvalSlotsConvMacro"], values["EvalSlotsReverbMacro"] = (100 + conv_retx, 1), (100 + ours_retx, 1)   # uplink slots of 100 TBs
+    from mot_numbers import motivation_review                 # Section 3 (2026-12-14)
+    mv, mc = motivation_review(Timing, L1_DEADLINE_MS)
+    values.update(mv)
+    checks.update(mc)
+    from e1_numbers import closed_loop                        # the closed-loop runs (E1)
+    rt, rt_checks = closed_loop()
+    values.update(rt)
+    checks.update(rt_checks)
     values["CostGpuPerAvoided"] = (runs * PATH["p50_ms"] / avoided, 1)
-    full = json.load(open(f"results/n3_uma_v3_all{SUFFIX}.json"))
+    full = json.load(open(f"results/e2_uma_base{SUFFIX}.json"))
     meta = json.loads(str(np.load(sorted(glob.glob(f"results/{MACRO_SETS[0]}{SUFFIX}/c*.npz"))[0])["meta"]))
     points = sorted(float(k) for k in full["by_point"])
     setup = {"SetupLOneMs": f"{Timing.l1:.1f}", "SetupRecoveryRunMs": f"{Timing.run:.1f}",

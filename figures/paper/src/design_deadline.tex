@@ -2,8 +2,9 @@
 % its L1 result (CRC fail) is known at t_L1.  Conventional: the grant follows at t_L1 and the retransmission uses the
 % first uplink slot U_s at least the grant lead L later.  With Reverb the TB waits for its recovery.  If the recovery
 % fails, the grant follows the recovery result.  In the latest case the GPU still runs the recovery of an earlier failed
-% TB (of this or another cell) at t_L1, and the recovery of this TB starts only at its latest start D - r and ends at D;
-% if it fails, the grant at D still reaches U_r = D + L, the latest uplink slot the operator allows.  So waiting delays
+% TB (of this or another cell) at t_L1, and the recovery of this TB starts only at its latest start D - r.  It runs longer than the
+% predicted r and has no result at D: the timer sends the grant at D, which still reaches U_r = D + L, the latest uplink slot the
+% operator allows, and a later success is passed on (Table 3).  So waiting delays
 % the retransmission of a TB that recovery does not decode by at most U_r - U_s.  Geometry follows the timing of
 % Section 5.1 (L1 result 1.4 ms after the slot, recovery 5.9 ms, DDDSU, grant lead 3.5 ms, D = 11.0 ms after the arrival); time starts at the uplink slot of the failed TB, so t_L1 = 1.9,
 % U_s = 7.5, D_0 = 4.0, D = 11.5 and U_r = 15.0 ms; no value printed.
@@ -19,7 +20,7 @@
   \node[ctxrow, minimum width=2.75cm, minimum height=0.32cm] at (1.375, 0) {Uplink slots};
   \node[exrow, minimum width=2.75cm, minimum height=0.32cm] at (1.375, -0.48) {Conventional};
   \node[rrow, minimum width=2.75cm, minimum height=0.32cm] at (1.375, -0.96) {Reverb: recovery fails};
-  \node[rrow, minimum width=2.75cm, minimum height=0.46cm] at (1.375, -1.47) {Reverb: recovery fails\\[-1pt]after waiting for a GPU};
+  \node[rrow, minimum width=2.75cm, minimum height=0.46cm] at (1.375, -1.47) {Reverb: no result by the\\[-1pt]recovery deadline};
   \begin{scope}[xshift=3.2cm, x=0.63cm]
     \def\tl{1.9} \def\tr{7.8} \def\us{7.5} \def\ur{15.0} \def\dd{11.5} \def\ls{5.6}
     \foreach \k in {-1,...,32} {
@@ -44,22 +45,26 @@
     % D_0 = U_s - L: the last grant that still schedules U_s
     % the recovery fails: grant at its result, retransmission in the next uplink slot after the grant lead
     \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*5.9cm}, anchor=west] at (\tl, -0.96) {Recovery of the TB};
-    \draw[oarr] (\tr, -0.96) -- (12.48, -0.96) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant at the recovery result};
+    \draw[oarr] (\tr, -0.96) -- (12.48, -0.96) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant at the result};
     \rtx{12.5}{-0.96}
     % the latest case: the GPU runs the recovery of an earlier TB, this recovery starts at D - r and ends at D
     \node[cl, fill=white, pattern=north east lines, pattern color=black!35, minimum height=0.28cm, minimum width={0.63*3.7cm},
       anchor=west] at (\tl, -1.47) {};
     \node[stxt, fill=white, inner sep=0.5pt] at ({(\tl+\ls)/2}, -1.47) {Earlier TB};
+    \draw[black!65, line width=0.35pt, densely dashed, fill=nrxc!45] (\dd, -1.45) rectangle (\dd + 1.1, -1.33);
     \node[cl, fill=nrxc, minimum height=0.28cm, minimum width={0.63*5.9cm}, anchor=west] at (\ls, -1.47) {Recovery of the TB};
     \node[stxt, anchor=north] at (\ls, -1.62) {\vD\,−\,\vr};
-    \draw[oarr] (\dd, -1.47) -- (\ur - 0.02, -1.47) node[pos=0.5, stxt, above=0.5pt, fill=white, inner sep=0.6pt] {Grant lead \vL};
+    \draw[oarr] (\dd, -1.54) -- (\ur - 0.02, -1.54);
+    \node[stxt, anchor=south west, inner sep=0.6pt] at (\dd + 1.2, -1.52) {Timer: grant};
     \rtx{\ur}{-1.47}
     % the bound
     \draw[dred, line width=0.6pt, {Latex[length=1.3mm]}-{Latex[length=1.3mm]}] (\us + 0.25, -1.88) -- (\ur + 0.25, -1.88);
-    \node[key, fill=white, inner sep=1.5pt] at ({(\us+\ur)/2 + 0.25}, -1.88) {Largest delay of a retransmission};
+    \node[key, fill=white, inner sep=1.5pt] at ({(\us+\ur)/2 + 0.25}, -1.88) {Largest shift of the retransmission};
   \end{scope}
-  \node[stxt, anchor=north west] at (0, -2.08) {\lgdrtx\,Retransmission of the TB\enspace \lgd{nrxc}\,Recovery of the TB (run time \vr)\enspace
-    \tikz[baseline=-0.6ex]{\draw[black!65, line width=0.35pt, pattern=north east lines, pattern color=black!35] (0,-0.09) rectangle (0.24,0.09);}\,GPU busy with the recovery of an earlier TB};
+  
   \node[key, anchor=west] at (0, -1.88) {\Dz\,=\,\Us\,−\,\vL,\enspace recovery deadline \vD\,=\,\Ur\,−\,\vL};
+  % legend: top center of the figure
+  \node[lgdtop] at ([yshift=3pt]current bounding box.north) {\lgdrtx\,Retransmission of the TB\enspace \lgd{nrxc}\,Recovery of the TB (run time \vr)\enspace
+    \tikz[baseline=-0.6ex]{\draw[black!65, line width=0.35pt, pattern=north east lines, pattern color=black!35] (0,-0.09) rectangle (0.24,0.09);}\,GPU busy with the recovery of an earlier TB};
 \end{tikzpicture}
 \end{document}

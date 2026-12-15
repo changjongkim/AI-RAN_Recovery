@@ -112,6 +112,8 @@ def simulate(conv_ok, rec_ok, steps_ok, candidate, policy, pattern, a, l1_steps=
             if l1_steps[k][i]:                     # the L1 decodes the combined buffer
                 done[i] = min(done[i], result)
                 break
+            if recovered:                          # parallel: the recovery delivered the TB before the next grant (2026-12-14;
+                break                              # before, the NRx decode of this retransmission counted one more)
             rejk = rejected is not None and bool(rejected[k][i])
             rk = slot + SLOT + float(rec_at[k][i]) if rec_at is not None else result + a.run
             if steps_ok[k][i] and not rejk:        # the large NRx decodes it one recovery run later

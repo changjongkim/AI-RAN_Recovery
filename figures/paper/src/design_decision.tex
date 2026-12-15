@@ -60,11 +60,12 @@
   \end{scope}
   % why each TB is handled so, and what it costs
   \note{-0.5}{CRC fails: grant at once}{A, B, C are retransmitted in \Us}{black}
-  \note{-1.02}{2 of 10 code blocks failed (≤ \vK): wait}{✓ Earlier, no retransmission}{dgreen}
-  \note{-1.5}{10 of 10 code blocks failed (> \vK): grant}{Retransmitted, recovered in parallel}{black}
-  \note{-1.98}{Cell with interference ≥ \vth}{✓ Earlier, no retransmission}{dgreen}
-  \node[stxt, anchor=north west] at (0, -2.3) {\lgdrtx\,Retransmission in \Us\enspace \lgd{l1c}\,L1 decodes the retransmission\enspace
-    \tikz[baseline=-0.6ex, x=1cm]{\draw[revline, line width=0.5pt, densely dashed, fill=nrxc!40] (0,-0.06) rectangle (0.3,0.06);}\,Recovery in parallel\enspace
+  \note{-1.02}{2 of 10 code blocks failed, 0.2 ≤ \vK: wait}{✓ Earlier, no retransmission}{dgreen}
+  \note{-1.5}{10 of 10 code blocks failed, 1 > \vK: grant}{Also decoded by the recovery of A}{black}
+  \note{-1.98}{Slot with interference ≥ \vth, 0.3 ≤ \vK: wait}{✓ Earlier, no retransmission}{dgreen}
+  % legend: top center of the figure
+  \node[lgdtop] at ([yshift=3pt]current bounding box.north) {\lgdrtx\,Retransmission in \Us\enspace \lgd{l1c}\,L1 decodes the retransmission\enspace
+    \tikz[baseline=-0.6ex, x=1cm]{\draw[revline, line width=0.5pt, densely dashed, fill=nrxc!40] (0,-0.06) rectangle (0.3,0.06);}\,Recovery of the slot of A and B\enspace
     \tikz[baseline=-0.6ex]\draw[dgreen, line width=0.8pt, {Latex[length=1.1mm]}-{Latex[length=1.1mm]}] (0,0) -- (0.4,0);\,Earlier delivery};
 \end{tikzpicture}
 \end{document}
