@@ -45,6 +45,7 @@ parser.add_argument("--channel", default="UMi", help="UMi, UMa, CDL-A..E, TDL-*,
 parser.add_argument("--speed", type=float, default=0.83, help="user speed in m/s (min = max)")
 parser.add_argument("--los", choices=["auto", "los", "nlos"], default="auto", help="force LoS state (UMi/UMa)")
 parser.add_argument("--num-rx", type=int, default=0, help="override the number of receive antennas")
+parser.add_argument("--num-tx", type=int, default=2, choices=[2, 4], help="users on the same resources; 4 needs --base-config nrx_large_mu4.cfg (four DMRS ports)")
 parser.add_argument("--mcs", default="14", help="comma list; all share the channel realizations")
 parser.add_argument("--rvs", default="0,2,3,1", help="redundancy version of each transmission")
 parser.add_argument("--gap-ms", type=float, default=7.5, help="time between transmissions")
@@ -65,15 +66,21 @@ parser.add_argument("--layout", default=None,
 parser.add_argument("--retx-alone", action="store_true",
                     help="retransmissions of user 0 are sent alone (user 1 silent), as when the scheduler gives a "
                          "retransmission its own resources; only user 0's blocks are counted then")
+parser.add_argument("--partner-new", action="store_true",
+                    help="from the second transmission on, user 1 sends a new TB (RV 0) on its own channel while user 0 retransmits, as when only "
+                         "one TB of the slot failed; channels, noise and the bits of user 0 stay those of the run without this option (only user 0 is valid)")
 parser.add_argument("--ebno", default="", help="comma list of Eb/No (rate adjusted to the first MCS)")
 parser.add_argument("--snr-db", default="", help="comma list of SNR per resource element (same for every MCS)")
 parser.add_argument("--slots", type=int, default=100, help="slots per Eb/No or SNR point")
 parser.add_argument("--batch", type=int, default=2)
 parser.add_argument("--seed", type=int, default=1)
 parser.add_argument("--gpu", default="0")
+parser.add_argument("--save-h", action="store_true", help="keep the channel of the first transmission and the noise power of every\n"
+                    "                         slot (<output>_h.npz), for the receivers of classical_on_traces.py on the same slots (E3)")
 parser.add_argument("--check-rv0", action="store_true", help="only verify RV 0 against Sionna's TBEncoder")
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
+assert args.num_tx == 2 or not (args.interferers or args.drop_users or args.retx_alone), "four users: only the plain link"
 
 os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
@@ -128,7 +135,7 @@ class Link:
 
     def __init__(self, mcs: int) -> None:
         self.mcs = mcs
-        self.params = Parameters(make_config(mcs), training=False, system="nrx", num_tx_eval=2)
+        self.params = Parameters(make_config(mcs), training=False, system="nrx", num_tx_eval=args.num_tx)
         assert not self.params.channel_norm, "the channel must not be normalized per slot"
         assert self.params.frequency_offset is None, "CFO would have to be applied to every retransmission"
         self.gen = DataGeneratorAerial(self.params)
@@ -431,10 +438,13 @@ def gains(h):
 
 out = {(m, t): [] for m in MCS for t in range(len(RVS))}
 bits = {m: [] for m in MCS}
+fresh_bits = {(m, t): [] for m in MCS for t in range(len(RVS))}          # --partner-new: the new TBs of user 1
+saved_h, saved_no = [], []
 info = {"point": [], "corr": [], "change": [], "gain": []}
 MIX = tuple(float(s) for s in args.inr_mix.split(":")) if args.inr_mix else None
 assert MIX is None or (args.interferers and args.ebno), "--inr-mix needs --interferers and --ebno"
 mix_rng = np.random.default_rng(args.seed + 7919)
+new_rng = np.random.default_rng(args.seed + 15485863)      # bits of --partner-new, apart from the generators of the channel and the noise
 for point in POINTS:
     done = 0
     while done < args.slots:
@@ -448,7 +458,11 @@ for point in POINTS:
         mute = bool(MIX) and inr is None                     # a batch without interference in a mixed run
         first.gen(n, ebno)                                   # draws topology, bits and channel for MCS[0]
         hs = kept["h"]
+        if args.save_h:
+            saved_h.append(hs[0].numpy()[:, 0].astype(np.complex64))      # [batch, rx antenna, user, tx antenna, symbol, subcarrier]
         no = kept["no"] if args.ebno else tf.cast(10 ** (-point / 10), tf.float32)
+        if args.save_h:
+            saved_no.append(np.broadcast_to(np.asarray(no, dtype=np.float32).reshape(-1), (n,)).copy())
         for link in links:
             if link is first:
                 b = first.captured["b"]
@@ -457,6 +471,10 @@ for point in POINTS:
             bits[link.mcs].append(np.packbits(np.asarray(b).astype(np.uint8), axis=-1))
             for t, rv in enumerate(RVS):
                 x = link.modulate(link.encode(b, rv))         # [batch, user, tx antenna, symbol, subcarrier]
+                if args.partner_new and t >= 1:
+                    fresh = tf.constant(new_rng.integers(0, 2, size=tuple(b.shape)), b.dtype)
+                    x = tf.concat([x[:, :1], link.modulate(link.encode(fresh, 0))[:, 1:]], axis=1)
+                    fresh_bits[(link.mcs, t)].append(np.packbits(np.asarray(fresh).astype(np.uint8), axis=-1))
                 if args.retx_alone and t >= 1:
                     x = x * tf.constant([1, 0], x.dtype)[None, :, None, None, None]   # data and DMRS of user 1 off
                 y = apply_channel([x, hs[t], no])
@@ -506,7 +524,7 @@ if MIX:
     extra["inr"] = np.concatenate(info["inr"])
 np.savez(args.output.parent / f"{args.output.name}_info.npz", point=point, corr=corr, change=change, gain=gain, **extra,
          meta=json.dumps({"channel": args.channel, "speed": args.speed, "los": args.los, "rvs": RVS, "mcs": MCS,
-                          "gap_ms": args.gap_ms, "gap_symbols": gap, "retx_alone": args.retx_alone,
+                          "gap_ms": args.gap_ms, "gap_symbols": gap, "retx_alone": args.retx_alone, "partner_new": args.partner_new,
                           "drop_users": args.drop_users, "pairing": args.pairing, "interferers": args.interferers,
                           "sir_db": args.sir_db if args.interferers and args.inr_db is None and not MIX else None, "inr_db": args.inr_db,
                           "inr_mix": args.inr_mix, "layout": args.layout,
@@ -515,10 +533,12 @@ np.savez(args.output.parent / f"{args.output.name}_info.npz", point=point, corr=
                           "partner_gain_db_median": float(np.median(picked["gain_db"])) if args.drop_users else None,
                           "partner_rank_mean": float(np.mean(picked["rank"])) if args.drop_users else None, "axis": "ebno" if args.ebno else "snr_db",
                           "num_rx": int(first.params.num_rx_antennas), "seed": args.seed, "carrier_ghz": FC_GHZ}))
+if args.save_h:
+    np.savez(args.output.parent / f"{args.output.name}_h.npz", h=np.concatenate(saved_h), no=np.concatenate(saved_no), point=point)
 for link in links:
     payload = np.concatenate(bits[link.mcs])
     for t, rv in enumerate(RVS):
-        meta = {"base_config": args.base_config, "prbs": args.prbs, "num_tx": 2, "channel": args.channel, "carrier_ghz": FC_GHZ,
+        meta = {"base_config": args.base_config, "prbs": args.prbs, "num_tx": args.num_tx, "channel": args.channel, "carrier_ghz": FC_GHZ,
                 "speed": args.speed, "los": args.los, "mcs_index": link.mcs, "rv": rv, "transmission": t,
                 "gap_ms": args.gap_ms, "retx_alone": args.retx_alone and t >= 1,
                 "carrier_hz": float(link.params.carrier_frequency),
@@ -528,6 +548,9 @@ for link in links:
                 "slot_number": int(link.params.slot_number), "ebno_db": POINTS, "axis": "ebno" if args.ebno else "snr_db",
                 "slots": args.slots, "neural_receiver": None}
         path = args.output.parent / f"{args.output.name}_m{link.mcs}_t{t}.npz"
-        np.savez(path, rx=np.concatenate(out[(link.mcs, t)]), payload=payload, ebno=point,
+        sent = payload
+        if args.partner_new and t >= 1:                # user 0 the TB of the first transmission, user 1 the new TB of this transmission
+            sent = payload.copy(); sent[:, 1:] = np.concatenate(fresh_bits[(link.mcs, t)])[:, 1:]
+        np.savez(path, rx=np.concatenate(out[(link.mcs, t)]), payload=sent, ebno=point,
                  nrx_ok=np.zeros(payload.shape[:2], dtype=bool), meta=json.dumps(meta))
         print("saved", path, flush=True)

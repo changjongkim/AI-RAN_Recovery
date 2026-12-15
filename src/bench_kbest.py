@@ -39,6 +39,7 @@ parser.add_argument("--ebno", type=float, default=4.0)
 parser.add_argument("--reps", type=int, default=50)
 parser.add_argument("--warmup", type=int, default=5)
 parser.add_argument("--gpu", default="0")
+parser.add_argument("--idd", type=int, default=0, help="also time iterative detection and decoding with this many rounds")
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
 os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
@@ -98,6 +99,25 @@ for system, est_key, det_key in (("baseline_lmmse_kbest", "lmmse_est", "kbest_de
     pusch._mimo_detector, pusch._channel_estimator = det_wrap, est_wrap
     model(1, args.ebno)
     pusch._mimo_detector, pusch._channel_estimator = det, est
+if args.idd:                                   # iterative detection and decoding (src/idd.py): the whole receiver of one slot
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from idd import IddPusch
+    params = Parameters(cfg, training=False, system="baseline_lslin_lmmse", num_tx_eval=args.users)
+    params.batch_size_eval_small = 1
+    model = E2E_Model(params, training=False, return_tb_status=True)
+    model(1, args.ebno)
+    idd = IddPusch(model._receiver._receiver, args.idd, params.num_bp_iter if hasattr(params, "num_bp_iter") else 20,
+                   params.transmitters[0]._num_bits_per_symbol, params.cn_type)
+
+    def idd_wrap(inputs, *a, **kw):
+        captured["idd"] = [tf.identity(x) for x in inputs]
+        return idd(inputs)
+
+    plain = model._receiver._receiver
+    model._receiver._receiver = idd_wrap
+    model(1, args.ebno)
+    model._receiver._receiver = plain
+    stages["idd"] = lambda inputs: idd(inputs)
 params = Parameters(cfg, training=False, system="nrx", num_tx_eval=args.users)
 params.batch_size_eval_small = 1
 model = E2E_Model(params, training=False, return_tb_status=True)
@@ -143,7 +163,7 @@ def done(out) -> float:
 result = {"config": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
           "device": tf.config.experimental.get_device_details(tf.config.list_physical_devices("GPU")[0]).get("device_name"),
           "tensorflow": tf.__version__, "nrx_iterations": result_nrx_iterations, "stages": {}}
-for key in ("lslin_est", "lmmse_det", "lmmse_est", "kbest_det", "nrx"):
+for key in ("lslin_est", "lmmse_det", "lmmse_est", "kbest_det", "nrx") + (("idd",) if args.idd else ()):
     layer, inputs = stages[key], captured[key]
     entry = {"input_shapes": [list(x.shape) for x in inputs]}
     for mode in ("xla", "graph"):

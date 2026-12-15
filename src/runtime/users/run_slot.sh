@@ -21,5 +21,5 @@ shifter --module=gpu --image="$AERIAL_IMAGE" \
     --env=PYTHONPATH=$HERE:/backstop_slot:/opt/nvidia/cuBB/pyaerial/src:/softwall:/softwall_task1 \
     --env=CUDA_MODULE_LOADING=LAZY --env=CUDA_VISIBLE_DEVICES=0,1,2,3 \
     ${REC_LS_FACTOR:+--env=REC_LS_FACTOR=$REC_LS_FACTOR} \
-    ${REC_QPSK_ENGINE:+--env=REC_QPSK_ENGINE=$REC_QPSK_ENGINE} \
+    ${REC_QPSK_ENGINE:+--env=REC_QPSK_ENGINE=$REC_QPSK_ENGINE} ${REC_USERS_MCS:+--env=REC_USERS_MCS=$REC_USERS_MCS} \
     python3 /backstop_slot/launch_slot.py --config "$config" --output "$output"

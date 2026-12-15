@@ -23,8 +23,9 @@ _spec = importlib.util.spec_from_file_location("ul_profiles", "/backstop_slot/ul
 _profiles = importlib.util.module_from_spec(_spec)
 sys.modules["ul_profiles"] = _profiles
 _spec.loader.exec_module(_profiles)
-_profiles.NV_MU3 = replace(_profiles.NV_MU2, name="nv_mu3", ue_dmrs_ports=(0, 2, 1))
-_profiles.NV_MU4 = replace(_profiles.NV_MU2, name="nv_mu4", ue_dmrs_ports=(0, 2, 1, 3))
+_mcs = int(os.environ.get("REC_USERS_MCS", "14"))        # E4: the MCS of the cells with three and four users
+_profiles.NV_MU3 = replace(_profiles.NV_MU2, name="nv_mu3", ue_dmrs_ports=(0, 2, 1), mcs_index=_mcs)
+_profiles.NV_MU4 = replace(_profiles.NV_MU2, name="nv_mu4", ue_dmrs_ports=(0, 2, 1, 3), mcs_index=_mcs)
 _profiles.PROFILES.update({p.name: p for p in (_profiles.NV_MU3, _profiles.NV_MU4)})
 _profiles.PROFILES.update({f"nv_mu2_m{m}": replace(_profiles.NV_MU2, name=f"nv_mu2_m{m}", mcs_index=m) for m in range(4, 10)})
 
