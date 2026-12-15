@@ -257,7 +257,7 @@ def cell_main(a, cfg):
                     tb.delivered = f
                 if last and tb.grant is None and (not good or f > rel + D):
                     g = min(f, rel + D)
-                    if tb.delivered is not None and tb.delivered <= g and not good:
+                    if tb.delivered is not None and tb.delivered <= g:
                         cx[0] += 1                   # review (10), S2: an earlier recovery delivered the TB before this request
                     else:
                         tb.grant = g

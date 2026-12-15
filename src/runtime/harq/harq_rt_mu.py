@@ -229,14 +229,18 @@ def cell_main(a, cfg):
                 tb.open.remove(t)
                 if good and (tb.delivered is None or f < tb.delivered):
                     tb.delivered = f
+                # S2 fix (review (10), 2026-12-14): no request for a TB that an earlier recovery delivered before the request
                 if last and tb.grant is None and (not good or f > rel + D):
-                    tb.grant = min(f, rel + D)
+                    if tb.delivered is None or tb.delivered > min(f, rel + D):
+                        tb.grant = min(f, rel + D)
             elif s == REJECTED:
                 tb.open.remove(t)
                 if last and tb.grant is None:
-                    tb.grant = int(r[REC_DONE])
+                    if tb.delivered is None or tb.delivered > int(r[REC_DONE]):
+                        tb.grant = int(r[REC_DONE])
             elif last and tb.grant is None and at >= rel + D:
-                tb.grant = rel + D
+                if tb.delivered is None or tb.delivered > rel + D:
+                    tb.grant = rel + D
 
     def close(tb, lost):
         base = epoch + tb.first * period
